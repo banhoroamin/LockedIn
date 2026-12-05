@@ -2,7 +2,7 @@
 
 // Liste des activités + fenêtres de création / modification + archivage.
 import { useEffect, useState, useTransition } from "react";
-import { Archive, ArchiveRestore, Loader2, Pencil, Plus } from "lucide-react";
+import { Archive, ArchiveRestore, Loader2, Pencil, Plus, Shapes } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +23,7 @@ import {
 } from "@/lib/actions/activities";
 import { useFormAction } from "@/hooks/use-form-action";
 import { COLOR_PALETTE } from "@/lib/domain/profile";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { Activity, ActivityCategory } from "@/types/database";
@@ -54,7 +55,7 @@ export function ActivitiesManager({ activities }: { activities: Activity[] }) {
       />
 
       {active.length === 0 ? (
-        <p className="py-6 text-center text-muted-foreground">{t("activities.empty")}</p>
+        <EmptyState compact icon={Shapes} title={t("activities.empty")} />
       ) : (
         <ul className="space-y-2">
           {active.map((a) => (

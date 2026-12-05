@@ -84,7 +84,7 @@ export default async function RecapPage({ params }: PageProps<"/sessions/[id]/re
       </dl>
 
       {/* Pièces : le total, puis la part du focus et la part du bonus de série (en pièces) */}
-      <section className="rounded-sm border bg-card p-5" data-testid="recap-coins">
+      <section className="animate-in zoom-in-95 fade-in rounded-sm border bg-card p-5 duration-300" data-testid="recap-coins">
         <h2 className="flex items-center gap-2 font-serif text-3xl text-primary">
           <CoinIcon className="size-6" />+{session.coins_earned} {t("recap.coinsUnit")}
         </h2>
@@ -114,8 +114,12 @@ export default async function RecapPage({ params }: PageProps<"/sessions/[id]/re
         <section className="space-y-3" data-testid="recap-badges">
           <h2 className="label-caps">{t("recap.newBadges")}</h2>
           <ul className="grid grid-cols-2 gap-2">
-            {unlocked.map((b) => (
-              <li key={b.id} className="flex items-center gap-2 rounded-sm border bg-card p-3">
+            {unlocked.map((b, i) => (
+              <li
+                key={b.id}
+                className="animate-in fade-in slide-in-from-bottom-2 flex items-center gap-2 rounded-sm border bg-card p-3 duration-300 fill-mode-both"
+                style={{ animationDelay: `${150 + i * 120}ms` }}
+              >
                 <span className="text-2xl" aria-hidden>
                   {b.emoji}
                 </span>

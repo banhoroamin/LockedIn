@@ -1,18 +1,29 @@
 // Affiché IMMÉDIATEMENT pendant le chargement d'une page membre (changement d'onglet…).
-// La barre du bas reste en place ; le contenu est remplacé par des blocs gris animés
-// jusqu'à l'arrivée des données. Next.js précharge aussi cet écran pour les liens visibles.
+// La barre du bas reste en place ; le contenu est remplacé par une silhouette « Papier »
+// (intitulé, grand titre, carte, lignes de liste) jusqu'à l'arrivée des données.
+// Next.js précharge aussi cet écran pour les liens visibles.
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
   return (
-    <div className="space-y-5" aria-busy="true" aria-label="Chargement">
-      <Skeleton className="h-8 w-40" />
-      <div className="grid grid-cols-2 gap-3">
-        <Skeleton className="h-20" />
-        <Skeleton className="h-20" />
+    <div className="space-y-7" aria-busy="true" aria-label="Chargement">
+      <div className="space-y-3">
+        <Skeleton className="h-3 w-32" />
+        <Skeleton className="h-10 w-56" />
       </div>
-      <Skeleton className="h-48" />
-      <Skeleton className="h-24" />
+      <Skeleton className="h-44 rounded-sm" />
+      <div className="divide-y border-y">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="flex items-center gap-3 py-3.5">
+            <Skeleton className="size-9 rounded-full" />
+            <div className="flex-1 space-y-2">
+              <Skeleton className="h-4 w-2/5" />
+              <Skeleton className="h-3 w-1/4" />
+            </div>
+            <Skeleton className="h-4 w-12" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

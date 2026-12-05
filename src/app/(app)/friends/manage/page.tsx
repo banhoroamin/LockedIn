@@ -1,4 +1,5 @@
 // Gestion des amis : recherche, demandes reçues / envoyées, liste d'amis.
+import { Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
@@ -9,6 +10,7 @@ import { RealtimeRefresh } from "@/components/friends/realtime-refresh";
 import { requireProfile } from "@/lib/auth";
 import { getFriendships, type FriendLink } from "@/lib/friends/queries";
 import type { Relation } from "@/lib/domain/friends";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { t } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: t("friends.manageTitle") };
@@ -37,7 +39,7 @@ export default async function ManageFriendsPage() {
       <section className="space-y-2">
         <h2 className="label-caps">{t("friends.list", { n: friends.length })}</h2>
         {friends.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("friends.listEmpty")}</p>
+          <EmptyState compact icon={Users} title={t("friends.listEmpty")} text={t("friends.noFriendsBody")} />
         ) : (
           <PeopleList links={friends} relation="friends" />
         )}

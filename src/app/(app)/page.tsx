@@ -115,7 +115,9 @@ export default async function HomePage() {
       {/* Progression vers l'objectif du jour */}
       <section className="space-y-2">
         <p className="flex items-baseline gap-2">
-          <span className="font-serif text-2xl tabular-nums">{formatDuration(todaySeconds)}</span>
+          <span className="font-serif text-2xl tabular-nums">
+            {todaySeconds < 60 ? t("home.zeroToday") : formatDuration(todaySeconds)}
+          </span>
           <span className="text-sm text-muted-foreground">
             {t("home.goalOf", { time: formatDuration(goalSeconds) })}
           </span>

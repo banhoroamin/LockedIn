@@ -35,7 +35,7 @@ Progressive Web App (installable sur iPhone et Android), **sans paywall, sans pu
 | 6 | Pièces, séries, badges, niveaux | ✅ |
 | 7 | Défis (4 types, mises, clôture automatique, chat) | ✅ |
 | 8 | Notifications push, image de partage, admin | ✅ |
-| 9 | Finitions, accessibilité, tests | 🚧 (démo, accessibilité, erreurs, design « Papier » faits ; reste : animations, écrans vides et de chargement) |
+| 9 | Finitions, accessibilité, tests | ✅ |
 
 ---
 

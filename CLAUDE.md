@@ -18,6 +18,7 @@ l'installation, les règles des pièces et la roadmap ; ce fichier garde ce qui 
 - Design « Papier » (Figma `aQXMkuaJNGdbAAKraXtRQG`, pages Fondations / Composants / Écrans) : fond papier, encre, un seul accent orange brûlé ; Fraunces (titres, chiffres) + Instrument Sans (texte). Mode sombre « Encre ».
   - Couleurs : uniquement les variables de `globals.css` (`primary`, `soft`, `success`, `coin`…), jamais `amber-500` & co. ; mêmes valeurs que les variables Figma.
   - Utilitaires : `title-serif` (h1), `label-caps` (intitulés de section), `figure-serif` ; bouton `default` = encre, `accent` = orange, `outline` = contour encre ; onglets soulignés.
+  - Écrans vides : toujours `EmptyState` (`src/components/feedback/empty-state.tsx`) ; apparition des pages dans `src/app/(app)/template.tsx` (animations coupées si « Réduire les animations »).
   - Récap : on affiche total, part « temps de focus », part « bonus de série » (`splitSessionCoins`), jamais la décote ni de pourcentage.
 - Pièces : voir « Règles du jeu » du README (24 pièces / 45 min, décote des pauses manuelles/strictes, pause < 15 s ignorée, bonus de série).
 - Pas de sons d'ambiance (roadmap v2).

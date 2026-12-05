@@ -4,7 +4,6 @@ import Link from "next/link";
 import { after } from "next/server";
 import { Plus, Swords } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader } from "@/components/layout/page-header";
 import { ChallengeCard } from "@/components/challenges/challenge-card";
 import { JoinButtons } from "@/components/challenges/challenge-actions";
@@ -12,6 +11,7 @@ import { requireProfile } from "@/lib/auth";
 import { getChallengeList } from "@/lib/challenges/queries";
 import { settleDueChallenges } from "@/lib/challenges/server";
 import { currentDate } from "@/lib/domain/time";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { t } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: t("challenges.title") };
@@ -46,12 +46,18 @@ export default async function ChallengesPage() {
       />
 
       {list.length === 0 && (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-8 text-center">
-            <Swords className="size-8 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">{t("challenges.empty")}</p>
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={Swords}
+          title={t("challenges.emptyTitle")}
+          text={t("challenges.empty")}
+          action={
+            <Button asChild>
+              <Link href="/challenges/new">
+                <Plus /> {t("challenges.create")}
+              </Link>
+            </Button>
+          }
+        />
       )}
 
       {invitations.length > 0 && (

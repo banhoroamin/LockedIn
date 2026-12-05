@@ -20,6 +20,7 @@ import {
   type LeaderboardScope,
 } from "@/lib/domain/leaderboard";
 import { currentDate, formatDuration } from "@/lib/domain/time";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -94,18 +95,20 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/lead
       )}
 
       {scope === "friends" && rows.length <= 1 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-6 text-center text-sm text-muted-foreground">
-            <p>{t("leaderboard.noFriends")}</p>
-            <Button asChild size="sm">
+        <EmptyState
+          icon={Trophy}
+          title={t("leaderboard.noFriendsTitle")}
+          text={t("leaderboard.noFriends")}
+          action={
+            <Button asChild>
               <Link href="/friends/manage">
                 <UserPlus /> {t("friends.addFriends")}
               </Link>
             </Button>
-          </CardContent>
-        </Card>
+          }
+        />
       ) : !anyTime ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">{t("leaderboard.nobodyYet")}</p>
+        <EmptyState compact icon={Trophy} title={t("leaderboard.nobodyYet")} />
       ) : (
         <ol className="space-y-2" aria-label={t("leaderboard.title")}>
           {rows.map((r) => {

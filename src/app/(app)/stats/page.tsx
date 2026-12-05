@@ -4,7 +4,7 @@
 // seul le graphique en barres s'exécute dans le navigateur.
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Download } from "lucide-react";
+import { BarChart3, ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/layout/page-header";
@@ -29,6 +29,7 @@ import {
   STATS_PERIODS,
   type StatsPeriod,
 } from "@/lib/domain/stats";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -149,7 +150,7 @@ export default async function StatsPage({ searchParams }: PageProps<"/stats">) {
           {period !== "year" && (
             <p className="text-xs text-muted-foreground">{t("stats.goalLine", { n: profile.daily_goal_minutes })}</p>
           )}
-          {total === 0 && <p className="text-center text-sm text-muted-foreground">{t("stats.empty")}</p>}
+          {total === 0 && <EmptyState compact icon={BarChart3} title={t("stats.emptyTitle")} text={t("stats.empty")} />}
         </CardContent>
       </Card>
 

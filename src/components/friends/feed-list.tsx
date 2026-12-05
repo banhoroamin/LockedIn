@@ -1,16 +1,18 @@
 // Fil d'activité : sessions terminées (les miennes et celles de mes amis).
 import Link from "next/link";
+import { Newspaper } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { UserAvatar } from "@/components/profile/user-avatar";
 import { ReactionBar } from "./reaction-bar";
 import { summarizeReactions, timeAgo } from "@/lib/domain/friends";
 import { formatDuration } from "@/lib/domain/time";
 import type { FeedItem } from "@/lib/friends/queries";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { t } from "@/lib/i18n";
 
 export function FeedList({ items, me, now }: { items: FeedItem[]; me: string; now: number }) {
   if (items.length === 0) {
-    return <p className="py-6 text-center text-sm text-muted-foreground">{t("friends.feedEmpty")}</p>;
+    return <EmptyState compact icon={Newspaper} title={t("friends.feedEmptyTitle")} text={t("friends.feedEmpty")} />;
   }
   return (
     <ul className="space-y-3">

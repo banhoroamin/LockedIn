@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Trophy, UserPlus, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader } from "@/components/layout/page-header";
 import { FeedList } from "@/components/friends/feed-list";
 import { LiveFriends } from "@/components/friends/live-friends";
@@ -11,6 +10,7 @@ import { RealtimeRefresh } from "@/components/friends/realtime-refresh";
 import { requireProfile } from "@/lib/auth";
 import { countIncomingRequests, getFeed, getFriendIds, getLiveSessions } from "@/lib/friends/queries";
 import { currentDate } from "@/lib/domain/time";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { t } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: t("friends.title") };
@@ -52,20 +52,18 @@ export default async function FriendsPage() {
       />
 
       {friendIds.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-8 text-center">
-            <Users className="size-8 text-muted-foreground" />
-            <div>
-              <p className="font-semibold">{t("friends.noFriendsTitle")}</p>
-              <p className="text-sm text-muted-foreground">{t("friends.noFriendsBody")}</p>
-            </div>
+        <EmptyState
+          icon={Users}
+          title={t("friends.noFriendsTitle")}
+          text={t("friends.noFriendsBody")}
+          action={
             <Button asChild>
               <Link href="/friends/manage">
                 <UserPlus /> {t("friends.addFriends")}
               </Link>
             </Button>
-          </CardContent>
-        </Card>
+          }
+        />
       ) : (
         <section className="space-y-2">
           <h2 className="label-caps flex items-center gap-2">

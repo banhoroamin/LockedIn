@@ -1,13 +1,14 @@
 // Historique des sessions, regroupées par jour (dans le fuseau de l'utilisateur).
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Timer } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/layout/page-header";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { currentDate, dayLabel, formatDuration, localDateKey, localTime } from "@/lib/domain/time";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { t } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: t("sessions.title") };
@@ -21,12 +22,17 @@ export default async function SessionsPage({ searchParams }: PageProps<"/session
   const since = currentDate(-days * 86400_000);
 
   const supabase = await createClient();
-  const { data: sessions } = await supabase
-    .from("sessions")
-    .select("id, started_at, ended_at, focus_seconds, status, mode, is_manual, note, activity:activities(name, emoji, color)")
-    .eq("user_id", profile.id)
-    .gte("started_at", since.toISOString())
-    .order("started_at", { ascending: false });
+  const [{ data: sessions }, { data: older }] = await Promise.all([
+    supabase
+      .from("sessions")
+      .select("id, started_at, ended_at, focus_seconds, status, mode, is_manual, note, activity:activities(name, emoji, color)")
+      .eq("user_id", profile.id)
+      .gte("started_at", since.toISOString())
+      .order("started_at", { ascending: false }),
+    // Existe-t-il des sessions plus anciennes ? (pour afficher « Voir plus » seulement si utile)
+    supabase.from("sessions").select("id").eq("user_id", profile.id).lt("started_at", since.toISOString()).limit(1),
+  ]);
+  const hasOlder = (older ?? []).length > 0;
 
   // Regroupement par jour local.
   const groups = new Map<string, NonNullable<typeof sessions>>();
@@ -50,7 +56,16 @@ export default async function SessionsPage({ searchParams }: PageProps<"/session
       />
 
       {groups.size === 0 ? (
-        <p className="py-12 text-center text-muted-foreground">{t("sessions.empty")}</p>
+        <EmptyState
+          icon={Timer}
+          title={hasOlder ? t("sessions.emptyRecentTitle") : t("sessions.emptyTitle")}
+          text={hasOlder ? t("sessions.emptyRecent", { n: days }) : t("sessions.empty")}
+          action={
+            <Button asChild>
+              <Link href="/">{t("sessions.emptyAction")}</Link>
+            </Button>
+          }
+        />
       ) : (
         <div className="space-y-6">
           {[...groups.entries()].map(([day, list]) => {
@@ -103,13 +118,15 @@ export default async function SessionsPage({ searchParams }: PageProps<"/session
         </div>
       )}
 
-      <div className="mt-6 flex justify-center">
-        <Button asChild variant="ghost">
-          <Link href={`/sessions?days=${days + PAGE_DAYS}`} scroll={false}>
-            {t("sessions.loadMore")}
-          </Link>
-        </Button>
-      </div>
+      {hasOlder && (
+        <div className="mt-6 flex justify-center">
+          <Button asChild variant="ghost">
+            <Link href={`/sessions?days=${days + PAGE_DAYS}`} scroll={false}>
+              {t("sessions.loadMore")}
+            </Link>
+          </Button>
+        </div>
+      )}
     </>
   );
 }
