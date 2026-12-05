@@ -1,0 +1,15 @@
+// Types pratiques pour l'app, construits à partir des types GÉNÉRÉS par Supabase.
+// ⚠️ Ne pas modifier src/types/supabase.ts à la main : il est régénéré par `npm run db:types`
+// après chaque nouvelle migration.
+import type { Database, Json } from "./supabase";
+
+export type { Database, Json };
+
+type PublicSchema = Database["public"];
+
+export type ProfileVisibility = PublicSchema["Enums"]["profile_visibility"];
+export type UserRole = PublicSchema["Enums"]["user_role"];
+export type ActivityCategory = PublicSchema["Enums"]["activity_category"];
+
+export type Profile = PublicSchema["Tables"]["profiles"]["Row"];
+export type Activity = PublicSchema["Tables"]["activities"]["Row"];

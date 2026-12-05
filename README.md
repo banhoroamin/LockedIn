@@ -1,0 +1,207 @@
+# 🔒 LockedIn
+
+Application de suivi du temps de concentration, sociale et gamifiée, pour un petit groupe d'amis.
+Progressive Web App (installable sur iPhone et Android), **sans paywall, sans pub, sans paiement**.
+
+**Stack** : Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · shadcn/ui · Supabase (Postgres, Auth, Realtime, Storage, pg_cron) · Recharts · Vitest · Playwright.
+**Hébergement** : Vercel (gratuit) + Supabase (gratuit).
+
+---
+
+## Sommaire
+
+1. [État d'avancement](#état-davancement)
+2. [Lancer le projet en local](#lancer-le-projet-en-local)
+3. [Étape A : créer et brancher Supabase](#étape-a--créer-et-brancher-supabase)
+4. [Étape B : connexion Google (facultatif)](#étape-b--connexion-google-facultatif)
+5. [Étape C : déployer sur Vercel](#étape-c--déployer-sur-vercel)
+6. [Installer l'app sur un téléphone](#installer-lapp-sur-un-téléphone)
+7. [Tests](#tests)
+8. [Organisation du code](#organisation-du-code)
+9. [Règles du jeu (pièces)](#règles-du-jeu-pièces)
+10. [Roadmap v2 — version native avec Expo / React Native](#roadmap-v2--version-native-avec-expo--react-native)
+
+---
+
+## État d'avancement
+
+| Étape | Contenu | État |
+|---|---|---|
+| 1 | Setup, Supabase, auth (code e-mail + Google), code d'invitation, profil, activités, PWA | ✅ |
+| 2 | Chronomètre + Pomodoro, sessions persistantes, historique, ajout/édition manuelle | ⏳ |
+| 3 | Statistiques, heatmap, score de productivité, export CSV | ⏳ |
+| 4 | Amis, statut en direct, fil d'activité, réactions | ⏳ |
+| 5 | Classements | ⏳ |
+| 6 | Pièces, séries, badges, niveaux | ⏳ |
+| 7 | Défis (4 types, mises, clôture automatique, chat) | ⏳ |
+| 8 | Notifications push, image de partage, admin | ⏳ |
+| 9 | Finitions, accessibilité, tests | ⏳ |
+
+---
+
+## Lancer le projet en local
+
+Prérequis : **Node.js 22 ou plus récent** (obligatoire : avec Node 20, le client Supabase plante côté serveur).
+Avec nvm : `nvm install 22 && nvm alias default 22` (le fichier `.nvmrc` du projet indique la version).
+
+```bash
+npm install
+cp .env.example .env.local   # puis remplir les valeurs (voir Étape A)
+npm run dev                  # http://localhost:3000
+```
+
+Tant que `.env.local` n'est pas rempli, l'app affiche une page « Configuration requise ».
+
+---
+
+## Étape A : créer et brancher Supabase
+
+### A1. Créer le projet
+
+1. Va sur [supabase.com](https://supabase.com) → **New project**.
+2. Nom : `lockedin`. Région : **West EU (Ireland)** ou **Central EU (Frankfurt)**. Choisis un mot de passe de base de données **et note-le** (il sert pour `supabase link`).
+3. Attends ~2 minutes que le projet soit prêt.
+
+### A2. Récupérer les clés → `.env.local`
+
+Dans le projet Supabase : **Project Settings → API Keys** (ou bouton **Connect**).
+
+| Variable dans `.env.local` | Où la trouver |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL (`https://xxxx.supabase.co`) |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | clé **publishable** (`sb_publishable_…`) ou ancienne clé `anon` |
+| `SUPABASE_SECRET_KEY` | clé **secret** (`sb_secret_…`) ou ancienne `service_role` — ⚠️ ne jamais la partager ni la commiter |
+| `INVITE_CODE` | le code que tu donneras à tes amis (ex. `focus-2026`) |
+| `ADMIN_EMAILS` | ton adresse e-mail (tu deviendras admin automatiquement) |
+
+### A3. Créer les tables (migrations)
+
+Les fichiers SQL de `supabase/migrations/` décrivent toute la base. On les envoie avec la CLI Supabase (déjà installée dans le projet) :
+
+```bash
+npx supabase login                               # ouvre le navigateur pour te connecter
+npx supabase link --project-ref <ref-du-projet>  # le « ref » est dans l'URL : https://<ref>.supabase.co
+npx supabase db push                             # applique les migrations
+```
+
+À chaque nouvelle étape, il suffira de relancer `npx supabase db push`.
+
+### A4. Configurer l'authentification
+
+Dans Supabase → **Authentication** :
+
+1. **URL Configuration**
+   - *Site URL* : `http://localhost:3000` (à remplacer par l'URL Vercel après le déploiement).
+   - *Redirect URLs* : ajouter `http://localhost:3000/**` et, plus tard, `https://<ton-app>.vercel.app/**`.
+2. **Emails → Templates** (⚠️ sur le plan gratuit, modifiable seulement **après** avoir branché un SMTP, voir point 3). Les modèles prêts à l'emploi sont dans `supabase/templates/` : colle-les dans **Magic Link** *et* **Confirm signup**. L'essentiel est d'y faire apparaître le code :
+   ```html
+   <h2>Ton code LockedIn</h2>
+   <p style="font-size:28px;letter-spacing:6px"><strong>{{ .Token }}</strong></p>
+   <p>Ou clique ici : <a href="{{ .ConfirmationURL }}">se connecter</a></p>
+   ```
+   > Pourquoi un code ? Sur iPhone, un lien d'e-mail s'ouvre dans Safari et pas dans l'app installée : la connexion se ferait au mauvais endroit. Le code se tape directement dans l'app.
+3. **⚠️ Limite d'e-mails** : le serveur d'e-mails intégré à Supabase n'envoie que **quelques e-mails par heure**. Pour un groupe d'amis, branche un SMTP gratuit :
+   - crée un compte [Resend](https://resend.com) (3 000 e-mails/mois gratuits), récupère une clé API ;
+   - Supabase → **Authentication → Emails → SMTP Settings** : hôte `smtp.resend.com`, port `465`, utilisateur `resend`, mot de passe = la clé API, expéditeur = une adresse de ton domaine (ou `onboarding@resend.dev` pour tester).
+
+### A5. Vérifier
+
+```bash
+npm run dev
+```
+
+Ouvre http://localhost:3000 → page de connexion → saisis ton e-mail → tape le code reçu → écran de bienvenue (code d'invitation, pseudo, fuseau, objectif) → accueil.
+
+---
+
+## Étape B : connexion Google (facultatif)
+
+1. [Google Cloud Console](https://console.cloud.google.com) → crée un projet → **APIs & Services → OAuth consent screen** (type *External*, nom « LockedIn »).
+2. **Credentials → Create credentials → OAuth client ID** → *Web application*.
+   - *Authorized redirect URI* : `https://<ref>.supabase.co/auth/v1/callback`
+3. Copie le *Client ID* et le *Client secret* dans Supabase → **Authentication → Sign In / Providers → Google** → active.
+
+Les comptes créés via Google passent aussi par l'écran du code d'invitation.
+
+---
+
+## Étape C : déployer sur Vercel
+
+1. Pousse le projet sur un dépôt GitHub (privé, c'est très bien).
+2. [vercel.com](https://vercel.com) → **Add New → Project** → importe le dépôt (Vercel détecte Next.js tout seul).
+3. **Environment Variables** : recopie toutes les variables de `.env.local`, en mettant `NEXT_PUBLIC_SITE_URL=https://<ton-app>.vercel.app`.
+4. **Deploy**.
+5. Retourne dans Supabase → Authentication → URL Configuration : remplace la *Site URL* par l'URL Vercel et ajoute-la aux *Redirect URLs*.
+
+> 💡 Un projet Supabase gratuit se met en pause après 7 jours sans aucune activité. Avec un usage quotidien entre amis, ça n'arrive pas ; sinon, un clic sur « Restore » dans le tableau de bord le relance.
+
+---
+
+## Installer l'app sur un téléphone
+
+- **iPhone (Safari)** : ouvrir l'URL → bouton **Partager** → **Sur l'écran d'accueil**. Les notifications push nécessitent iOS 16.4+ et l'app installée de cette façon.
+- **Android (Chrome)** : un bandeau « Installer » apparaît dans l'app, ou menu ⋮ → **Installer l'application**.
+
+---
+
+## Tests
+
+```bash
+npm test            # Vitest : logique métier (pièces, pseudo, …)
+npm run test:e2e    # Playwright : parcours dans un navigateur (démarre l'app tout seul)
+npm run typecheck   # vérification TypeScript
+npm run lint        # ESLint
+npm run build       # build de production
+```
+
+Première fois pour Playwright : `npx playwright install chromium`.
+
+---
+
+## Organisation du code
+
+```
+supabase/migrations/     schéma SQL + sécurité RLS (un fichier par étape)
+src/proxy.ts             s'exécute avant chaque page : session + redirection vers /login
+src/app/                 pages (App Router)
+  login/ onboarding/     connexion et fin d'inscription
+  (app)/                 pages réservées aux membres (barre de navigation en bas)
+  auth/                  retour des liens e-mail / Google, déconnexion
+  manifest.ts, icon.tsx  PWA (manifest et icônes générées)
+src/lib/
+  supabase/              clients Supabase (navigateur, serveur, admin)
+  actions/               Server Actions : écritures côté serveur
+  domain/                logique métier pure, testée (points.ts, profile.ts…)
+  i18n/                  traductions (fr.ts) et fonction t()
+src/components/          composants d'interface (ui/ = shadcn)
+public/sw.js             service worker (installation + notifications push)
+tests/unit, tests/e2e    tests Vitest et Playwright
+```
+
+**Principe de sécurité** : le navigateur *lit* la base (filtrée par la RLS) ; tout ce qui touche aux points, stats et défis est *écrit* côté serveur. Les colonnes sensibles du profil (rôle, activation) ne sont pas modifiables depuis le navigateur.
+
+**Ajouter une langue** : copier `src/lib/i18n/fr.ts` en `en.ts`, traduire, puis l'enregistrer dans `src/lib/i18n/index.ts`.
+
+---
+
+## Règles du jeu (pièces)
+
+Les pièces sont une monnaie fictive, **sans aucun lien avec de l'argent réel**.
+
+- 24 pièces pour 45 min de focus sans interruption (proportionnel à la durée).
+- Les pauses prévues d'un Pomodoro sont gratuites ; seules les pauses manuelles comptent.
+- Pause < 15 s ignorée. 1re pause gratuite, puis −5 % par pause, plancher à 75 % (18 pièces / 45 min).
+- Bonus de série : +5 % par semaine complète, max +20 %.
+- Sessions ajoutées à la main : comptent dans tes stats et ta série, mais 0 pièce et hors classements/défis.
+
+---
+
+## Roadmap v2 — version native avec Expo / React Native
+
+Fonctionnalités impossibles (ou peu fiables) en PWA, volontairement non simulées :
+
+- **Blocage des autres applications** pendant une session (Screen Time API sur iOS, UsageStats sur Android).
+- **Live Activities / Dynamic Island** (chrono visible sur l'écran verrouillé de l'iPhone).
+- **Widgets d'écran d'accueil** (temps du jour, série).
+- **Alarme sonore en arrière-plan** sur iOS : en PWA, seule la notification push arrive quand l'app est fermée.
+- **Fonds sonores** du mode concentration (bruit blanc, pluie, lo-fi) — reportés à plus tard.

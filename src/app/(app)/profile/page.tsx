@@ -1,0 +1,61 @@
+// Mon profil (vue). Les stats, badges et la heatmap s'ajouteront aux étapes 3 et 6.
+import Link from "next/link";
+import { Settings, Target, Globe, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { UserAvatar } from "@/components/profile/user-avatar";
+import { requireProfile } from "@/lib/auth";
+import { t } from "@/lib/i18n";
+
+export default async function ProfilePage() {
+  const profile = await requireProfile();
+  const since = new Intl.DateTimeFormat("fr-FR", {
+    month: "long",
+    year: "numeric",
+    timeZone: profile.timezone,
+  }).format(new Date(profile.created_at));
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-end">
+        <Button asChild variant="ghost" size="icon" aria-label={t("settings.title")}>
+          <Link href="/settings">
+            <Settings />
+          </Link>
+        </Button>
+      </div>
+
+      <section className="flex flex-col items-center gap-3 text-center">
+        <UserAvatar
+          name={profile.display_name || profile.handle}
+          url={profile.avatar_url}
+          color={profile.avatar_color}
+          className="size-24 text-2xl"
+        />
+        <div>
+          <h1 className="text-2xl font-bold">{profile.display_name}</h1>
+          <p className="text-muted-foreground">@{profile.handle}</p>
+        </div>
+        {profile.bio && <p className="max-w-xs text-sm">{profile.bio}</p>}
+        <div className="flex flex-wrap justify-center gap-2">
+          <Badge variant="secondary">
+            <Target /> {t("profile.goalPerDay", { n: profile.daily_goal_minutes })}
+          </Badge>
+          <Badge variant="secondary">
+            {profile.visibility === "public" ? <Globe /> : <Users />}
+            {profile.visibility === "public"
+              ? t("profile.visibilityPublic")
+              : t("profile.visibilityFriends")}
+          </Badge>
+          {profile.role === "admin" && <Badge>admin</Badge>}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {t("profile.memberSince", { date: since })}
+        </p>
+        <Button asChild variant="outline">
+          <Link href="/settings">{t("profile.editProfile")}</Link>
+        </Button>
+      </section>
+    </div>
+  );
+}

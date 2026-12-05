@@ -1,0 +1,64 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ChevronRight, LogOut, Shapes } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/layout/page-header";
+import { AvatarUploader } from "@/components/profile/avatar-uploader";
+import { ThemeSwitcher } from "@/components/layout/theme-switcher";
+import { ProfileForm } from "./profile-form";
+import { requireProfile } from "@/lib/auth";
+import { t } from "@/lib/i18n";
+
+export const metadata: Metadata = { title: t("settings.title") };
+
+export default async function SettingsPage() {
+  const profile = await requireProfile();
+
+  return (
+    <>
+      <PageHeader title={t("settings.title")} backHref="/profile" />
+      <div className="space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("settings.profileSection")}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <AvatarUploader
+              userId={profile.id}
+              name={profile.display_name || profile.handle}
+              url={profile.avatar_url}
+              color={profile.avatar_color}
+            />
+            <ProfileForm profile={profile} />
+          </CardContent>
+        </Card>
+
+        <Link
+          href="/settings/activities"
+          className="flex items-center gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-muted"
+        >
+          <Shapes className="size-5 text-primary" />
+          <span className="flex-1 font-medium">{t("settings.activitiesSection")}</span>
+          <ChevronRight className="size-4 text-muted-foreground" />
+        </Link>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("settings.appearance")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ThemeSwitcher />
+          </CardContent>
+        </Card>
+
+        {/* Formulaire POST vers /auth/signout */}
+        <form action="/auth/signout" method="post">
+          <Button type="submit" variant="outline" className="w-full">
+            <LogOut /> {t("auth.signOut")}
+          </Button>
+        </form>
+      </div>
+    </>
+  );
+}

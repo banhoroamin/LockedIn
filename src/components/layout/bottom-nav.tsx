@@ -1,0 +1,49 @@
+"use client";
+
+// Barre de navigation fixée en bas de l'écran (style application mobile).
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { BarChart3, Home, Swords, User, Users } from "lucide-react";
+import { t } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+
+const ITEMS = [
+  { href: "/", label: t("nav.home"), icon: Home },
+  { href: "/stats", label: t("nav.stats"), icon: BarChart3 },
+  { href: "/friends", label: t("nav.friends"), icon: Users },
+  { href: "/challenges", label: t("nav.challenges"), icon: Swords },
+  { href: "/profile", label: t("nav.profile"), icon: User },
+];
+
+export function BottomNav() {
+  const pathname = usePathname();
+  return (
+    <nav
+      aria-label="Navigation principale"
+      className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t bg-background/90 backdrop-blur"
+    >
+      <ul className="mx-auto flex max-w-lg">
+        {ITEMS.map(({ href, label, icon: Icon }) => {
+          const active =
+            href === "/" ? pathname === "/" : pathname.startsWith(href) ||
+              (href === "/profile" && pathname.startsWith("/settings"));
+          return (
+            <li key={href} className="flex-1">
+              <Link
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-muted-foreground transition-colors",
+                  active && "text-primary",
+                )}
+              >
+                <Icon className="size-5" strokeWidth={active ? 2.4 : 1.8} />
+                {label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
