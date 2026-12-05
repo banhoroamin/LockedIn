@@ -91,7 +91,8 @@ export function ActiveTimer({
 
       <ProgressRing progress={progress} color={ringColor} size={isFocus ? 300 : 250}>
         {isPomodoro && (
-          <span className={cn("text-sm font-medium", view.isBreak ? "text-emerald-500" : "text-primary")}>
+          // aria-live : les lecteurs d'écran annoncent le changement de phase (jamais chaque seconde)
+          <span aria-live="polite" className={cn("text-sm font-medium", view.isBreak ? "text-emerald-500" : "text-primary")}>
             {PHASE_LABEL[phase]}
           </span>
         )}
@@ -105,7 +106,7 @@ export function ActiveTimer({
         >
           {formatClock(mainSeconds)}
         </span>
-        <span className="mt-1 text-xs text-muted-foreground">
+        <span className="mt-1 text-xs text-muted-foreground" role="status">
           {state.status === "paused" && !waitingNext
             ? t("timer.paused")
             : isPomodoro
@@ -126,6 +127,7 @@ export function ActiveTimer({
       )}
 
       {waitingNext && <p className="text-center font-medium">{t("timer.waitingNext")}</p>}
+
 
       {/* Boutons principaux */}
       <div className="flex w-full max-w-sm gap-3">

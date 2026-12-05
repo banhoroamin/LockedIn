@@ -36,7 +36,13 @@ export function Heatmap({
 
   return (
     <div className="space-y-2">
-      <div dir="rtl" className="overflow-x-auto pb-1">
+      <div
+        dir="rtl"
+        className="overflow-x-auto rounded-md pb-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        tabIndex={0}
+        role="region"
+        aria-label="Calendrier de l'année (défilable)"
+      >
         <div dir="ltr" className="inline-flex gap-1">
           {/* Initiales des jours */}
           <div className="grid grid-rows-[auto_repeat(7,0.75rem)] gap-[3px] pr-1 text-[9px] leading-3 text-muted-foreground">

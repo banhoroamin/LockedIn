@@ -19,13 +19,17 @@ export function BadgeGrid({ owned }: { owned: string[] }) {
               title={`${b.description}${ok ? "" : ` — ${t("progress.badgeLocked")}`}`}
               className={cn(
                 "flex flex-col items-center gap-1 rounded-xl border p-2 text-center",
-                ok ? "bg-card" : "bg-muted/40 opacity-50 grayscale",
+                ok ? "bg-card" : "border-dashed bg-muted/30",
               )}
             >
-              <span className="text-2xl" aria-hidden>
+              {/* badge pas encore obtenu : seul l'emoji est estompé, le texte reste lisible */}
+              <span className={cn("text-2xl", !ok && "opacity-40 grayscale")} aria-hidden>
                 {b.emoji}
               </span>
-              <span className="text-xs font-medium leading-tight">{b.name}</span>
+              <span className={cn("text-xs font-medium leading-tight", !ok && "text-muted-foreground")}>
+                {b.name}
+                {!ok && <span className="sr-only"> ({t("progress.badgeLocked")})</span>}
+              </span>
               <span className="text-[10px] leading-tight text-muted-foreground">{b.description}</span>
             </li>
           );

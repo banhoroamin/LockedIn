@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { encourageFriend } from "@/lib/actions/friends";
 import { t } from "@/lib/i18n";
+import { safeAction } from "@/lib/safe-action";
 
 export function EncourageButton({ userId, name }: { userId: string; name: string }) {
   const [pending, start] = useTransition();
@@ -18,7 +19,8 @@ export function EncourageButton({ userId, name }: { userId: string; name: string
       aria-label={t("friends.encourageLabel", { name })}
       onClick={() =>
         start(async () => {
-          const res = await encourageFriend(userId);
+          const res = await safeAction(() => encourageFriend(userId));
+          if (!res) return; // réseau coupé : message déjà affiché
           if (!res.ok) toast.error(t(`friends.errors.${res.error}`));
           else {
             setSent(true);

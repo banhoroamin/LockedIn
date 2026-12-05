@@ -269,12 +269,11 @@ function Kpi({ label, value, hint }: { label: string; value: string; hint?: stri
 function ScorePart({ label, value }: { label: string; value: number | null }) {
   const pct = value === null ? null : Math.round(value * 100);
   return (
-    <div>
-      <div className="flex justify-between">
-        <dt className="text-muted-foreground">{label}</dt>
-        <dd className="tabular-nums">{pct === null ? t("stats.scoreNone") : `${pct} %`}</dd>
-      </div>
-      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
+    // dt et dd doivent être des enfants directs du <div> (règle HTML des listes de définitions)
+    <div className="flex flex-wrap justify-between">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="tabular-nums">{pct === null ? t("stats.scoreNone") : `${pct} %`}</dd>
+      <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
         <div className="h-full rounded-full bg-primary" style={{ width: `${pct ?? 0}%` }} />
       </div>
     </div>

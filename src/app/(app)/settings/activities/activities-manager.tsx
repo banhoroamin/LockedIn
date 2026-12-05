@@ -26,6 +26,7 @@ import { COLOR_PALETTE } from "@/lib/domain/profile";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { Activity, ActivityCategory } from "@/types/database";
+import { safeAction } from "@/lib/safe-action";
 
 const CATEGORIES: ActivityCategory[] = [
   "study",
@@ -84,7 +85,8 @@ function ActivityRow({ activity }: { activity: Activity }) {
 
   function toggleArchive() {
     startTransition(async () => {
-      const res = await setActivityArchived(activity.id, !isArchived);
+      const res = await safeAction(() => setActivityArchived(activity.id, !isArchived));
+      if (!res) return; // réseau coupé : message déjà affiché
       if (res.error) toast.error(res.fieldErrors?.name ?? res.error);
     });
   }

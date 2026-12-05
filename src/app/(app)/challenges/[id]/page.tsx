@@ -114,7 +114,7 @@ export default async function ChallengePage({ params }: PageProps<"/challenges/[
               {formatDuration(d.team)} / {formatDuration(c.target_seconds)}
             </span>
           </div>
-          <Bar ratio={Math.min(1, d.team / c.target_seconds)} />
+          <Bar ratio={Math.min(1, d.team / c.target_seconds)} label={t("challenges.teamProgress")} />
         </section>
       )}
 
@@ -144,7 +144,7 @@ export default async function ChallengePage({ params }: PageProps<"/challenges/[
                     <span className="text-sm font-semibold text-amber-600">{t("challenges.won", { n: r.participant.payout })}</span>
                   )}
                 </div>
-                {type !== "team_goal" && <Bar ratio={r.ratio} className="mt-2" muted={r.eliminated} />}
+                {type !== "team_goal" && <Bar ratio={r.ratio} label={name(r.userId)} className="mt-2" muted={r.eliminated} />}
               </li>
             );
           })}
@@ -196,10 +196,10 @@ export default async function ChallengePage({ params }: PageProps<"/challenges/[
   );
 }
 
-function Bar({ ratio, className = "", muted = false }: { ratio: number; className?: string; muted?: boolean }) {
+function Bar({ ratio, label, className = "", muted = false }: { ratio: number; label: string; className?: string; muted?: boolean }) {
   const pct = Math.round(ratio * 100);
   return (
-    <div className={`h-2 overflow-hidden rounded-full bg-muted ${className}`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+    <div className={`h-2 overflow-hidden rounded-full bg-muted ${className}`} role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
       <div className={`h-full rounded-full ${muted ? "bg-muted-foreground/40" : "bg-primary"}`} style={{ width: `${pct}%` }} />
     </div>
   );

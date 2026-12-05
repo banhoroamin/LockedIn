@@ -45,6 +45,9 @@ l'installation, les règles des pièces et la roadmap ; ce fichier garde ce qui 
 - Next 16 : `src/proxy.ts` remplace middleware ; `npm run typecheck` = `next typegen && tsc`.
 - Lint React 19 : pas de `Date.now()` dans un composant serveur → `currentDate()` de `src/lib/domain/time.ts`.
 - Pas de `window.confirm()` → `src/components/ui/confirm-dialog.tsx`.
+- Appel d'une server action depuis un bouton : toujours via `safeAction(() => action(...))` (`src/lib/safe-action.ts`) puis `if (!res) return;` — sinon une coupure réseau fait planter la page. Les formulaires passent par `useFormAction` (déjà protégé).
+- Next 16 : `error.tsx` reçoit `retry` (pas `reset`). Pages d'erreur : `src/app/(app)/error.tsx`, `(app)/not-found.tsx`, `not-found.tsx`, `global-error.tsx` ; bandeau hors connexion `OfflineBanner`.
+- Accessibilité : `tests/e2e/a11y.spec.ts` (axe, WCAG AA, thèmes sombre et clair) doit rester vert ; toute barre `role="progressbar"` a un `aria-label` ; pas d'`opacity` sur du texte (contraste).
 - Tests e2e : `tests/e2e/helpers/test-user.ts` crée/supprime un compte jetable (nécessite `.env.local`).
   Lancer la suite plusieurs fois d'affilée peut dépasser la limite Supabase de vérifications de connexion
   (« lien invalide ou expiré » sur /login) : attendre ~5 min avant de relancer.

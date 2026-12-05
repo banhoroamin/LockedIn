@@ -22,6 +22,7 @@ import {
   type ChallengeActionResult,
 } from "@/lib/actions/challenges";
 import { t } from "@/lib/i18n";
+import { safeAction } from "@/lib/safe-action";
 
 type Friend = { id: string; name: string };
 
@@ -29,7 +30,8 @@ export function useChallengeAction() {
   const [pending, start] = useTransition();
   function run(action: () => Promise<ChallengeActionResult>, success?: string) {
     start(async () => {
-      const res = await action();
+      const res = await safeAction(() => action());
+      if (!res) return; // réseau coupé : message déjà affiché
       if (!res.ok) toast.error(res.error);
       else if (success) toast.success(success);
     });

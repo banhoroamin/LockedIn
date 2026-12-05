@@ -10,6 +10,7 @@ import { FriendActions } from "./friend-actions";
 import { searchUsers, type UserCard } from "@/lib/actions/friends";
 import type { Relation } from "@/lib/domain/friends";
 import { t } from "@/lib/i18n";
+import { safeAction } from "@/lib/safe-action";
 
 type Result = UserCard & { relation: Relation };
 
@@ -24,7 +25,8 @@ export function FriendSearch() {
     if (q.replace(/^@+/, "").length < 2) return;
     const id = setTimeout(() => {
       startTransition(async () => {
-        const res = await searchUsers(q);
+        const res = await safeAction(() => searchUsers(q));
+        if (!res) return; // réseau coupé : message déjà affiché
         setResults(res.ok ? res.users : []);
       });
     }, 300);

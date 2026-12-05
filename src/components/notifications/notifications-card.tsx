@@ -19,6 +19,7 @@ import {
 } from "@/lib/actions/notifications";
 import { SETTING_KEYS, type NotificationSettings, type SettingKey } from "@/lib/domain/notifications";
 import { t } from "@/lib/i18n";
+import { safeAction } from "@/lib/safe-action";
 
 type Support = "checking" | "ok" | "unsupported" | "ios-install" | "no-key";
 
@@ -80,7 +81,8 @@ export function NotificationsCard({ initial }: { initial: NotificationSettings }
             userVisibleOnly: true,
             applicationServerKey: keyToBytes(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!),
           }));
-        const res = await savePushSubscription(sub.toJSON(), navigator.userAgent);
+        const res = await safeAction(() => savePushSubscription(sub.toJSON(), navigator.userAgent));
+        if (!res) return; // réseau coupé : message déjà affiché
         if (!res.ok) throw new Error(res.error);
         setEndpoint(sub.endpoint);
         toast.success(t("notifications.enabled"));
@@ -104,16 +106,20 @@ export function NotificationsCard({ initial }: { initial: NotificationSettings }
   }
 
   function save(patch: Partial<NotificationSettings>) {
+    const before = settings;
     setSettings((s) => ({ ...s, ...patch }));
     start(async () => {
-      const res = await updateNotificationSettings(patch);
-      if (!res.ok) toast.error(t("common.error"));
+      const res = await safeAction(() => updateNotificationSettings(patch));
+      if (res?.ok) return;
+      setSettings(before); // échec : l'interrupteur revient à sa position
+      if (res) toast.error(t("common.error"));
     });
   }
 
   function test() {
     start(async () => {
-      const res = await sendTestNotification();
+      const res = await safeAction(() => sendTestNotification());
+      if (!res) return; // réseau coupé : message déjà affiché
       if (!res.ok) toast.error(t("common.error"));
       else if (!res.devices) toast.message(t("notifications.noDevice"));
       else toast.success(t("notifications.testSent"));

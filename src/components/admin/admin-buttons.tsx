@@ -6,6 +6,7 @@ import { Eye, EyeOff, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { adminDeleteUser, adminModerateMessage } from "@/lib/actions/admin";
+import { safeAction } from "@/lib/safe-action";
 
 export function DeleteUserButton({ userId, handle }: { userId: string; handle: string }) {
   const [open, setOpen] = useState(false);
@@ -24,7 +25,8 @@ export function DeleteUserButton({ userId, handle }: { userId: string; handle: s
         onConfirm={() => {
           setOpen(false);
           start(async () => {
-            const res = await adminDeleteUser(userId);
+            const res = await safeAction(() => adminDeleteUser(userId));
+            if (!res) return; // réseau coupé : message déjà affiché
             if (!res.ok) toast.error(res.error);
             else toast.success(`@${handle} supprimé`);
           });
@@ -43,7 +45,8 @@ export function ModerateButton({ messageId, hidden }: { messageId: string; hidde
       disabled={pending}
       onClick={() =>
         start(async () => {
-          const res = await adminModerateMessage(messageId, !hidden);
+          const res = await safeAction(() => adminModerateMessage(messageId, !hidden));
+          if (!res) return; // réseau coupé : message déjà affiché
           if (!res.ok) toast.error(res.error);
         })
       }

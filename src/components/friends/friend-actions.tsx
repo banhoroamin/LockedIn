@@ -16,6 +16,7 @@ import {
 } from "@/lib/actions/friends";
 import type { Relation } from "@/lib/domain/friends";
 import { t } from "@/lib/i18n";
+import { safeAction } from "@/lib/safe-action";
 
 export function FriendActions({
   userId,
@@ -36,7 +37,8 @@ export function FriendActions({
 
   function run(action: () => Promise<FriendActionResult>, next: Relation) {
     startTransition(async () => {
-      const res = await action();
+      const res = await safeAction(() => action());
+      if (!res) return; // réseau coupé : message déjà affiché
       if (!res.ok) {
         toast.error(t(`friends.errors.${res.error}`));
         return;

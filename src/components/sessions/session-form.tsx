@@ -15,6 +15,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { addManualSession, deleteSession, updateSession } from "@/lib/actions/session-history";
 import { useFormAction } from "@/hooks/use-form-action";
 import { t } from "@/lib/i18n";
+import { safeAction } from "@/lib/safe-action";
 
 export type SessionFormDefaults = {
   id?: string;
@@ -45,7 +46,8 @@ export function SessionForm({
   function onDelete() {
     if (!defaults.id) return;
     startDelete(async () => {
-      const res = await deleteSession(defaults.id!);
+      const res = await safeAction(() => deleteSession(defaults.id!));
+      if (!res) return; // réseau coupé : message déjà affiché
       if (res.error) toast.error(res.error);
       else {
         toast.success(t("sessions.deleted"));

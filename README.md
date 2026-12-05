@@ -35,7 +35,7 @@ Progressive Web App (installable sur iPhone et Android), **sans paywall, sans pu
 | 6 | Pièces, séries, badges, niveaux | ✅ |
 | 7 | Défis (4 types, mises, clôture automatique, chat) | ✅ |
 | 8 | Notifications push, image de partage, admin | ✅ |
-| 9 | Finitions, accessibilité, tests | 🚧 (données de démo faites) |
+| 9 | Finitions, accessibilité, tests | 🚧 (démo, accessibilité, erreurs faites ; reste : finitions sur le nouveau design) |
 
 ---
 
@@ -171,6 +171,8 @@ npm run perf        # mesure la latence (version de production locale, port 3100
 ```
 
 Première fois pour Playwright : `npx playwright install chromium`.
+
+Les tests de bout en bout comprennent un **audit d'accessibilité automatique** (`tests/e2e/a11y.spec.ts`, outil axe : contrastes, libellés, rôles… selon les règles WCAG 2.1 AA, en thème sombre et clair) et des tests **sans réseau** (`tests/e2e/errors.spec.ts`).
 
 ---
 

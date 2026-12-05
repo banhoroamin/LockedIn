@@ -10,6 +10,7 @@ import { toggleReaction } from "@/lib/actions/friends";
 import { REACTION_EMOJIS, type ReactionSummary } from "@/lib/domain/friends";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { safeAction } from "@/lib/safe-action";
 
 export function ReactionBar({
   sessionId,
@@ -37,7 +38,8 @@ export function ReactionBar({
   function onClick(emoji: string) {
     startTransition(async () => {
       applyToggle(emoji);
-      const res = await toggleReaction(sessionId, emoji);
+      const res = await safeAction(() => toggleReaction(sessionId, emoji));
+      if (!res) return; // réseau coupé : message déjà affiché
       if (!res.ok) toast.error(t(`friends.errors.${res.error}`));
     });
   }

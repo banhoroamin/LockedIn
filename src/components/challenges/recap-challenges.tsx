@@ -7,6 +7,7 @@ import { setSessionChallenge } from "@/lib/actions/challenges";
 import type { ChallengeType } from "@/lib/domain/challenges";
 import { t } from "@/lib/i18n";
 import { TYPE_EMOJI } from "./format";
+import { safeAction } from "@/lib/safe-action";
 
 type Item = { id: string; name: string; type: ChallengeType; active: boolean; counted: boolean };
 
@@ -19,7 +20,8 @@ export function RecapChallenges({ sessionId, items }: { sessionId: string; items
   function toggle(item: Item, counted: boolean) {
     start(async () => {
       setShown({ id: item.id, counted });
-      const res = await setSessionChallenge(sessionId, item.id, counted);
+      const res = await safeAction(() => setSessionChallenge(sessionId, item.id, counted));
+      if (!res) return; // réseau coupé : message déjà affiché
       if (!res.ok) toast.error(res.error);
     });
   }

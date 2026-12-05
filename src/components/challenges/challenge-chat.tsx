@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { sendChallengeMessage } from "@/lib/actions/challenges";
 import { t } from "@/lib/i18n";
+import { safeAction } from "@/lib/safe-action";
 
 export type ChatMessage = { id: string; userId: string; name: string; body: string; time: string; mine: boolean };
 
@@ -34,8 +35,10 @@ export function ChallengeChat({
     inputRef.current!.value = "";
     start(async () => {
       addShown({ id: `tmp-${Date.now()}`, userId: "", name: t("challenges.you"), body, time: "", mine: true });
-      const res = await sendChallengeMessage(id, body);
-      if (!res.ok) toast.error(res.error);
+      const res = await safeAction(() => sendChallengeMessage(id, body));
+      // échec : on remet le texte dans le champ pour ne pas le perdre
+      if (!res?.ok && inputRef.current && !inputRef.current.value) inputRef.current.value = body;
+      if (res && !res.ok) toast.error(res.error);
     });
   }
 
