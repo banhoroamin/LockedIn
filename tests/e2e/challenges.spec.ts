@@ -1,0 +1,178 @@
+import { expect, test, type Browser } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
+import { canCreateTestUsers, createTestUser, deleteTestUser, signIn } from "./helpers/test-user";
+
+// Étape 7 : Alice crée une course (1 h, mise 20) et invite Bob → Bob rejoint, écrit dans le chat
+// → Bob termine une session de 65 min : il gagne la course et le pot (40), la course se clôt seule.
+// Puis : annulation d'un défi (mise rendue) et clôture d'un défi arrivé à échéance.
+
+const db = () =>
+  createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+    auth: { persistSession: false },
+  });
+
+async function pageFor(browser: Browser, email: string) {
+  const context = await browser.newContext({ ...test.info().project.use });
+  const page = await context.newPage();
+  await signIn(page, email);
+  return page;
+}
+
+async function balance(userId: string): Promise<number> {
+  const { data } = await db().from("coin_ledger").select("amount").eq("user_id", userId);
+  return (data ?? []).reduce((a, r) => a + r.amount, 0);
+}
+
+test.describe("défis", () => {
+  test.skip(!canCreateTestUsers, "Supabase n'est pas configuré (.env.local)");
+  test.describe.configure({ mode: "serial", timeout: 90_000 });
+
+  let alice: { id: string; email: string };
+  let bob: { id: string; email: string };
+  let challengeUrl = "";
+
+  test.beforeAll(async () => {
+    alice = await createTestUser();
+    bob = await createTestUser();
+    await db().from("profiles").update({ display_name: "Alice E2E" }).eq("id", alice.id);
+    await db().from("profiles").update({ display_name: "Bob E2E" }).eq("id", bob.id);
+    const { error: fErr } = await db()
+      .from("friendships")
+      .insert({ requester_id: alice.id, addressee_id: bob.id, status: "accepted", accepted_at: new Date().toISOString() });
+    if (fErr) throw fErr;
+    // 100 pièces de départ chacun (ajustement)
+    const { error: cErr } = await db().from("coin_ledger").insert([
+      { user_id: alice.id, amount: 100, reason: "adjustment", note: "e2e" },
+      { user_id: bob.id, amount: 100, reason: "adjustment", note: "e2e" },
+    ]);
+    if (cErr) throw cErr;
+  });
+  test.afterAll(async () => {
+    if (alice) await db().from("challenges").delete().eq("creator_id", alice.id);
+    if (alice) await deleteTestUser(alice.id);
+    if (bob) await deleteTestUser(bob.id);
+  });
+
+  test("création d'une course avec mise et invitation", async ({ browser }) => {
+    const a = await pageFor(browser, alice.email);
+    await a.goto("/challenges/new");
+    await a.getByLabel("Nom du défi").fill("Course e2e");
+    await a.getByLabel("Cible (heures)").fill("1");
+    await a.getByLabel("Mise par participant (pièces)").fill("20");
+    await a.getByLabel(/Bob E2E/).filter({ visible: true }).check();
+    await a.getByRole("button", { name: "Créer le défi" }).click();
+    await expect(a).toHaveURL(/\/challenges\/[0-9a-f-]{36}$/);
+    challengeUrl = new URL(a.url()).pathname;
+    await expect(a.getByText("Pot : 20 pièces")).toBeVisible();
+    await expect(a.getByText("Bob E2E · invité·e")).toBeVisible();
+    expect(await balance(alice.id)).toBe(80);
+    await a.context().close();
+  });
+
+  test("Bob rejoint et écrit dans le chat", async ({ browser }) => {
+    const b = await pageFor(browser, bob.email);
+    await b.goto("/challenges");
+    const card = b.getByTestId("challenge-card").filter({ hasText: "Course e2e" });
+    await expect(card).toContainText("Invitation de Alice E2E");
+    await card.getByRole("button", { name: "Rejoindre (mise : 20 pièces)" }).click();
+    // la mise + la reprise des sessions déjà faites peuvent prendre quelques secondes
+    await expect(b.getByRole("heading", { name: "En cours" })).toBeVisible({ timeout: 15_000 });
+    expect(await balance(bob.id)).toBe(80);
+
+    await b.goto(challengeUrl);
+    await expect(b.getByText("Pot : 40 pièces")).toBeVisible();
+    await b.getByRole("textbox", { name: "Écris un message…" }).fill("Je vais gagner 😎");
+    await b.getByRole("button", { name: "Envoyer" }).click();
+    await expect(b.getByTestId("chat-message").filter({ hasText: "Je vais gagner" })).toHaveCount(1);
+
+    // Alice voit le message
+    const a = await pageFor(browser, alice.email);
+    await a.goto(challengeUrl);
+    await expect(a.getByTestId("chat-message").filter({ hasText: "Je vais gagner 😎" })).toContainText("Bob E2E");
+    await a.context().close();
+    await b.context().close();
+  });
+
+  test("Bob termine une session : il gagne la course", async ({ browser }) => {
+    const { data: act } = await db().from("activities").select("id").eq("user_id", bob.id).limit(1).single();
+    const start = new Date(Date.now() - 65 * 60_000).toISOString();
+    const { error } = await db().from("sessions").insert({
+      user_id: bob.id,
+      activity_id: act!.id,
+      status: "running",
+      started_at: start,
+      segments: [{ kind: "focus", start, end: null, phase: 0 }],
+    });
+    if (error) throw error;
+
+    const b = await pageFor(browser, bob.email);
+    await b.getByRole("button", { name: "Terminer" }).click();
+    await expect(b).toHaveURL(/\/recap$/);
+    const recap = b.getByTestId("recap-challenges");
+    await expect(recap.getByRole("checkbox")).toBeChecked();
+    await expect(recap).toContainText("Course e2e");
+
+    await b.goto(challengeUrl);
+    await expect(b.getByTestId("challenge-result")).toContainText("Gagnant·e : toi");
+    await expect(b.getByTestId("challenge-participant").first()).toContainText("+40 pièces");
+    await b.screenshot({ path: "test-results/challenge-race.png", fullPage: true });
+
+    const { data: win } = await db()
+      .from("coin_ledger")
+      .select("amount")
+      .eq("user_id", bob.id)
+      .eq("reason", "challenge_win")
+      .single();
+    expect(win!.amount).toBe(40);
+    const { data: badge } = await db().from("user_badges").select("badge_id").eq("user_id", bob.id).eq("badge_id", "challenge_win");
+    expect(badge).toHaveLength(1);
+    await b.context().close();
+  });
+
+  test("annulation : la mise est rendue", async ({ browser }) => {
+    const before = await balance(alice.id);
+    const a = await pageFor(browser, alice.email);
+    await a.goto("/challenges/new");
+    await a.getByLabel("Nom du défi").fill("Défi annulé e2e");
+    await a.getByLabel("Mise par participant (pièces)").fill("10");
+    await a.getByRole("button", { name: "Créer le défi" }).click();
+    await expect(a).toHaveURL(/\/challenges\/[0-9a-f-]{36}$/);
+    expect(await balance(alice.id)).toBe(before - 10);
+
+    await a.getByRole("button", { name: "Annuler le défi" }).click();
+    await a.getByRole("dialog").getByRole("button", { name: "Annuler le défi" }).click();
+    await expect(a.getByText("Annulé", { exact: true }).filter({ visible: true })).toBeVisible();
+    expect(await balance(alice.id)).toBe(before);
+    await a.context().close();
+  });
+
+  test("défi échu : clôture automatique (objectif solo raté, mise perdue)", async ({ browser }) => {
+    const { data: c, error } = await db()
+      .from("challenges")
+      .insert({
+        creator_id: alice.id,
+        name: "Solo échu e2e",
+        type: "solo_goal",
+        target_seconds: 100 * 3600,
+        starts_at: new Date(Date.now() - 3 * 86_400_000).toISOString(),
+        ends_at: new Date(Date.now() - 60_000).toISOString(),
+        timezone: "Europe/Paris",
+        stake: 5,
+      })
+      .select("id")
+      .single();
+    if (error) throw error;
+    // Inscription « hors délai » directement en base (la fonction refuse un défi terminé).
+    await db().from("challenge_participants").insert({ challenge_id: c!.id, user_id: alice.id, status: "joined", stake_paid: 5 });
+
+    const a = await pageFor(browser, alice.email);
+    await a.goto("/challenges");
+    // La clôture se fait juste après l'affichage de la page.
+    await expect
+      .poll(async () => (await db().from("challenges").select("status").eq("id", c!.id).single()).data?.status, { timeout: 15_000 })
+      .toBe("finished");
+    await a.goto(`/challenges/${c!.id}`);
+    await expect(a.getByTestId("challenge-result")).toContainText("Personne n'a réussi");
+    await a.context().close();
+  });
+});

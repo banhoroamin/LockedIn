@@ -10,7 +10,8 @@ import {
 } from "@/lib/env";
 
 // Pages accessibles sans être connecté.
-const PUBLIC_PATHS = ["/login", "/auth", "/setup", "/offline"];
+// /api/cron : protégé par son propre secret (CRON_SECRET), pas par la connexion.
+const PUBLIC_PATHS = ["/login", "/auth", "/setup", "/offline", "/api/cron"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

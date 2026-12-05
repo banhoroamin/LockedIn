@@ -76,10 +76,10 @@ test.describe("amis", () => {
 
     const a = await pageFor(browser, alice.email);
     await a.goto("/friends");
-    const item = a.getByTestId("feed-item").filter({ hasText: "Révisions e2e" });
+    const item = a.getByTestId("feed-item").filter({ hasText: "Révisions e2e", visible: true });
     await expect(item).toContainText("Bob E2E");
     await expect(item).toContainText("45 min");
-    await expect(a.getByText("Aucun ami en session pour l'instant.")).toBeVisible();
+    await expect(a.getByText("Aucun ami en session pour l'instant.").filter({ visible: true })).toBeVisible();
 
     // On attend la réponse du serveur avant de recharger la page.
     const saved = a.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/friends"));
@@ -88,7 +88,7 @@ test.describe("amis", () => {
     await expect(item.getByRole("button", { name: "Réagir avec 🔥" })).toHaveAttribute("aria-pressed", "true");
     await a.reload();
     await expect(
-      a.getByTestId("feed-item").filter({ hasText: "Révisions e2e" }).getByRole("button", { name: "Réagir avec 🔥" }),
+      a.getByTestId("feed-item").filter({ hasText: "Révisions e2e", visible: true }).getByRole("button", { name: "Réagir avec 🔥" }),
     ).toContainText("1");
 
     // Bob démarre une session : elle apparaît chez Alice sans recharger (Supabase Realtime).
@@ -110,7 +110,7 @@ test.describe("amis", () => {
     // Bob, lui, voit la réaction d'Alice sur sa session (non cliquable).
     const b = await pageFor(browser, bob.email);
     await b.goto("/friends");
-    const own = b.getByTestId("feed-item").filter({ hasText: "Révisions e2e" });
+    const own = b.getByTestId("feed-item").filter({ hasText: "Révisions e2e", visible: true });
     await expect(own).toContainText("Toi");
     await expect(own.getByText("🔥")).toBeVisible();
     await expect(own.getByRole("button")).toHaveCount(0);

@@ -12,6 +12,9 @@ import { penalizedPauseDurations } from "@/lib/domain/timer";
 import { countPenalizedPauses, pauseMultiplier, streakBonus } from "@/lib/domain/points";
 import { BADGE_REWARD, badgeById } from "@/lib/domain/progression";
 import { getSessionBadges } from "@/lib/progression/server";
+import { getRecapChallenges } from "@/lib/challenges/queries";
+import { RecapChallenges } from "@/components/challenges/recap-challenges";
+import type { ChallengeType } from "@/lib/domain/challenges";
 import { formatDuration } from "@/lib/domain/time";
 import { t } from "@/lib/i18n";
 
@@ -30,7 +33,12 @@ export default async function RecapPage({ params }: PageProps<"/sessions/[id]/re
   if (!session || session.status !== "finished") notFound();
 
   const state = rowToState(session);
-  const unlocked = (await getSessionBadges(id)).map(badgeById).filter((b) => b !== undefined);
+  const [badgeIds, recapChallenges] = await Promise.all([
+    getSessionBadges(id),
+    session.is_manual ? Promise.resolve([]) : getRecapChallenges(id, profile.id),
+  ]);
+  const unlocked = badgeIds.map(badgeById).filter((b) => b !== undefined);
+  const challenges = recapChallenges.map((c) => ({ ...c, type: c.type as ChallengeType }));
   const bonusPct = Math.round(streakBonus(session.streak_days) * 100);
   const end = new Date(session.ended_at!).getTime();
   const penalized = countPenalizedPauses(penalizedPauseDurations(state, end));
@@ -113,7 +121,7 @@ export default async function RecapPage({ params }: PageProps<"/sessions/[id]/re
 
       {session.note && <p className="text-center text-sm text-muted-foreground">« {session.note} »</p>}
 
-      <p className="text-center text-xs text-muted-foreground">{t("recap.challengesSoon")}</p>
+      {challenges.length > 0 && <RecapChallenges sessionId={id} items={challenges} />}
 
       <div className="grid grid-cols-2 gap-3">
         <Button asChild variant="outline">

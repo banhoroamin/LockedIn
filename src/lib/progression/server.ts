@@ -68,13 +68,14 @@ export async function awardBadges(
   now: Date,
 ): Promise<BadgeDef[]> {
   const admin = createAdminClient();
-  const [stats, streak, owned] = await Promise.all([
+  const [stats, streak, owned, wins] = await Promise.all([
     badgeStats(admin, profile.id),
     getStreak(admin, profile, now),
     admin.from("user_badges").select("badge_id").eq("user_id", profile.id),
+    admin.from("challenge_participants").select("challenge_id").eq("user_id", profile.id).eq("is_winner", true).limit(10),
   ]);
   if (owned.error) throw owned.error;
-  const all: BadgeStats = { ...stats, bestStreak: streak.best };
+  const all: BadgeStats = { ...stats, bestStreak: streak.best, challengesWon: wins.data?.length ?? 0 };
   const fresh = newBadges(all, (owned.data ?? []).map((b) => b.badge_id));
   if (fresh.length === 0) return [];
 

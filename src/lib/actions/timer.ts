@@ -29,6 +29,7 @@ import {
 } from "@/lib/sessions/server";
 import type { SessionActionResult } from "@/lib/sessions/types";
 import { awardBadges, dailyFocus } from "@/lib/progression/server";
+import { attachFinishedSession } from "@/lib/challenges/server";
 import { computeStreak } from "@/lib/domain/progression";
 import { localDateKey } from "@/lib/domain/time";
 import type { SessionRow, SessionUpdate } from "@/types/database";
@@ -224,15 +225,15 @@ export async function finishSession(sessionId: string): Promise<SessionActionRes
   });
   if (result.ok && !result.snapshot) {
     const finishedId = result.finishedId ?? sessionId;
-    try {
-      await awardBadges(profile, finishedId, new Date());
-    } catch (e) {
-      // Un souci sur les badges ne doit pas empêcher de terminer la session.
-      console.error(e);
-    }
+    // Badges + défis en parallèle. Un souci ici ne doit pas empêcher de terminer la session.
+    await Promise.all([
+      awardBadges(profile, finishedId, new Date()).catch((e) => console.error(e)),
+      attachFinishedSession(finishedId).catch((e) => console.error(e)),
+    ]);
     revalidatePath("/");
     revalidatePath("/sessions");
     revalidatePath("/profile");
+    revalidatePath("/challenges", "layout");
     return { ok: true, snapshot: null, finishedId };
   }
   return result;

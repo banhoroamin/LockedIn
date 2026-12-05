@@ -93,6 +93,7 @@ export type BadgeStats = {
   earlySessions: number;
   lateSessions: number;
   bestStreak: number;
+  challengesWon: number;
 };
 
 export type BadgeDef = {
@@ -118,6 +119,7 @@ export const BADGES: BadgeDef[] = [
   { id: "streak_3", emoji: "🔥", name: "Sur la lancée", description: "3 jours d'affilée avec l'objectif atteint.", earned: (s) => s.bestStreak >= 3 },
   { id: "streak_7", emoji: "📅", name: "Semaine parfaite", description: "7 jours d'affilée avec l'objectif atteint.", earned: (s) => s.bestStreak >= 7 },
   { id: "streak_30", emoji: "🏆", name: "Inarrêtable", description: "30 jours d'affilée avec l'objectif atteint.", earned: (s) => s.bestStreak >= 30 },
+  { id: "challenge_win", emoji: "🥇", name: "Champion·ne", description: "Gagner un premier défi.", earned: (s) => s.challengesWon >= 1 },
   { id: "hours_10", emoji: "⏳", name: "10 heures", description: "10 h de focus chronométré au total.", earned: (s) => s.totalTimedSeconds >= 10 * H },
   { id: "hours_100", emoji: "💯", name: "100 heures", description: "100 h de focus chronométré au total.", earned: (s) => s.totalTimedSeconds >= 100 * H },
 ];

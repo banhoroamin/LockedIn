@@ -93,7 +93,7 @@ test.describe("progression", () => {
     await expect(card).toContainText("Niveau 2"); // 65 min chronométrées ≥ 60 min
     await expect(card.getByTestId("streak-value")).toHaveText("7 j");
     await expect(card.getByTestId("coin-balance")).toHaveText(expected);
-    await expect(page.getByRole("heading", { name: "Badges (4/11)" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Badges (4/12)" })).toBeVisible();
     await page.screenshot({ path: "test-results/progression-profile.png", fullPage: true });
   });
 });

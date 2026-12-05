@@ -1,6 +1,6 @@
 // Accueil : chronomètre (démarrer / session en cours), temps du jour, accès à l'historique.
 import Link from "next/link";
-import { ChevronRight, Coins, Flame, History, Plus, Target, Trophy } from "lucide-react";
+import { ChevronRight, Coins, Flame, History, Plus, Swords, Target, Trophy } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { HomeTimer } from "@/components/timer/home-timer";
@@ -14,17 +14,19 @@ import {
 import { currentDate, formatDuration } from "@/lib/domain/time";
 import { getLeaderboard } from "@/lib/friends/leaderboard";
 import { getHomeProgress } from "@/lib/progression/server";
+import { countActiveChallenges } from "@/lib/challenges/queries";
 import { ordinalSuffix } from "@/lib/domain/leaderboard";
 import { t } from "@/lib/i18n";
 
 export default async function HomePage() {
   const profile = await requireProfile();
-  const [snapshot, activities, todaySeconds, ranking, progress] = await Promise.all([
+  const [snapshot, activities, todaySeconds, ranking, progress, activeChallenges] = await Promise.all([
     getActiveSnapshot(profile.id),
     getActiveActivities(profile.id),
     getTodayFocusSeconds(profile),
     getLeaderboard("friends", "week", profile, currentDate()),
     getHomeProgress(profile, currentDate()),
+    countActiveChallenges(profile.id),
   ]);
   const myRank = ranking.find((r) => r.user_id === profile.id);
 
@@ -103,6 +105,19 @@ export default async function HomePage() {
               {t("leaderboard.homeRank", { rank: myRank.rank, suffix: ordinalSuffix(myRank.rank), total: ranking.length })}
             </p>
           </div>
+          <ChevronRight className="size-4 text-muted-foreground" />
+        </Link>
+      )}
+
+      {activeChallenges > 0 && (
+        <Link
+          href="/challenges"
+          className="flex items-center gap-3 rounded-xl border bg-card p-3 text-sm transition-colors hover:bg-muted"
+        >
+          <Swords className="size-5 shrink-0 text-primary" />
+          <p className="flex-1 font-medium" data-testid="home-challenges">
+            {t("challenges.homeCard", { n: activeChallenges })}
+          </p>
           <ChevronRight className="size-4 text-muted-foreground" />
         </Link>
       )}

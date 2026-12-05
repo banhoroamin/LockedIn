@@ -33,7 +33,7 @@ Progressive Web App (installable sur iPhone et Android), **sans paywall, sans pu
 | 4 | Amis, statut en direct, fil d'activité, réactions | ✅ |
 | 5 | Classements | ✅ |
 | 6 | Pièces, séries, badges, niveaux | ✅ |
-| 7 | Défis (4 types, mises, clôture automatique, chat) | ⏳ |
+| 7 | Défis (4 types, mises, clôture automatique, chat) | ✅ |
 | 8 | Notifications push, image de partage, admin | ⏳ |
 | 9 | Finitions, accessibilité, tests | ⏳ |
 
@@ -227,6 +227,21 @@ La heatmap colore chaque jour selon ton objectif : moins de 50 %, au moins 50 %,
 - **Quand** : aujourd'hui, cette semaine (lundi → dimanche), ce mois ou depuis toujours, dans ton fuseau horaire. Une session compte pour le jour où elle a commencé.
 - **Quoi** : le temps de focus des sessions **chronométrées** uniquement (les ajouts manuels sont exclus). Égalités : même rang (1, 2, 2, 4).
 - Le classement se met à jour en direct quand quelqu'un termine une session.
+
+### Défis (onglet Défis)
+
+- **Créer** : Défis → *Créer un défi* → type, cible, dates (fin incluse), activités qui comptent (catégories), mise facultative, public ou non, amis à inviter. Le créateur rejoint son défi et paie sa mise tout de suite.
+- **4 types** :
+  - 🎯 *Objectif solo* : chacun doit atteindre la cible ; ceux qui y arrivent se partagent le pot.
+  - 🏁 *Course* : le premier à atteindre la cible gagne tout le pot, et le défi se termine aussitôt. Si personne n'y arrive à temps, chacun récupère sa mise.
+  - 🤝 *Objectif d'équipe* : les heures de tous s'additionnent. Cible atteinte → chacun récupère sa mise (pot partagé) ; sinon les mises sont perdues.
+  - 🔥 *Série* : faire au moins X minutes chaque jour. Un jour raté (après minuit, dans le fuseau du créateur) = éliminé. Ceux qui tiennent jusqu'au bout se partagent le pot.
+- **Ce qui compte** : seules les sessions **chronométrées** commencées pendant le défi, d'une activité de la bonne catégorie. À la fin d'une session, elle est comptée pour tous tes défis compatibles ; tu peux décocher un défi dans le récapitulatif. En rejoignant un défi déjà commencé, tes sessions depuis le début du défi sont comptées.
+- **Mises** : on ne peut pas miser plus que son solde. Quitter un défi en cours rend la mise (le créateur, lui, peut seulement l'annuler : tout le monde est remboursé). Un pot que personne ne gagne est perdu.
+- **Inviter** : depuis la page du défi (*Inviter* pour tes amis, ou *Copier le lien* pour n'importe quel membre). Un défi public est visible par les amis du créateur, qui peuvent le rejoindre.
+- **Page du défi** : classement interne avec barres de progression, mis à jour en direct, discussion entre participants, sessions comptées.
+- **Clôture automatique** : à la date de fin, le défi est clôturé, les gagnants désignés et les pièces distribuées. La clôture se fait dès que quelqu'un ouvre l'app après l'échéance, et chaque nuit par un job planifié (`vercel.json` → `/api/cron/challenges`, protégé par la variable `CRON_SECRET`). Les notifications de résultat arrivent à l'étape 8.
+- Badge 🥇 *Champion·ne* pour un premier défi gagné.
 
 ---
 

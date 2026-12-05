@@ -55,7 +55,7 @@ test.describe("statistiques", () => {
     await page.goto("/stats");
     await expect(page.getByRole("heading", { name: "Statistiques" })).toBeVisible();
     await expect(page.getByText("1 h 30").first()).toBeVisible(); // temps total
-    await expect(page.getByText("Maths e2e")).toBeVisible(); // répartition par activité
+    await expect(page.getByText("Maths e2e").filter({ visible: true }).first()).toBeVisible(); // répartition par activité
     await expect(page.getByTestId("productivity-score")).toHaveText(/^\d+$/);
     await expect(page.getByRole("img", { name: /Calendrier de l'année : 1 jours/ })).toBeVisible();
     await page.waitForTimeout(800); // laisse finir l'animation des barres

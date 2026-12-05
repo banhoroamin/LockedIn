@@ -62,7 +62,7 @@ describe("niveaux", () => {
 describe("badges", () => {
   const zero: BadgeStats = {
     timedSessions: 0, totalTimedSeconds: 0, maxSessionSeconds: 0, maxCleanSeconds: 0,
-    pomodoroSessions: 0, earlySessions: 0, lateSessions: 0, bestStreak: 0,
+    pomodoroSessions: 0, earlySessions: 0, lateSessions: 0, bestStreak: 0, challengesWon: 0,
   };
 
   it("identifiants uniques et compatibles avec la base", () => {

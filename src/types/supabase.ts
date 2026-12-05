@@ -59,10 +59,226 @@ export type Database = {
           },
         ]
       }
+      challenge_messages: {
+        Row: {
+          body: string
+          challenge_id: string
+          created_at: string
+          deleted_at: string | null
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          challenge_id: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          challenge_id?: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_messages_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      challenge_participants: {
+        Row: {
+          challenge_id: string
+          created_at: string
+          invited_by: string | null
+          is_winner: boolean
+          joined_at: string | null
+          payout: number
+          rank: number | null
+          stake_paid: number
+          status: Database["public"]["Enums"]["participant_status"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          challenge_id: string
+          created_at?: string
+          invited_by?: string | null
+          is_winner?: boolean
+          joined_at?: string | null
+          payout?: number
+          rank?: number | null
+          stake_paid?: number
+          status?: Database["public"]["Enums"]["participant_status"]
+          user_id: string
+        }
+        Update: {
+          challenge_id?: string
+          created_at?: string
+          invited_by?: string | null
+          is_winner?: boolean
+          joined_at?: string | null
+          payout?: number
+          rank?: number | null
+          stake_paid?: number
+          status?: Database["public"]["Enums"]["participant_status"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_participants_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_participants_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_participants_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      challenge_sessions: {
+        Row: {
+          challenge_id: string
+          created_at: string
+          session_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          challenge_id: string
+          created_at?: string
+          session_id: string
+          user_id: string
+        }
+        Update: {
+          challenge_id?: string
+          created_at?: string
+          session_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_sessions_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_sessions_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      challenges: {
+        Row: {
+          categories: Database["public"]["Enums"]["activity_category"][] | null
+          created_at: string
+          creator_id: string
+          description: string
+          ends_at: string
+          id: string
+          is_public: boolean
+          join_code: string
+          name: string
+          resolved_at: string | null
+          stake: number
+          starts_at: string
+          status: Database["public"]["Enums"]["challenge_status"]
+          target_seconds: number
+          timezone: string
+          type: Database["public"]["Enums"]["challenge_type"]
+        }
+        ComputedFields: never
+        Insert: {
+          categories?: Database["public"]["Enums"]["activity_category"][] | null
+          created_at?: string
+          creator_id: string
+          description?: string
+          ends_at: string
+          id?: string
+          is_public?: boolean
+          join_code?: string
+          name: string
+          resolved_at?: string | null
+          stake?: number
+          starts_at: string
+          status?: Database["public"]["Enums"]["challenge_status"]
+          target_seconds: number
+          timezone: string
+          type: Database["public"]["Enums"]["challenge_type"]
+        }
+        Update: {
+          categories?: Database["public"]["Enums"]["activity_category"][] | null
+          created_at?: string
+          creator_id?: string
+          description?: string
+          ends_at?: string
+          id?: string
+          is_public?: boolean
+          join_code?: string
+          name?: string
+          resolved_at?: string | null
+          stake?: number
+          starts_at?: string
+          status?: Database["public"]["Enums"]["challenge_status"]
+          target_seconds?: number
+          timezone?: string
+          type?: Database["public"]["Enums"]["challenge_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenges_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       coin_ledger: {
         Row: {
           amount: number
           badge_id: string | null
+          challenge_id: string | null
           created_at: string
           id: string
           note: string
@@ -74,6 +290,7 @@ export type Database = {
         Insert: {
           amount: number
           badge_id?: string | null
+          challenge_id?: string | null
           created_at?: string
           id?: string
           note?: string
@@ -84,6 +301,7 @@ export type Database = {
         Update: {
           amount?: number
           badge_id?: string | null
+          challenge_id?: string | null
           created_at?: string
           id?: string
           note?: string
@@ -92,6 +310,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "coin_ledger_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "coin_ledger_session_id_fkey"
             columns: ["session_id"]
@@ -424,8 +649,25 @@ export type Database = {
           total_timed_seconds: number
         }[]
       }
+      can_view_challenge: { Args: { p_challenge: string }; Returns: boolean }
       can_view_session: { Args: { sid: string }; Returns: boolean }
       can_view_user: { Args: { target: string }; Returns: boolean }
+      challenge_join: {
+        Args: { p_challenge: string; p_invited_by?: string; p_user: string }
+        Returns: string
+      }
+      challenge_leave: {
+        Args: { p_challenge: string; p_user: string }
+        Returns: string
+      }
+      challenge_settle: {
+        Args: {
+          p_challenge: string
+          p_results: Json
+          p_status: Database["public"]["Enums"]["challenge_status"]
+        }
+        Returns: boolean
+      }
       coin_balance: { Args: { p_user: string }; Returns: number }
       focus_days: {
         Args: { p_from: string; p_user: string }
@@ -436,6 +678,7 @@ export type Database = {
       }
       is_activated_user: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_challenge_member: { Args: { p_challenge: string }; Returns: boolean }
       leaderboard: {
         Args: { p_from: string; p_scope: string; p_to: string }
         Returns: {
@@ -458,13 +701,17 @@ export type Database = {
         | "code"
         | "creative"
         | "other"
+      challenge_status: "active" | "finished" | "cancelled"
+      challenge_type: "solo_goal" | "race" | "team_goal" | "streak"
       coin_reason:
         | "session"
         | "badge"
         | "challenge_stake"
         | "challenge_win"
         | "adjustment"
+        | "challenge_refund"
       friendship_status: "pending" | "accepted"
+      participant_status: "invited" | "joined" | "declined"
       profile_visibility: "friends" | "public"
       session_mode: "stopwatch" | "pomodoro"
       session_status: "running" | "paused" | "finished"
@@ -605,14 +852,18 @@ export const Constants = {
         "creative",
         "other",
       ],
+      challenge_status: ["active", "finished", "cancelled"],
+      challenge_type: ["solo_goal", "race", "team_goal", "streak"],
       coin_reason: [
         "session",
         "badge",
         "challenge_stake",
         "challenge_win",
         "adjustment",
+        "challenge_refund",
       ],
       friendship_status: ["pending", "accepted"],
+      participant_status: ["invited", "joined", "declined"],
       profile_visibility: ["friends", "public"],
       session_mode: ["stopwatch", "pomodoro"],
       session_status: ["running", "paused", "finished"],

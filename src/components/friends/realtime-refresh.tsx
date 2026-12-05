@@ -7,9 +7,18 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-const TABLES = ["sessions", "friendships", "reactions"] as const;
+const DEFAULT_TABLES = ["sessions", "friendships", "reactions"];
 
-export function RealtimeRefresh() {
+/** `tables` : tables à écouter ; `filter` : ex. "challenge_id=eq.<id>" (un seul défi). */
+export function RealtimeRefresh({
+  tables = DEFAULT_TABLES,
+  filter,
+  channelName = "friends-live",
+}: {
+  tables?: string[];
+  filter?: string;
+  channelName?: string;
+}) {
   const router = useRouter();
 
   useEffect(() => {
@@ -21,9 +30,9 @@ export function RealtimeRefresh() {
       timer = setTimeout(() => router.refresh(), 400);
     };
 
-    const channel = supabase.channel("friends-live");
-    for (const table of TABLES) {
-      channel.on("postgres_changes", { event: "*", schema: "public", table }, refresh);
+    const channel = supabase.channel(channelName);
+    for (const table of tables) {
+      channel.on("postgres_changes", { event: "*", schema: "public", table, ...(filter ? { filter } : {}) }, refresh);
     }
     // Une fois l'abonnement actif, on le signale sur la page (utile aux tests automatiques,
     // qui attendent ce signal avant de provoquer un changement).
@@ -41,7 +50,9 @@ export function RealtimeRefresh() {
       delete document.documentElement.dataset.realtime;
       supabase.removeChannel(channel);
     };
-  }, [router]);
+    // tables.join : une nouvelle liste identique ne relance pas l'abonnement
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router, tables.join(","), filter, channelName]);
 
   return null;
 }

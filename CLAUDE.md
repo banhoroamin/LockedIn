@@ -30,6 +30,8 @@ l'installation, les règles des pièces et la roadmap ; ce fichier garde ce qui 
   - `src/app/(app)/loading.tsx` : squelette affiché tout de suite au changement d'onglet (en test, viser les éléments par rôle : une copie cachée de la page existe un instant).
 - `sessions` ↔ `profiles` ont deux liens (direct et via `reactions`) : embarquer avec `profiles!sessions_user_id_fkey(...)`.
 - Pièces : `coin_ledger` est la seule source du solde ; ses lignes « session » suivent `sessions.coins_earned` via le trigger `sync_session_coins` (ne pas les écrire à la main). Badges : définitions dans `src/lib/domain/progression.ts`, attribution dans `src/lib/progression/server.ts` (`awardBadges`, appelé par `finishSession` et `addManualSession`). Une session terminée automatiquement (limite 12 h) n'a pas de bonus de série.
+- Défis : la décision (gagnants, pot) est dans `src/lib/domain/challenges.ts` ; mises / clôture / remboursement passent UNIQUEMENT par les fonctions SQL `challenge_join`, `challenge_leave`, `challenge_settle` (atomiques, service role). Clôture : `settleDueChallenges()` via `after()` sur les pages Défis + cron Vercel (`CRON_SECRET`, `/api/cron` est public dans `src/proxy.ts`). Les chiffres d'un défi sont lus avec le client admin APRÈS vérification de visibilité sous RLS (participants pas forcément amis entre eux).
+- Ne jamais exporter depuis un fichier `"use server"` une fonction sans vérification d'utilisateur : elle devient appelable par le navigateur.
 - Insertion groupée PostgREST : les colonnes absentes d'une ligne deviennent `null` (pas la valeur par défaut) → insérer séparément les lignes de formes différentes.
 - Realtime : `sessions`, `friendships`, `reactions` sont dans la publication `supabase_realtime` ; `RealtimeRefresh` fait `router.refresh()`.
 - Dépôt GitHub privé : `banhoroamin/LockedIn` (push après chaque étape).
@@ -43,8 +45,10 @@ l'installation, les règles des pièces et la roadmap ; ce fichier garde ce qui 
 - Tests e2e : `tests/e2e/helpers/test-user.ts` crée/supprime un compte jetable (nécessite `.env.local`).
   Lancer la suite plusieurs fois d'affilée peut dépasser la limite Supabase de vérifications de connexion
   (« lien invalide ou expiré » sur /login) : attendre ~5 min avant de relancer.
+  La copie cachée de `loading.tsx` provoque des « strict mode violation » : toujours `.filter({ visible: true })` sur les `getByText` / `getByTestId`.
 - Test sur iPhone en Wi-Fi : `allowedDevOrigins` dans `next.config.ts` (http, donc pas d'installation PWA ni de notifications).
 
 ## À faire plus tard
-- Déploiement Vercel (guidé, l'utilisateur veut le faire plus tard) : remplir `INVITE_CODE` et `ADMIN_EMAILS`, ajouter l'URL Vercel dans Supabase.
+- Déploiement Vercel (guidé, l'utilisateur veut le faire plus tard) : remplir `INVITE_CODE`, `ADMIN_EMAILS` et `CRON_SECRET`, ajouter l'URL Vercel dans Supabase.
+- Étape 8 : notifications de défis (invitation, fin proche, résultat) ; modération du chat (`challenge_messages.deleted_at`) dans la page admin.
 - Seul compte réel : `lychaos` (admin).
