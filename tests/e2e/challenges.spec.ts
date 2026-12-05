@@ -61,7 +61,8 @@ test.describe("défis", () => {
     await a.getByLabel("Mise par participant (pièces)").fill("20");
     await a.getByLabel(/Bob E2E/).filter({ visible: true }).check();
     await a.getByRole("button", { name: "Créer le défi" }).click();
-    await expect(a).toHaveURL(/\/challenges\/[0-9a-f-]{36}$/);
+    // la création peut prendre plusieurs secondes quand toute la suite tourne en parallèle
+    await expect(a).toHaveURL(/\/challenges\/[0-9a-f-]{36}$/, { timeout: 15_000 });
     challengeUrl = new URL(a.url()).pathname;
     await expect(a.getByText("Pot : 20 pièces")).toBeVisible();
     await expect(a.getByText("Bob E2E · invité·e")).toBeVisible();
@@ -113,7 +114,7 @@ test.describe("défis", () => {
     await expect(recap).toContainText("Course e2e");
 
     await b.goto(challengeUrl);
-    await expect(b.getByTestId("challenge-result")).toContainText("Gagnant·e : toi");
+    await expect(b.getByTestId("challenge-result").filter({ visible: true })).toContainText("Gagnant·e : toi");
     await expect(b.getByTestId("challenge-participant").first()).toContainText("+40 pièces");
     await b.screenshot({ path: "test-results/challenge-race.png", fullPage: true });
 
@@ -136,7 +137,8 @@ test.describe("défis", () => {
     await a.getByLabel("Nom du défi").fill("Défi annulé e2e");
     await a.getByLabel("Mise par participant (pièces)").fill("10");
     await a.getByRole("button", { name: "Créer le défi" }).click();
-    await expect(a).toHaveURL(/\/challenges\/[0-9a-f-]{36}$/);
+    // la création peut prendre plusieurs secondes quand toute la suite tourne en parallèle
+    await expect(a).toHaveURL(/\/challenges\/[0-9a-f-]{36}$/, { timeout: 15_000 });
     expect(await balance(alice.id)).toBe(before - 10);
 
     await a.getByRole("button", { name: "Annuler le défi" }).click();
@@ -172,7 +174,7 @@ test.describe("défis", () => {
       .poll(async () => (await db().from("challenges").select("status").eq("id", c!.id).single()).data?.status, { timeout: 15_000 })
       .toBe("finished");
     await a.goto(`/challenges/${c!.id}`);
-    await expect(a.getByTestId("challenge-result")).toContainText("Personne n'a réussi");
+    await expect(a.getByTestId("challenge-result").filter({ visible: true })).toContainText("Personne n'a réussi");
     await a.context().close();
   });
 });

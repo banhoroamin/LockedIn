@@ -14,7 +14,8 @@ l'installation, les règles des pièces et la roadmap ; ce fichier garde ce qui 
 ## Décisions déjà prises (ne pas re-débattre)
 - Supabase cloud directement (projet `grzrpkdzdyubpbakcvvp`), pas de Docker.
 - Sessions manuelles : comptent dans les stats perso et la série seulement, 0 pièce, exclues des classements/défis.
-- Données de démo : même projet, `is_demo = true`, visibles seulement par l'admin, supprimées par `npm run seed:clean` (script seed à écrire : 5 faux amis, 60 jours de sessions, 3 défis).
+- Données de démo : même projet, `is_demo = true`, visibles seulement par l'admin. `npm run seed` (re)crée 5 faux amis (`demo_lea`… ; Zoé = demande en attente), 60 jours de sessions, 3 défis ; `npm run seed:clean` supprime tout (cascade depuis les comptes). Script : `scripts/seed-demo.mts` (Node lance le TypeScript directement).
+- Design : refonte prévue via Figma (connecteur à autoriser par l'utilisateur avec /mcp), puis finitions de l'étape 9 sur le nouveau design.
 - Pièces : voir « Règles du jeu » du README (24 pièces / 45 min, décote des pauses manuelles/strictes, pause < 15 s ignorée, bonus de série).
 - Pas de sons d'ambiance (roadmap v2).
 - Sessions : segments et pauses en JSONB sur la ligne `sessions` + colonne `version` (verrou optimiste) ; logique pure dans `src/lib/domain/timer.ts`.
@@ -53,5 +54,4 @@ l'installation, les règles des pièces et la roadmap ; ce fichier garde ce qui 
 ## À faire plus tard
 - Déploiement Vercel (guidé, l'utilisateur veut le faire plus tard) : remplir `INVITE_CODE`, `ADMIN_EMAILS` et `CRON_SECRET`, ajouter l'URL Vercel dans Supabase.
 - Au déploiement : `VAPID_SUBJECT=https://<app>.vercel.app`, recopier les clés VAPID et `CRON_SECRET` dans Vercel, puis programmer `/api/cron/tick` chaque minute avec pg_cron + pg_net (SQL dans le README, Étape C point 7).
-- Compte de test oublié `user_964f3b8b` (« lockedin-dbg-… », créé pendant le diagnostic de performance) : à supprimer depuis /admin si l'utilisateur est d'accord.
 - Seul compte réel : `lychaos` (admin).

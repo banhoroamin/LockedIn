@@ -54,9 +54,9 @@ test.describe("statistiques", () => {
     await signIn(page, user.email);
     await page.goto("/stats");
     await expect(page.getByRole("heading", { name: "Statistiques" })).toBeVisible();
-    await expect(page.getByText("1 h 30").first()).toBeVisible(); // temps total
+    await expect(page.getByText("1 h 30").filter({ visible: true }).first()).toBeVisible(); // temps total
     await expect(page.getByText("Maths e2e").filter({ visible: true }).first()).toBeVisible(); // répartition par activité
-    await expect(page.getByTestId("productivity-score")).toHaveText(/^\d+$/);
+    await expect(page.getByTestId("productivity-score").filter({ visible: true })).toHaveText(/^\d+$/);
     await expect(page.getByRole("img", { name: /Calendrier de l'année : 1 jours/ })).toBeVisible();
     await page.waitForTimeout(800); // laisse finir l'animation des barres
     await page.getByRole("img", { name: /Graphique du temps de focus :/ }).screenshot({ path: "test-results/stats-chart.png" });
@@ -65,7 +65,7 @@ test.describe("statistiques", () => {
     await page.getByRole("link", { name: "Mois" }).click();
     await expect(page).toHaveURL(/period=month/);
     await page.getByRole("link", { name: "Période précédente" }).click();
-    await expect(page.getByText("Aucune session sur cette période.")).toBeVisible();
+    await expect(page.getByText("Aucune session sur cette période.").filter({ visible: true })).toBeVisible();
   });
 
   test("export CSV", async ({ page }) => {

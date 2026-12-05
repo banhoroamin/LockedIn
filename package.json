@@ -15,7 +15,9 @@
     "db:link": "supabase link --project-ref",
     "db:push": "supabase db push --remote",
     "db:types": "supabase gen types typescript --remote --schema public > src/types/supabase.ts",
-    "perf": "playwright test --config playwright.perf.config.ts"
+    "perf": "playwright test --config playwright.perf.config.ts",
+    "seed": "node scripts/seed-demo.mts",
+    "seed:clean": "node scripts/seed-demo.mts --clean"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

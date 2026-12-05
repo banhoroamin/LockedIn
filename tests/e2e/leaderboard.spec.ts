@@ -54,7 +54,7 @@ test.describe("classement", () => {
   test("classement entre amis de la semaine", async ({ page }) => {
     await signIn(page, me.email);
     // Carte sur l'accueil.
-    await expect(page.getByTestId("home-rank")).toHaveText("2e sur 2 parmi tes amis");
+    await expect(page.getByTestId("home-rank").filter({ visible: true })).toHaveText("2e sur 2 parmi tes amis");
     await page.getByRole("link", { name: /Classement de la semaine/ }).click();
 
     await expect(page).toHaveURL(/\/leaderboard/);
@@ -64,14 +64,14 @@ test.describe("classement", () => {
     await expect(rows.nth(0)).toContainText("50 min");
     await expect(rows.nth(1)).toContainText("(toi)");
     await expect(rows.nth(1)).toContainText("20 min"); // la session manuelle de 2 h est exclue
-    await expect(page.getByTestId("my-rank")).toHaveText("Tu es 2e sur 2");
+    await expect(page.getByTestId("my-rank").filter({ visible: true })).toHaveText("Tu es 2e sur 2");
     await expect(page.getByText("Plus que 30 min pour dépasser Rival E2E")).toBeVisible();
     await page.screenshot({ path: "test-results/leaderboard.png" });
 
     // Une nouvelle session terminée : le classement se met à jour tout seul (Realtime).
     await expect(page.locator("html")).toHaveAttribute("data-realtime", "ready", { timeout: 15_000 });
     await addSession(me.id, 40);
-    await expect(page.getByTestId("my-rank")).toHaveText("Tu es en tête 👑", { timeout: 15_000 });
+    await expect(page.getByTestId("my-rank").filter({ visible: true })).toHaveText("Tu es en tête 👑", { timeout: 15_000 });
   });
 
   test("classement global : profil privé absent", async ({ page }) => {

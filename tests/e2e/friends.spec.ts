@@ -104,7 +104,7 @@ test.describe("amis", () => {
     });
     if (liveErr) throw liveErr;
     await expect(a.getByText(/en focus/)).toBeVisible({ timeout: 15_000 });
-    await expect(a.getByTestId("live-clock")).toHaveText(/^0[2-3]:\d\d$/);
+    await expect(a.getByTestId("live-clock").filter({ visible: true })).toHaveText(/^0[2-3]:\d\d$/);
     await a.screenshot({ path: "test-results/friends-feed.png" });
 
     // Bob, lui, voit la réaction d'Alice sur sa session (non cliquable).

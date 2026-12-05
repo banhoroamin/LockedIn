@@ -35,7 +35,7 @@ Progressive Web App (installable sur iPhone et Android), **sans paywall, sans pu
 | 6 | Pièces, séries, badges, niveaux | ✅ |
 | 7 | Défis (4 types, mises, clôture automatique, chat) | ✅ |
 | 8 | Notifications push, image de partage, admin | ✅ |
-| 9 | Finitions, accessibilité, tests | ⏳ |
+| 9 | Finitions, accessibilité, tests | 🚧 (données de démo faites) |
 
 ---
 
@@ -272,6 +272,15 @@ Stats → **Partager** : image au format story (9:16) ou carré, avec le temps d
 ### Administration (rôle admin)
 
 Profil → icône bouclier → **/admin** : liste des membres (e-mail, temps total, dernière session, appareils notifiés), suppression d'un compte et de toutes ses données, modération des messages des défis (masquer / réafficher). Le rôle admin est donné automatiquement aux adresses listées dans `ADMIN_EMAILS` lors de l'inscription.
+
+### Données de démo (pour tester avec une app « remplie »)
+
+```bash
+npm run seed        # (re)crée la démo : 5 faux amis, 60 jours de sessions, 3 défis
+npm run seed:clean  # supprime toute la démo
+```
+
+Les comptes de démo (`@demo_lea`, `@demo_hugo`, `@demo_ines`, `@demo_karim`, `@demo_zoe`) sont marqués « démo » : **seul l'admin les voit**, ils n'apparaissent jamais dans le classement global. Quatre sont tes amis (Léa est en pleine session, avec une série de près de 60 jours), Zoé t'a envoyé une demande d'ami. Tu participes à deux défis et tu es invité au troisième (mise : 20 pièces). Relancer `npm run seed` remet tout à zéro, avec les dates recalées sur aujourd'hui.
 
 ---
 
