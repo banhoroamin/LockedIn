@@ -39,6 +39,8 @@ l'installation, les règles des pièces et la roadmap ; ce fichier garde ce qui 
 - Lint React 19 : pas de `Date.now()` dans un composant serveur → `currentDate()` de `src/lib/domain/time.ts`.
 - Pas de `window.confirm()` → `src/components/ui/confirm-dialog.tsx`.
 - Tests e2e : `tests/e2e/helpers/test-user.ts` crée/supprime un compte jetable (nécessite `.env.local`).
+  Lancer la suite plusieurs fois d'affilée peut dépasser la limite Supabase de vérifications de connexion
+  (« lien invalide ou expiré » sur /login) : attendre ~5 min avant de relancer.
 - Test sur iPhone en Wi-Fi : `allowedDevOrigins` dans `next.config.ts` (http, donc pas d'installation PWA ni de notifications).
 
 ## À faire plus tard

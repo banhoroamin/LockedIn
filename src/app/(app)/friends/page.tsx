@@ -1,7 +1,7 @@
 // Amis : qui est en session en ce moment (temps réel) + fil d'activité avec réactions.
 import type { Metadata } from "next";
 import Link from "next/link";
-import { UserPlus, Users } from "lucide-react";
+import { Trophy, UserPlus, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader } from "@/components/layout/page-header";
@@ -31,16 +31,23 @@ export default async function FriendsPage() {
       <PageHeader
         title={t("friends.title")}
         action={
-          <Button asChild size="sm" variant="outline">
-            <Link href="/friends/manage">
-              <Users /> {t("friends.manage")}
-              {incoming > 0 && (
-                <span className="ml-0.5 rounded-full bg-primary px-1.5 text-[10px] text-primary-foreground">
-                  {incoming}
-                </span>
-              )}
-            </Link>
-          </Button>
+          <div className="flex gap-2">
+            <Button asChild size="sm" variant="outline">
+              <Link href="/leaderboard">
+                <Trophy /> {t("leaderboard.open")}
+              </Link>
+            </Button>
+            <Button asChild size="sm" variant="outline">
+              <Link href="/friends/manage">
+                <Users /> {t("friends.manage")}
+                {incoming > 0 && (
+                  <span className="ml-0.5 rounded-full bg-primary px-1.5 text-[10px] text-primary-foreground">
+                    {incoming}
+                  </span>
+                )}
+              </Link>
+            </Button>
+          </div>
         }
       />
 

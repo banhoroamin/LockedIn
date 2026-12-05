@@ -327,6 +327,18 @@ export type Database = {
       can_view_user: { Args: { target: string }; Returns: boolean }
       is_activated_user: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      leaderboard: {
+        Args: { p_from: string; p_scope: string; p_to: string }
+        Returns: {
+          avatar_color: string
+          avatar_url: string
+          display_name: string
+          focus_seconds: number
+          handle: string
+          sessions: number
+          user_id: string
+        }[]
+      }
     }
     Enums: {
       activity_category:

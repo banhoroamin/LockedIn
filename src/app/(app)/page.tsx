@@ -1,6 +1,6 @@
 // Accueil : chronomètre (démarrer / session en cours), temps du jour, accès à l'historique.
 import Link from "next/link";
-import { History, Plus, Target } from "lucide-react";
+import { ChevronRight, History, Plus, Target, Trophy } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { HomeTimer } from "@/components/timer/home-timer";
@@ -11,16 +11,20 @@ import {
   getTodayFocusSeconds,
   pomodoroDefaultsOf,
 } from "@/lib/sessions/queries";
-import { formatDuration } from "@/lib/domain/time";
+import { currentDate, formatDuration } from "@/lib/domain/time";
+import { getLeaderboard } from "@/lib/friends/leaderboard";
+import { ordinalSuffix } from "@/lib/domain/leaderboard";
 import { t } from "@/lib/i18n";
 
 export default async function HomePage() {
   const profile = await requireProfile();
-  const [snapshot, activities, todaySeconds] = await Promise.all([
+  const [snapshot, activities, todaySeconds, ranking] = await Promise.all([
     getActiveSnapshot(profile.id),
     getActiveActivities(profile.id),
     getTodayFocusSeconds(profile),
+    getLeaderboard("friends", "week", profile, currentDate()),
   ]);
+  const myRank = ranking.find((r) => r.user_id === profile.id);
 
   const firstName = profile.display_name.split(" ")[0] || `@${profile.handle}`;
   const goalSeconds = profile.daily_goal_minutes * 60;
@@ -62,6 +66,23 @@ export default async function HomePage() {
           <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${goalPct}%` }} />
         </div>
       </section>
+
+      {/* Mon rang de la semaine parmi mes amis (seulement si j'ai des amis) */}
+      {myRank && ranking.length > 1 && (
+        <Link
+          href="/leaderboard"
+          className="flex items-center gap-3 rounded-xl border bg-card p-3 transition-colors hover:bg-muted"
+        >
+          <Trophy className="size-5 shrink-0 text-amber-500" />
+          <div className="flex-1 text-sm">
+            <p className="font-medium">{t("leaderboard.homeCard")}</p>
+            <p className="text-muted-foreground" data-testid="home-rank">
+              {t("leaderboard.homeRank", { rank: myRank.rank, suffix: ordinalSuffix(myRank.rank), total: ranking.length })}
+            </p>
+          </div>
+          <ChevronRight className="size-4 text-muted-foreground" />
+        </Link>
+      )}
 
       <div className="grid grid-cols-2 gap-3">
         <Button asChild variant="outline">

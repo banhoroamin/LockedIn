@@ -6,14 +6,14 @@ import { expect, test } from "@playwright/test";
 test("la page de connexion propose le code e-mail et Google", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Connexion" })).toBeVisible();
-  await expect(page.getByLabel("Adresse e-mail")).toBeVisible();
+  await expect(page.getByLabel("Adresse e-mail").filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Recevoir mon code" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Continuer avec Google" })).toBeVisible();
 });
 
 test("un e-mail invalide affiche une erreur sans appeler le serveur", async ({ page }) => {
   await page.goto("/login");
-  await page.getByLabel("Adresse e-mail").fill("pas-un-email@");
+  await page.getByLabel("Adresse e-mail").filter({ visible: true }).fill("pas-un-email@");
   // on désactive la validation HTML native pour tester notre propre message
   await page.locator("form").evaluate((f) => f.setAttribute("novalidate", ""));
   await page.getByRole("button", { name: "Recevoir mon code" }).click();

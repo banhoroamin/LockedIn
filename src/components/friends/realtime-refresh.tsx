@@ -25,7 +25,11 @@ export function RealtimeRefresh() {
     for (const table of TABLES) {
       channel.on("postgres_changes", { event: "*", schema: "public", table }, refresh);
     }
-    channel.subscribe();
+    // Une fois l'abonnement actif, on le signale sur la page (utile aux tests automatiques,
+    // qui attendent ce signal avant de provoquer un changement).
+    channel.subscribe((status) => {
+      document.documentElement.dataset.realtime = status === "SUBSCRIBED" ? "ready" : "off";
+    });
 
     // Au retour sur l'app (téléphone sorti de veille), on rafraîchit aussi.
     const onVisible = () => document.visibilityState === "visible" && refresh();
@@ -34,6 +38,7 @@ export function RealtimeRefresh() {
     return () => {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
+      delete document.documentElement.dataset.realtime;
       supabase.removeChannel(channel);
     };
   }, [router]);

@@ -41,11 +41,11 @@ test.describe("chrono et historique", () => {
 
     // Hier à 10:00, pour ne chevaucher aucune session du test précédent.
     const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
-    await page.getByLabel("Date").fill(yesterday);
-    await page.getByLabel("Heure de début").fill("10:00");
-    await page.getByLabel("heures").fill("1");
-    await page.getByLabel("minutes").fill("30");
-    await page.getByLabel("Note (facultatif)").fill("Test e2e");
+    await page.getByLabel("Date").filter({ visible: true }).fill(yesterday);
+    await page.getByLabel("Heure de début").filter({ visible: true }).fill("10:00");
+    await page.getByLabel("heures").filter({ visible: true }).fill("1");
+    await page.getByLabel("minutes").filter({ visible: true }).fill("30");
+    await page.getByLabel("Note (facultatif)").filter({ visible: true }).fill("Test e2e");
     await page.getByRole("button", { name: "Enregistrer" }).click();
 
     await expect(page).toHaveURL(/\/sessions$/);
@@ -54,8 +54,8 @@ test.describe("chrono et historique", () => {
     await expect(row).toContainText("ajoutée manuellement");
 
     await row.click();
-    await page.getByLabel("heures").fill("0");
-    await page.getByLabel("minutes").fill("45");
+    await page.getByLabel("heures").filter({ visible: true }).fill("0");
+    await page.getByLabel("minutes").filter({ visible: true }).fill("45");
     await page.getByRole("button", { name: "Enregistrer" }).click();
     await expect(page).toHaveURL(/\/sessions$/);
     await expect(page.getByRole("link", { name: /Test e2e/ })).toContainText("45 min");

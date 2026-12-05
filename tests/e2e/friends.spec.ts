@@ -51,7 +51,7 @@ test.describe("amis", () => {
     await expect(result.getByRole("button", { name: "Annuler la demande" })).toBeVisible();
 
     const b = await pageFor(browser, bob.email);
-    await expect(b.getByLabel("1 demande(s) d'ami")).toBeVisible(); // pastille de la barre du bas
+    await expect(b.getByLabel("1 demande(s) d'ami").filter({ visible: true })).toBeVisible(); // pastille de la barre du bas
     await b.goto("/friends/manage");
     await b.getByRole("button", { name: "Accepter" }).click();
     await expect(b.getByRole("heading", { name: "Amis (1)" })).toBeVisible();
@@ -92,6 +92,7 @@ test.describe("amis", () => {
     ).toContainText("1");
 
     // Bob démarre une session : elle apparaît chez Alice sans recharger (Supabase Realtime).
+    await expect(a.locator("html")).toHaveAttribute("data-realtime", "ready", { timeout: 15_000 });
     const liveStart = new Date(Date.now() - 2 * 60_000).toISOString();
     const { error: liveErr } = await db().from("sessions").insert({
       user_id: bob.id,

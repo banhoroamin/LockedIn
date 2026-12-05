@@ -31,7 +31,7 @@ Progressive Web App (installable sur iPhone et Android), **sans paywall, sans pu
 | 2 | Chronomètre + Pomodoro, sessions persistantes, historique, ajout/édition manuelle | ✅ |
 | 3 | Statistiques, heatmap, score de productivité, export CSV | ✅ |
 | 4 | Amis, statut en direct, fil d'activité, réactions | ✅ |
-| 5 | Classements | ⏳ |
+| 5 | Classements | ✅ |
 | 6 | Pièces, séries, badges, niveaux | ⏳ |
 | 7 | Défis (4 types, mises, clôture automatique, chat) | ⏳ |
 | 8 | Notifications push, image de partage, admin | ⏳ |
@@ -212,6 +212,14 @@ La heatmap colore chaque jour selon ton objectif : moins de 50 %, au moins 50 %,
 - **Fil d'activité** : tes sessions terminées et celles de tes amis. Les sessions ajoutées à la main sont signalées comme telles.
 - **Réactions** : 🔥 💪 👏 🎉 🧠 sur les sessions de tes amis (une fois chaque emoji, re-cliquer l'enlève).
 - **Confidentialité** : un profil « Mes amis seulement » n'est visible (sessions, stats, bio) que par ses amis ; les autres membres ne voient que le pseudo, le nom et la photo, pour pouvoir t'ajouter.
+
+### Classements
+
+- **Où** : Amis → *Classement* (ou la carte « Classement de la semaine » sur l'accueil).
+- **Qui** : *Amis* = toi + tes amis ; *Global* = tous les profils publics. Un profil « Mes amis seulement » n'apparaît jamais dans le classement global.
+- **Quand** : aujourd'hui, cette semaine (lundi → dimanche), ce mois ou depuis toujours, dans ton fuseau horaire. Une session compte pour le jour où elle a commencé.
+- **Quoi** : le temps de focus des sessions **chronométrées** uniquement (les ajouts manuels sont exclus). Égalités : même rang (1, 2, 2, 4).
+- Le classement se met à jour en direct quand quelqu'un termine une session.
 
 ---
 
