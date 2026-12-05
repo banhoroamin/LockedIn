@@ -60,13 +60,17 @@ export async function getFriendIds(me: string): Promise<string[]> {
 
 /** Nombre de demandes d'ami reçues en attente (pastille de la barre du bas). */
 export async function countIncomingRequests(me: string): Promise<number> {
+  // Volontairement PAS `{ count: "exact", head: true }` : les requêtes HEAD de comptage
+  // mettaient ~0,9 s à revenir (contre ~0,08 s pour une lecture). On lit les quelques
+  // identifiants et on compte nous-mêmes.
   const supabase = await createClient();
-  const { count } = await supabase
+  const { data } = await supabase
     .from("friendships")
-    .select("id", { count: "exact", head: true })
+    .select("id")
     .eq("addressee_id", me)
-    .eq("status", "pending");
-  return count ?? 0;
+    .eq("status", "pending")
+    .limit(99);
+  return data?.length ?? 0;
 }
 
 /** Cartes minimales (pseudo, nom, avatar) de membres activés. */

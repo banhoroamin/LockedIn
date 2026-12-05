@@ -33,7 +33,9 @@ async function me() {
 }
 
 function done(): FriendActionResult {
+  // Recalcule les pages Amis et les profils /u/… (la page affichée est renvoyée avec la réponse).
   revalidatePath("/friends", "layout");
+  revalidatePath("/u/[handle]", "page");
   return { ok: true };
 }
 

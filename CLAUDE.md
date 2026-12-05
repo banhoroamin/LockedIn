@@ -22,6 +22,12 @@ l'installation, les règles des pièces et la roadmap ; ce fichier garde ce qui 
 - Connexion iPhone : code OTP (8 chiffres sur ce projet) plutôt que lien magique.
 
 ## Pièges techniques connus
+- Performance (mesurée avec `npm run perf`) :
+  - jamais `select(..., { count: "exact", head: true })` : les requêtes HEAD de comptage prennent ~0,9 s ; lire les id et compter ;
+  - `getCurrentUser()` utilise `getClaims()` (vérif locale ES256), pas `getUser()` (aller-retour réseau) ;
+  - `src/instrumentation.ts` force les courbes TLS classiques (le post-quantique d'OpenSSL 3.5 coûtait ~0,8 s par connexion sur ce réseau) ;
+  - chrono : Pause / Reprendre / Passer sont « optimistes » (`use-session-timer.ts`), le serveur confirme ensuite ;
+  - `src/app/(app)/loading.tsx` : squelette affiché tout de suite au changement d'onglet (en test, viser les éléments par rôle : une copie cachée de la page existe un instant).
 - `sessions` ↔ `profiles` ont deux liens (direct et via `reactions`) : embarquer avec `profiles!sessions_user_id_fkey(...)`.
 - Realtime : `sessions`, `friendships`, `reactions` sont dans la publication `supabase_realtime` ; `RealtimeRefresh` fait `router.refresh()`.
 - Dépôt GitHub privé : `banhoroamin/LockedIn` (push après chaque étape).

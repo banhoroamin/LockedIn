@@ -4,7 +4,6 @@
 // aucune → « Ajouter » · demande reçue → « Accepter / Refuser »
 // demande envoyée → « Annuler la demande » · amis → « Retirer » (avec confirmation).
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Check, UserMinus, UserPlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -32,7 +31,6 @@ export function FriendActions({
   /** Appelé après une action réussie (ex. : mettre à jour une liste de recherche). */
   onChange?: (relation: Relation) => void;
 }) {
-  const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
@@ -43,8 +41,8 @@ export function FriendActions({
         toast.error(t(`friends.errors.${res.error}`));
         return;
       }
+      // Pas de router.refresh() : l'action serveur renvoie déjà la page recalculée (revalidatePath).
       onChange?.(next);
-      router.refresh();
     });
   }
 

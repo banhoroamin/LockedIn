@@ -29,7 +29,6 @@ test.describe("amis", () => {
 
   test.beforeAll(async () => {
     alice = await createTestUser();
-    await new Promise((r) => setTimeout(r, 20)); // e-mails et pseudos basés sur l'heure
     bob = await createTestUser();
     bobHandle = `bob_${Date.now().toString(36)}`;
     await db().from("profiles").update({ display_name: "Bob E2E", handle: bobHandle }).eq("id", bob.id);
@@ -46,7 +45,7 @@ test.describe("amis", () => {
     await a.goto("/friends");
     await expect(a.getByText("Tu n'as pas encore d'amis ici")).toBeVisible();
     await a.goto("/friends/manage");
-    await a.getByLabel("Rechercher un ami").fill(`@${bobHandle}`);
+    await a.getByRole("searchbox", { name: "Rechercher un ami" }).fill(`@${bobHandle}`);
     const result = a.getByRole("listitem").filter({ hasText: "Bob E2E" });
     await result.getByRole("button", { name: "Ajouter" }).click();
     await expect(result.getByRole("button", { name: "Annuler la demande" })).toBeVisible();

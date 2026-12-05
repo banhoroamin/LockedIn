@@ -8,7 +8,6 @@ import {
   Bell,
   Check,
   Expand,
-  Loader2,
   Minimize,
   MoreHorizontal,
   Pause,
@@ -136,7 +135,7 @@ export function ActiveTimer({
           </Button>
         ) : (
           <Button size="lg" className="h-14 flex-1 text-base" onClick={timer.resume} disabled={pending}>
-            {pending ? <Loader2 className="animate-spin" /> : <Play />}
+            <Play />
             {waitingNext ? t("timer.startNext", { phase: PHASE_LABEL[phase] }) : t("timer.resume")}
           </Button>
         )}

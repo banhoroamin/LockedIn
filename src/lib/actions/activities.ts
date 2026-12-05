@@ -50,15 +50,14 @@ export async function createActivity(
   if (!parsed.success) return { error: t("common.error") };
 
   const supabase = await createClient();
-  // Nouvelle activité placée en dernier.
-  const { count } = await supabase
-    .from("activities")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", user.id);
+  // Nouvelle activité placée en dernier. (Lecture simple plutôt qu'un comptage HEAD,
+  // nettement plus lent, voir countIncomingRequests.)
+  const { data: existing } = await supabase.from("activities").select("id").eq("user_id", user.id);
+  const count = existing?.length ?? 0;
 
   const { error } = await supabase
     .from("activities")
-    .insert({ ...parsed.data, user_id: user.id, sort_order: count ?? 0 });
+    .insert({ ...parsed.data, user_id: user.id, sort_order: count });
   if (error) return friendlyError(error);
 
   revalidatePath("/settings/activities");

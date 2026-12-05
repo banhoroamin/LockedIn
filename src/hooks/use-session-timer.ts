@@ -12,8 +12,12 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   STILL_THERE_AFTER_SECONDS,
+  pauseTimer,
   reconcile,
+  resumeTimer,
+  skipPhase,
   timerView,
+  type TimerState,
 } from "@/lib/domain/timer";
 import {
   confirmStillThere,
@@ -87,12 +91,19 @@ export function useSessionTimer(
     [router, onEnded],
   );
 
+  /**
+   * Lance une action serveur. `rollback` : l'état d'avant une mise à jour « optimiste »,
+   * remis en place si le serveur refuse ou ne répond pas.
+   */
   const act = useCallback(
-    async (fn: () => Promise<SessionActionResult>) => {
+    async (fn: () => Promise<SessionActionResult>, rollback?: ActiveSessionSnapshot) => {
       setPending(true);
       try {
-        apply(await fn());
+        const res = await fn();
+        if (!res.ok && rollback) setSnapshot(rollback);
+        apply(res);
       } catch {
+        if (rollback) setSnapshot(rollback);
         toast.error(t("common.error"));
       } finally {
         setPending(false);
@@ -100,6 +111,24 @@ export function useSessionTimer(
     },
     [apply],
   );
+
+  /**
+   * Mise à jour « optimiste » : on applique tout de suite la même règle que le serveur
+   * (fonctions pures de timer.ts) pour que l'écran réagisse sans attendre le réseau.
+   * La réponse du serveur remplace ensuite cet état provisoire.
+   * Renvoie l'état d'avant, pour pouvoir annuler en cas d'erreur.
+   */
+  function optimistic(change: (s: TimerState, nowMs: number) => TimerState) {
+    const before = snapshot;
+    try {
+      const next = change(state, nowMs);
+      syncedPhase.current = next.phase_seq; // pas d'alarme pour un changement fait à la main
+      setSnapshot({ ...snapshot, state: next });
+    } catch {
+      // Action impossible localement (ex. déjà en pause) : on laisse le serveur trancher.
+    }
+    return before;
+  }
 
   const id = snapshot.id;
 
@@ -181,14 +210,14 @@ export function useSessionTimer(
     view,
     pending,
     stillThere,
-    pause: () => act(() => pauseSession(id)),
+    pause: () => act(() => pauseSession(id), optimistic((s, now) => pauseTimer(s, now, "manual"))),
     resume: () => {
       unlockAudio();
-      return act(() => resumeSession(id));
+      return act(() => resumeSession(id), optimistic(resumeTimer));
     },
     skip: () => {
       unlockAudio();
-      return act(() => skipSessionPhase(id));
+      return act(() => skipSessionPhase(id), optimistic(skipPhase));
     },
     finish: () => act(() => finishSession(id)),
     discard: () => act(() => discardSession(id)),

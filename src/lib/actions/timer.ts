@@ -62,14 +62,18 @@ export async function startSession(input: StartSessionInput): Promise<SessionAct
   const p = parsed.data;
 
   // L'activité doit être à l'utilisateur et non archivée (lecture via RLS).
+  // (en parallèle avec la lecture du mode strict, pour gagner un aller-retour réseau)
   const supabase = await createClient();
-  const { data: activity } = await supabase
-    .from("activities")
-    .select("id")
-    .eq("id", p.activityId)
-    .eq("user_id", user.id)
-    .is("archived_at", null)
-    .maybeSingle();
+  const [{ data: activity }, strict] = await Promise.all([
+    supabase
+      .from("activities")
+      .select("id")
+      .eq("id", p.activityId)
+      .eq("user_id", user.id)
+      .is("archived_at", null)
+      .maybeSingle(),
+    getStrictModeSeconds(user.id),
+  ]);
   if (!activity) return { ok: false, error: "invalid_activity" };
 
   const state = startTimer({
@@ -97,11 +101,9 @@ export async function startSession(input: StartSessionInput): Promise<SessionAct
     if (error.code === "23505") return { ok: false, error: "already_active" };
     return fail(error);
   }
-  revalidatePath("/");
-  return {
-    ok: true,
-    snapshot: toSnapshot(data as never, await getStrictModeSeconds(user.id)),
-  };
+  // Pas de revalidatePath ici : le navigateur reçoit directement la session (snapshot),
+  // inutile de recalculer toute la page d'accueil avant de répondre.
+  return { ok: true, snapshot: toSnapshot(data as never, strict) };
 }
 
 /** Applique une transformation à la session en cours et renvoie le nouvel état. */
@@ -115,14 +117,18 @@ async function run(
   const user = await getCurrentUser();
   if (!user) return { ok: false, error: "unauthenticated" };
   try {
-    const row = await mutateActiveSession(user.id, change, { expectedId: sessionId });
+    // Les deux lectures partent en même temps (un aller-retour réseau de gagné).
+    const [row, strict] = await Promise.all([
+      mutateActiveSession(user.id, change, { expectedId: sessionId }),
+      getStrictModeSeconds(user.id),
+    ]);
     if (!row) return { ok: true, snapshot: null };
     if (row.status === "finished") {
       // Terminée automatiquement (limite de 12 h) pendant l'action.
       revalidatePath("/");
       return { ok: true, snapshot: null, finishedId: row.id };
     }
-    return { ok: true, snapshot: toSnapshot(row, await getStrictModeSeconds(user.id)) };
+    return { ok: true, snapshot: toSnapshot(row, strict) };
   } catch (e) {
     return fail(e);
   }

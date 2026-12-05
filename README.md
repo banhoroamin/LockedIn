@@ -152,6 +152,7 @@ npm run test:e2e    # Playwright : parcours dans un navigateur (démarre l'app t
 npm run typecheck   # vérification TypeScript
 npm run lint        # ESLint
 npm run build       # build de production
+npm run perf        # mesure la latence (version de production locale, port 3100)
 ```
 
 Première fois pour Playwright : `npx playwright install chromium`.

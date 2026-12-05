@@ -5,11 +5,18 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types/database";
 
+export type CurrentUser = { id: string; email: string | null };
+
 // `cache` évite de refaire la requête si plusieurs composants l'appellent pendant le même rendu.
-export const getCurrentUser = cache(async () => {
+// getClaims() vérifie la signature du jeton de connexion SUR PLACE (clé publique ES256 du
+// projet, mise en cache) : pas d'aller-retour vers Supabase, contrairement à getUser().
+// Le proxy (src/proxy.ts) a déjà rafraîchi le jeton s'il était expiré.
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  return data.user ?? null;
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) return null;
+  return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : null };
 });
 
 export const getCurrentProfile = cache(async (): Promise<Profile | null> => {

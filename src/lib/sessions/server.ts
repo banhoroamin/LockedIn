@@ -147,7 +147,7 @@ export async function mutateActiveSession(
 
 /** Pour les pages : session en cours à jour (blocs Pomodoro rattrapés), prête à afficher. */
 export async function getActiveSnapshot(userId: string): Promise<ActiveSessionSnapshot | null> {
-  const row = await mutateActiveSession(userId);
+  const [row, strict] = await Promise.all([mutateActiveSession(userId), getStrictModeSeconds(userId)]);
   if (!row || row.status === "finished") return null;
-  return toSnapshot(row, await getStrictModeSeconds(userId));
+  return toSnapshot(row, strict);
 }

@@ -20,7 +20,9 @@ function admin() {
 
 export async function createTestUser() {
   const db = admin();
-  const email = `lockedin-e2e-${Date.now()}@example.com`;
+  // Suffixe aléatoire : plusieurs fichiers de test peuvent créer un compte à la même milliseconde.
+  const uid = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const email = `lockedin-e2e-${uid}@example.com`;
   const { data: created, error } = await db.auth.admin.createUser({ email, email_confirm: true });
   if (error) throw error;
   const id = created.user.id;
@@ -28,7 +30,7 @@ export async function createTestUser() {
     .from("profiles")
     .update({
       is_activated: true,
-      handle: `e2e_${Date.now().toString(36)}`,
+      handle: `e2e_${uid}`,
       display_name: "Test E2E",
       timezone: "Europe/Paris",
       onboarded_at: new Date().toISOString(),

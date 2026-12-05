@@ -14,7 +14,8 @@
     "db:login": "supabase login",
     "db:link": "supabase link --project-ref",
     "db:push": "supabase db push --remote",
-    "db:types": "supabase gen types typescript --remote --schema public > src/types/supabase.ts"
+    "db:types": "supabase gen types typescript --remote --schema public > src/types/supabase.ts",
+    "perf": "playwright test --config playwright.perf.config.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
