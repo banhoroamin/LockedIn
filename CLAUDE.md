@@ -1,0 +1,38 @@
+@AGENTS.md
+
+# LockedIn — notes de passation pour Claude
+
+Lu automatiquement au début de chaque conversation. Le README (en français) décrit le projet,
+l'installation, les règles des pièces et la roadmap ; ce fichier garde ce qui n'est pas ailleurs.
+
+## L'utilisateur
+- Débutant, parle français : expliquer chaque étape simplement, commenter le code non évident (en français).
+- Ne jamais lui demander de coller la clé secrète Supabase ou un mot de passe dans le chat. Seul `.env.local` (gitignoré) contient des secrets.
+- Méthode de travail : 9 étapes (tableau « État d'avancement » du README). Après chaque étape :
+  lancer, vérifier que ça compile, tests Vitest + Playwright, résumé + comment tester à la main, puis commit (il l'a validé) et proposer l'étape suivante.
+
+## Décisions déjà prises (ne pas re-débattre)
+- Supabase cloud directement (projet `grzrpkdzdyubpbakcvvp`), pas de Docker.
+- Sessions manuelles : comptent dans les stats perso et la série seulement, 0 pièce, exclues des classements/défis.
+- Données de démo : même projet, `is_demo = true`, visibles seulement par l'admin, supprimées par `npm run seed:clean` (script seed à écrire : 5 faux amis, 60 jours de sessions, 3 défis).
+- Pièces : voir « Règles du jeu » du README (24 pièces / 45 min, décote des pauses manuelles/strictes, pause < 15 s ignorée, bonus de série).
+- Pas de sons d'ambiance (roadmap v2).
+- Sessions : segments et pauses en JSONB sur la ligne `sessions` + colonne `version` (verrou optimiste) ; logique pure dans `src/lib/domain/timer.ts`.
+- Écritures sensibles via server actions + client admin ; lectures côté client sous RLS (`can_view_user`, amis à ajouter à l'étape 4).
+- Connexion iPhone : code OTP (8 chiffres sur ce projet) plutôt que lien magique.
+
+## Pièges techniques connus
+- **Node 22 obligatoire** (nvm ; `.nvmrc`). Dans un shell : `export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"; nvm use 22`.
+- Supabase CLI (dev dependency) : `npx supabase db push --remote --yes`, `npm run db:types`, `npx supabase db query --remote --read-only "..."`.
+- **Ne jamais faire `supabase config push`** avec `supabase/config.jsonc` (écraserait 14 réglages du projet).
+- Les nouvelles tables n'ont pas de droits par défaut : ajouter des `grant` explicites dans chaque migration.
+- Next 16 : `src/proxy.ts` remplace middleware ; `npm run typecheck` = `next typegen && tsc`.
+- Lint React 19 : pas de `Date.now()` dans un composant serveur → `currentDate()` de `src/lib/domain/time.ts`.
+- Pas de `window.confirm()` → `src/components/ui/confirm-dialog.tsx`.
+- Tests e2e : `tests/e2e/helpers/test-user.ts` crée/supprime un compte jetable (nécessite `.env.local`).
+- Test sur iPhone en Wi-Fi : `allowedDevOrigins` dans `next.config.ts` (http, donc pas d'installation PWA ni de notifications).
+
+## À faire plus tard
+- Étape 6 : passer la vraie série à `stateToPatch` (aujourd'hui `streakDays: 0`) et créer le registre de pièces à partir de `sessions.coins_earned`.
+- Déploiement Vercel (guidé, l'utilisateur veut le faire plus tard) : remplir `INVITE_CODE` et `ADMIN_EMAILS`, ajouter l'URL Vercel dans Supabase.
+- Seul compte réel : `lychaos` (admin).

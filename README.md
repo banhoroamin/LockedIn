@@ -28,8 +28,8 @@ Progressive Web App (installable sur iPhone et Android), **sans paywall, sans pu
 | Étape | Contenu | État |
 |---|---|---|
 | 1 | Setup, Supabase, auth (code e-mail + Google), code d'invitation, profil, activités, PWA | ✅ |
-| 2 | Chronomètre + Pomodoro, sessions persistantes, historique, ajout/édition manuelle | ⏳ |
-| 3 | Statistiques, heatmap, score de productivité, export CSV | ⏳ |
+| 2 | Chronomètre + Pomodoro, sessions persistantes, historique, ajout/édition manuelle | ✅ |
+| 3 | Statistiques, heatmap, score de productivité, export CSV | ✅ |
 | 4 | Amis, statut en direct, fil d'activité, réactions | ⏳ |
 | 5 | Classements | ⏳ |
 | 6 | Pièces, séries, badges, niveaux | ⏳ |
@@ -193,6 +193,16 @@ Les pièces sont une monnaie fictive, **sans aucun lien avec de l'argent réel**
 - Pause < 15 s ignorée. 1re pause gratuite, puis −5 % par pause, plancher à 75 % (18 pièces / 45 min).
 - Bonus de série : +5 % par semaine complète, max +20 %.
 - Sessions ajoutées à la main : comptent dans tes stats et ta série, mais 0 pièce et hors classements/défis.
+
+### Score de productivité (page Stats)
+
+Note sur 100, calculée sur la période affichée (seulement les jours déjà passés, et pas avant ton inscription) :
+
+- **50 %** objectif quotidien : moyenne, jour par jour, de « temps de focus ÷ objectif » (plafonné à 100 % par jour : un gros jour ne rattrape pas un jour vide) ;
+- **30 %** régularité : part des jours avec au moins une session ;
+- **20 %** sans interruption : sessions chronométrées sans pauses manuelles (même barème que la décote des pièces). Si tu n'as que des sessions ajoutées à la main, ce critère est ignoré.
+
+La heatmap colore chaque jour selon ton objectif : moins de 50 %, au moins 50 %, objectif atteint, 150 % et plus.
 
 ---
 
