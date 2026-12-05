@@ -137,6 +137,106 @@ export type Database = {
           },
         ]
       }
+      sessions: {
+        Row: {
+          activity_id: string
+          away_seconds: number
+          break_seconds: number
+          coins_earned: number
+          created_at: string
+          ended_at: string | null
+          focus_blocks_done: number
+          focus_seconds: number
+          id: string
+          is_manual: boolean
+          last_interaction_at: string
+          mode: Database["public"]["Enums"]["session_mode"]
+          note: string
+          pauses: NonNullable<Json>
+          phase_seq: number
+          pomodoro_config: Json | null
+          pomodoro_phase: string | null
+          segments: NonNullable<Json>
+          started_at: string
+          status: Database["public"]["Enums"]["session_status"]
+          tab_exits: number
+          target_seconds: number | null
+          updated_at: string
+          user_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          activity_id: string
+          away_seconds?: number
+          break_seconds?: number
+          coins_earned?: number
+          created_at?: string
+          ended_at?: string | null
+          focus_blocks_done?: number
+          focus_seconds?: number
+          id?: string
+          is_manual?: boolean
+          last_interaction_at?: string
+          mode?: Database["public"]["Enums"]["session_mode"]
+          note?: string
+          pauses?: NonNullable<Json>
+          phase_seq?: number
+          pomodoro_config?: Json | null
+          pomodoro_phase?: string | null
+          segments?: NonNullable<Json>
+          started_at?: string
+          status?: Database["public"]["Enums"]["session_status"]
+          tab_exits?: number
+          target_seconds?: number | null
+          updated_at?: string
+          user_id: string
+          version?: number
+        }
+        Update: {
+          activity_id?: string
+          away_seconds?: number
+          break_seconds?: number
+          coins_earned?: number
+          created_at?: string
+          ended_at?: string | null
+          focus_blocks_done?: number
+          focus_seconds?: number
+          id?: string
+          is_manual?: boolean
+          last_interaction_at?: string
+          mode?: Database["public"]["Enums"]["session_mode"]
+          note?: string
+          pauses?: NonNullable<Json>
+          phase_seq?: number
+          pomodoro_config?: Json | null
+          pomodoro_phase?: string | null
+          segments?: NonNullable<Json>
+          started_at?: string
+          status?: Database["public"]["Enums"]["session_status"]
+          tab_exits?: number
+          target_seconds?: number | null
+          updated_at?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sessions_activity_id_fkey"
+            columns: ["activity_id"]
+            isOneToOne: false
+            referencedRelation: "activities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -156,6 +256,8 @@ export type Database = {
         | "creative"
         | "other"
       profile_visibility: "friends" | "public"
+      session_mode: "stopwatch" | "pomodoro"
+      session_status: "running" | "paused" | "finished"
       user_role: "user" | "admin"
     }
     CompositeTypes: {
@@ -294,6 +396,8 @@ export const Constants = {
         "other",
       ],
       profile_visibility: ["friends", "public"],
+      session_mode: ["stopwatch", "pomodoro"],
+      session_status: ["running", "paused", "finished"],
       user_role: ["user", "admin"],
     },
   },

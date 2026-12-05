@@ -1,0 +1,79 @@
+// Alarme de fin de bloc : bip sonore généré (aucun fichier audio), vibration, notification.
+// ⚠️ Sur iPhone, le son ne peut être joué qu'après une interaction de l'utilisateur :
+// on « déverrouille » l'audio au clic sur Démarrer / Reprendre (unlockAudio).
+
+let ctx: AudioContext | null = null;
+
+function getContext(): AudioContext | null {
+  if (typeof window === "undefined") return null;
+  const Ctor =
+    window.AudioContext ??
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctor) return null;
+  ctx ??= new Ctor();
+  return ctx;
+}
+
+/** À appeler dans un gestionnaire de clic pour autoriser le son plus tard. */
+export function unlockAudio() {
+  const c = getContext();
+  if (c && c.state === "suspended") void c.resume();
+}
+
+/** Trois bips courts. */
+export function playAlarm() {
+  const c = getContext();
+  if (!c) return;
+  if (c.state === "suspended") void c.resume();
+  const start = c.currentTime + 0.05;
+  for (let i = 0; i < 3; i++) {
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = "sine";
+    osc.frequency.value = 880;
+    const t0 = start + i * 0.35;
+    // petite enveloppe pour éviter les « clics »
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(0.4, t0 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.25);
+    osc.connect(gain).connect(c.destination);
+    osc.start(t0);
+    osc.stop(t0 + 0.3);
+  }
+}
+
+export function vibrate() {
+  // Fonctionne sur Android ; ignoré sur iPhone (non supporté par Safari).
+  navigator.vibrate?.([200, 100, 200, 100, 300]);
+}
+
+export function notificationsSupported() {
+  return typeof window !== "undefined" && "Notification" in window;
+}
+
+/** Affiche une notification locale (si l'utilisateur l'a autorisée). */
+export async function notify(title: string, body: string, url = "/") {
+  if (!notificationsSupported() || Notification.permission !== "granted") return;
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    if (reg) {
+      await reg.showNotification(title, {
+        body,
+        icon: "/pwa-icon/192",
+        tag: "lockedin-timer",
+        data: { url },
+      });
+      return;
+    }
+    new Notification(title, { body, icon: "/pwa-icon/192" });
+  } catch {
+    // certains navigateurs refusent `new Notification` : sans gravité
+  }
+}
+
+export function alarm(title: string, body: string) {
+  playAlarm();
+  vibrate();
+  // Notification seulement si l'app n'est pas au premier plan (sinon le son suffit).
+  if (document.visibilityState !== "visible") void notify(title, body);
+}

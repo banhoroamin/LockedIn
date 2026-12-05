@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { LoginForm } from "./login-form";
+import { getCurrentProfile } from "@/lib/auth";
 import { t } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: t("auth.title") };
@@ -8,6 +10,12 @@ export const metadata: Metadata = { title: t("auth.title") };
 export default async function LoginPage({
   searchParams,
 }: PageProps<"/login">) {
+  // Déjà connecté avec un compte qui existe vraiment → accueil.
+  // (getCurrentProfile interroge Supabase : une session « fantôme » d'un compte supprimé
+  // renvoie null, on affiche alors simplement le formulaire.)
+  const profile = await getCurrentProfile();
+  if (profile) redirect("/");
+
   const params = await searchParams;
   const next = typeof params.next === "string" ? params.next : "/";
   const hasError = params.error === "callback";

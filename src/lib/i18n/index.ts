@@ -32,3 +32,10 @@ export function t(
     name in vars ? String(vars[name]) : `{${name}}`,
   );
 }
+
+/** Toutes les valeurs d'un groupe de messages (ex. les citations du mode concentration). */
+export function tGroup(group: "focusMode.quotes"): string[] {
+  const [a, b] = group.split(".");
+  const dict = dictionaries[currentLocale] as unknown as Record<string, Record<string, Record<string, string>>>;
+  return Object.values(dict[a][b]);
+}

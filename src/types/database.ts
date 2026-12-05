@@ -13,3 +13,8 @@ export type ActivityCategory = PublicSchema["Enums"]["activity_category"];
 
 export type Profile = PublicSchema["Tables"]["profiles"]["Row"];
 export type Activity = PublicSchema["Tables"]["activities"]["Row"];
+
+export type SessionMode = PublicSchema["Enums"]["session_mode"];
+export type SessionStatus = PublicSchema["Enums"]["session_status"];
+export type SessionRow = PublicSchema["Tables"]["sessions"]["Row"];
+export type SessionUpdate = PublicSchema["Tables"]["sessions"]["Update"];

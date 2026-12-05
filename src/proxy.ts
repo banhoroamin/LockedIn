@@ -55,9 +55,9 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (isLoggedIn && pathname === "/login") {
-    return NextResponse.redirect(new URL("/", request.url));
-  }
+  // Note : on ne redirige PAS « connecté + /login → / » ici. Le jeton peut sembler valide
+  // alors que le compte a été supprimé : cette décision est prise par la page /login,
+  // qui vérifie l'utilisateur auprès de Supabase (sinon : boucle de redirections).
 
   return response;
 }

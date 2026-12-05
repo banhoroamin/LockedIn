@@ -1,55 +1,79 @@
-// Accueil. À l'étape 2, le chronomètre prendra place ici ; à l'étape 4, les amis « locked in ».
-import { Target, Timer } from "lucide-react";
+// Accueil : chronomètre (démarrer / session en cours), temps du jour, accès à l'historique.
+import Link from "next/link";
+import { History, Plus, Target } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { HomeTimer } from "@/components/timer/home-timer";
 import { requireProfile } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { getActiveSnapshot } from "@/lib/sessions/server";
+import {
+  getActiveActivities,
+  getTodayFocusSeconds,
+  pomodoroDefaultsOf,
+} from "@/lib/sessions/queries";
+import { formatDuration } from "@/lib/domain/time";
 import { t } from "@/lib/i18n";
 
 export default async function HomePage() {
   const profile = await requireProfile();
-  const supabase = await createClient();
-  const { data: activities } = await supabase
-    .from("activities")
-    .select("id, name, emoji, color")
-    .eq("user_id", profile.id)
-    .is("archived_at", null)
-    .order("sort_order");
+  const [snapshot, activities, todaySeconds] = await Promise.all([
+    getActiveSnapshot(profile.id),
+    getActiveActivities(profile.id),
+    getTodayFocusSeconds(profile),
+  ]);
 
   const firstName = profile.display_name.split(" ")[0] || `@${profile.handle}`;
+  const goalSeconds = profile.daily_goal_minutes * 60;
+  const goalPct = Math.min(100, Math.round((todaySeconds / goalSeconds) * 100));
 
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold tracking-tight">
-          {t("home.greeting", { name: firstName })}
-        </h1>
+        <h1 className="text-2xl font-bold tracking-tight">{t("home.greeting", { name: firstName })}</h1>
         <p className="text-muted-foreground">{t("home.readyToFocus")}</p>
       </header>
 
-      <Card className="overflow-hidden border-primary/30 bg-gradient-to-br from-primary/15 to-transparent">
-        <CardContent className="flex flex-col items-center gap-4 py-10 text-center">
-          <Timer className="size-10 text-primary" />
-          <p className="font-mono text-5xl font-semibold tabular-nums">00:00:00</p>
-          <p className="text-sm text-muted-foreground">{t("home.timerSoon")}</p>
+      <Card>
+        <CardContent className="py-6">
+          <HomeTimer
+            initialSnapshot={snapshot}
+            activities={activities}
+            pomodoroDefaults={pomodoroDefaultsOf(profile)}
+          />
         </CardContent>
       </Card>
 
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Target className="size-4" />
-        {t("home.goalToday", { n: profile.daily_goal_minutes })}
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        {activities?.map((a) => (
-          <span
-            key={a.id}
-            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm"
-            style={{ borderColor: `${a.color}66`, backgroundColor: `${a.color}1a` }}
-          >
-            <span>{a.emoji}</span>
-            {a.name}
+      {/* Progression vers l'objectif du jour */}
+      <section className="space-y-2">
+        <div className="flex items-center justify-between text-sm">
+          <span className="font-medium">{t("home.today", { time: formatDuration(todaySeconds) })}</span>
+          <span className="flex items-center gap-1 text-muted-foreground">
+            <Target className="size-4" />
+            {t("home.goalToday", { n: profile.daily_goal_minutes })}
           </span>
-        ))}
+        </div>
+        <div
+          className="h-2 overflow-hidden rounded-full bg-muted"
+          role="progressbar"
+          aria-valuenow={goalPct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${goalPct}%` }} />
+        </div>
+      </section>
+
+      <div className="grid grid-cols-2 gap-3">
+        <Button asChild variant="outline">
+          <Link href="/sessions">
+            <History /> {t("home.history")}
+          </Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/sessions/new">
+            <Plus /> {t("home.addManual")}
+          </Link>
+        </Button>
       </div>
     </div>
   );

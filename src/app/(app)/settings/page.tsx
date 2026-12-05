@@ -7,6 +7,8 @@ import { PageHeader } from "@/components/layout/page-header";
 import { AvatarUploader } from "@/components/profile/avatar-uploader";
 import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { ProfileForm } from "./profile-form";
+import { TimerSettingsForm } from "./timer-settings-form";
+import { pomodoroDefaultsOf } from "@/lib/sessions/queries";
 import { requireProfile } from "@/lib/auth";
 import { t } from "@/lib/i18n";
 
@@ -31,6 +33,18 @@ export default async function SettingsPage() {
               color={profile.avatar_color}
             />
             <ProfileForm profile={profile} />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("timerSettings.title")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <TimerSettingsForm
+              pomodoro={pomodoroDefaultsOf(profile)}
+              strictModeSeconds={profile.strict_mode_seconds}
+            />
           </CardContent>
         </Card>
 
