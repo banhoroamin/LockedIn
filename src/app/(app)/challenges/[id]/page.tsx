@@ -70,7 +70,7 @@ export default async function ChallengePage({ params }: PageProps<"/challenges/[
           {active && d.phase === "upcoming" && <Badge variant="secondary">{t("challenges.startsIn", { when: inTime(c.starts_at, now) })}</Badge>}
           {active && d.phase === "active" && <Badge variant="secondary">{t("challenges.endsIn", { when: inTime(c.ends_at, now) })}</Badge>}
           <Badge variant="outline">
-            <Coins className="text-amber-500" />
+            <Coins className="text-coin" />
             {c.stake > 0 ? `${t("challenges.stakeEach", { n: c.stake })} · ${t("challenges.pot", { n: d.pot })}` : t("challenges.noStake")}
           </Badge>
         </div>
@@ -78,9 +78,9 @@ export default async function ChallengePage({ params }: PageProps<"/challenges/[
 
       {/* Résultat */}
       {c.status === "finished" && (
-        <Card className="border-amber-500/30 bg-amber-500/10" data-testid="challenge-result">
+        <Card className="border-border bg-soft/40" data-testid="challenge-result">
           <CardContent className="flex items-center gap-3 py-4">
-            <Trophy className="size-8 shrink-0 text-amber-500" />
+            <Trophy className="size-8 shrink-0 text-coin" />
             <div className="text-sm">
               {winners.length > 0 ? (
                 <>
@@ -120,13 +120,13 @@ export default async function ChallengePage({ params }: PageProps<"/challenges/[
 
       {/* Classement interne */}
       <section className="space-y-2">
-        <h2 className="font-semibold">{t("challenges.participants", { n: ranked.length })}</h2>
+        <h2 className="label-caps">{t("challenges.participants", { n: ranked.length })}</h2>
         <ul className="space-y-2">
           {ranked.map((r) => {
             const card = d.cards.get(r.userId);
             const isMe = r.userId === profile.id;
             return (
-              <li key={r.userId} className={`rounded-xl border p-3 ${isMe ? "border-primary/50 bg-primary/5" : "bg-card"}`} data-testid="challenge-participant">
+              <li key={r.userId} className={`rounded-sm border p-3 ${isMe ? "border-primary/50 bg-primary/5" : "bg-card"}`} data-testid="challenge-participant">
                 <div className="flex items-center gap-3">
                   <span className="w-6 text-center text-sm font-semibold tabular-nums">{medal(r.rank) ?? r.rank}</span>
                   <UserAvatar name={card?.display_name || card?.handle || "?"} url={card?.avatar_url ?? null} color={card?.avatar_color ?? "#7c3aed"} className="size-8 text-xs" />
@@ -141,7 +141,7 @@ export default async function ChallengePage({ params }: PageProps<"/challenges/[
                     </p>
                   </div>
                   {r.participant.payout > 0 && (
-                    <span className="text-sm font-semibold text-amber-600">{t("challenges.won", { n: r.participant.payout })}</span>
+                    <span className="text-sm font-semibold text-coin">{t("challenges.won", { n: r.participant.payout })}</span>
                   )}
                 </div>
                 {type !== "team_goal" && <Bar ratio={r.ratio} label={name(r.userId)} className="mt-2" muted={r.eliminated} />}
@@ -149,7 +149,7 @@ export default async function ChallengePage({ params }: PageProps<"/challenges/[
             );
           })}
           {d.invited.map((p) => (
-            <li key={p.user_id} className="flex items-center gap-3 rounded-xl border border-dashed p-3 text-sm text-muted-foreground">
+            <li key={p.user_id} className="flex items-center gap-3 rounded-sm border border-dashed p-3 text-sm text-muted-foreground">
               <span className="w-6" />
               {name(p.user_id)} · {t("challenges.invited")}
             </li>
@@ -174,11 +174,11 @@ export default async function ChallengePage({ params }: PageProps<"/challenges/[
       />
 
       <section className="space-y-2">
-        <h2 className="font-semibold">{t("challenges.sessions")}</h2>
+        <h2 className="label-caps">{t("challenges.sessions")}</h2>
         {d.sessions.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("challenges.noSessions")}</p>
         ) : (
-          <ul className="divide-y rounded-xl border bg-card">
+          <ul className="divide-y rounded-sm border bg-card">
             {d.sessions.map((s) => (
               <li key={s.id} className="flex items-center gap-3 p-3 text-sm">
                 <span aria-hidden>{s.activity?.emoji ?? "⏱️"}</span>

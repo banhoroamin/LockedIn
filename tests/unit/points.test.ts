@@ -3,6 +3,7 @@ import {
   computeSessionCoins,
   countPenalizedPauses,
   pauseMultiplier,
+  splitSessionCoins,
   streakBonus,
 } from "@/lib/domain/points";
 
@@ -75,5 +76,30 @@ describe("règles de détail", () => {
     expect(streakBonus(20)).toBe(0.1);
     expect(streakBonus(28)).toBe(0.2);
     expect(streakBonus(365)).toBe(0.2);
+  });
+});
+
+describe("splitSessionCoins (affichage du récap)", () => {
+  it("sans série : tout vient du focus", () => {
+    expect(splitSessionCoins(24, 3)).toEqual({ focus: 24, bonus: 0 });
+  });
+  it("série d'une semaine (+5 %) : 58 = 55 + 3", () => {
+    expect(splitSessionCoins(58, 7)).toEqual({ focus: 55, bonus: 3 });
+  });
+  it("la somme redonne toujours le total", () => {
+    for (let total = 0; total < 200; total++) {
+      for (const days of [0, 7, 14, 21, 30]) {
+        const { focus, bonus } = splitSessionCoins(total, days);
+        expect(focus + bonus).toBe(total);
+        expect(bonus).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+  it("cohérent avec le calcul de la session", () => {
+    const r = computeSessionCoins({ focusSeconds: 90 * 60, manualPauseDurations: [60, 60], streakDays: 14, isManual: false });
+    const { focus, bonus } = splitSessionCoins(r.coins, 14);
+    // à une pièce près (arrondis)
+    expect(Math.abs(focus - r.baseCoins * r.pauseMultiplier)).toBeLessThanOrEqual(1);
+    expect(bonus).toBe(r.coins - focus);
   });
 });

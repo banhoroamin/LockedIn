@@ -43,10 +43,10 @@ export function LiveFriends({
       {sessions.map((s) => {
         const status = liveStatus(s.state);
         return (
-          <li key={s.id} className="flex items-center gap-2 rounded-xl border bg-card pr-2">
+          <li key={s.id} className="flex items-center gap-2 rounded-sm border bg-card pr-2">
             <Link
               href={`/u/${s.user.handle}`}
-              className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-3 transition-colors hover:bg-muted"
+              className="flex min-w-0 flex-1 items-center gap-3 rounded-sm p-3 transition-colors hover:bg-muted"
             >
               <span className="relative">
                 <UserAvatar name={s.user.display_name || s.user.handle} url={s.user.avatar_url} color={s.user.avatar_color} />
@@ -54,7 +54,7 @@ export function LiveFriends({
                   aria-hidden
                   className={cn(
                     "absolute -right-0.5 -bottom-0.5 size-3.5 rounded-full border-2 border-card",
-                    status === "focus" ? "animate-pulse bg-emerald-500" : "bg-amber-500",
+                    status === "focus" ? "animate-pulse bg-success" : "bg-soft",
                   )}
                 />
               </span>

@@ -52,14 +52,14 @@ export function ShareButton() {
           <DialogHeader>
             <DialogTitle>{t("share.title")}</DialogTitle>
           </DialogHeader>
-          <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+          <div className="flex gap-6 border-b">
             {(["story", "square"] as const).map((f) => (
               <button
                 key={f}
                 type="button"
                 onClick={() => setFormat(f)}
                 aria-pressed={format === f}
-                className={`rounded-md py-1.5 text-sm ${format === f ? "bg-background font-medium shadow-sm" : "text-muted-foreground"}`}
+                className={`-mb-px border-b-2 border-transparent pb-2 text-sm text-muted-foreground transition-colors hover:text-foreground ${format === f ? "border-primary font-semibold text-foreground" : ""}`}
               >
                 {t(`share.${f}`)}
               </button>
@@ -70,7 +70,7 @@ export function ShareButton() {
             src={src}
             alt={t("share.preview")}
             // taille fixe au bon format : la boîte ne « saute » pas pendant le chargement
-            className={`mx-auto rounded-xl border bg-muted ${format === "story" ? "aspect-[9/16] h-96" : "aspect-square h-72"}`}
+            className={`mx-auto rounded-sm border bg-muted ${format === "story" ? "aspect-[9/16] h-96" : "aspect-square h-72"}`}
           />
           <Button onClick={share} disabled={busy}>
             {busy ? <Loader2 className="animate-spin" /> : typeof navigator !== "undefined" && "share" in navigator ? <Share2 /> : <Download />}

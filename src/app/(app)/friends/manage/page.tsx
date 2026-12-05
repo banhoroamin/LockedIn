@@ -23,19 +23,19 @@ export default async function ManageFriendsPage() {
       <PageHeader title={t("friends.manageTitle")} backHref="/friends" />
 
       <section className="space-y-2">
-        <h2 className="font-semibold">{t("friends.search")}</h2>
+        <h2 className="label-caps">{t("friends.search")}</h2>
         <FriendSearch />
       </section>
 
       {incoming.length > 0 && (
         <section className="space-y-2">
-          <h2 className="font-semibold">{t("friends.incoming")}</h2>
+          <h2 className="label-caps">{t("friends.incoming")}</h2>
           <PeopleList links={incoming} relation="incoming" />
         </section>
       )}
 
       <section className="space-y-2">
-        <h2 className="font-semibold">{t("friends.list", { n: friends.length })}</h2>
+        <h2 className="label-caps">{t("friends.list", { n: friends.length })}</h2>
         {friends.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("friends.listEmpty")}</p>
         ) : (
@@ -45,7 +45,7 @@ export default async function ManageFriendsPage() {
 
       {outgoing.length > 0 && (
         <section className="space-y-2">
-          <h2 className="font-semibold">{t("friends.outgoing")}</h2>
+          <h2 className="label-caps">{t("friends.outgoing")}</h2>
           <PeopleList links={outgoing} relation="outgoing" />
         </section>
       )}
@@ -57,7 +57,7 @@ function PeopleList({ links, relation }: { links: FriendLink[]; relation: Relati
   return (
     <ul className="space-y-2">
       {links.map((f) => (
-        <li key={f.id} className="flex items-center gap-3 rounded-xl border bg-card p-3">
+        <li key={f.id} className="flex items-center gap-3 rounded-sm border bg-card p-3">
           <Link href={`/u/${f.other.handle}`} className="flex min-w-0 flex-1 items-center gap-3">
             <UserAvatar name={f.other.display_name || f.other.handle} url={f.other.avatar_url} color={f.other.avatar_color} />
             <div className="min-w-0">

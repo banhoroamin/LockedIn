@@ -15,7 +15,10 @@ l'installation, les règles des pièces et la roadmap ; ce fichier garde ce qui 
 - Supabase cloud directement (projet `grzrpkdzdyubpbakcvvp`), pas de Docker.
 - Sessions manuelles : comptent dans les stats perso et la série seulement, 0 pièce, exclues des classements/défis.
 - Données de démo : même projet, `is_demo = true`, visibles seulement par l'admin. `npm run seed` (re)crée 5 faux amis (`demo_lea`… ; Zoé = demande en attente), 60 jours de sessions, 3 défis ; `npm run seed:clean` supprime tout (cascade depuis les comptes). Script : `scripts/seed-demo.mts` (Node lance le TypeScript directement).
-- Design : refonte prévue via Figma (connecteur à autoriser par l'utilisateur avec /mcp), puis finitions de l'étape 9 sur le nouveau design.
+- Design « Papier » (Figma `aQXMkuaJNGdbAAKraXtRQG`, pages Fondations / Composants / Écrans) : fond papier, encre, un seul accent orange brûlé ; Fraunces (titres, chiffres) + Instrument Sans (texte). Mode sombre « Encre ».
+  - Couleurs : uniquement les variables de `globals.css` (`primary`, `soft`, `success`, `coin`…), jamais `amber-500` & co. ; mêmes valeurs que les variables Figma.
+  - Utilitaires : `title-serif` (h1), `label-caps` (intitulés de section), `figure-serif` ; bouton `default` = encre, `accent` = orange, `outline` = contour encre ; onglets soulignés.
+  - Récap : on affiche total, part « temps de focus », part « bonus de série » (`splitSessionCoins`), jamais la décote ni de pourcentage.
 - Pièces : voir « Règles du jeu » du README (24 pièces / 45 min, décote des pauses manuelles/strictes, pause < 15 s ignorée, bonus de série).
 - Pas de sons d'ambiance (roadmap v2).
 - Sessions : segments et pauses en JSONB sur la ligne `sessions` + colonne `version` (verrou optimiste) ; logique pure dans `src/lib/domain/timer.ts`.

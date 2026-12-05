@@ -54,8 +54,9 @@ test.describe("classement", () => {
   test("classement entre amis de la semaine", async ({ page }) => {
     await signIn(page, me.email);
     // Carte sur l'accueil.
-    await expect(page.getByTestId("home-rank").filter({ visible: true })).toHaveText("2e sur 2 parmi tes amis");
-    await page.getByRole("link", { name: /Classement de la semaine/ }).click();
+    await expect(page.getByTestId("home-rank").filter({ visible: true })).toHaveText("2e");
+    // le rang (en haut à droite) mène au classement
+    await page.getByRole("link", { name: "2e sur 2 parmi tes amis" }).filter({ visible: true }).click();
 
     await expect(page).toHaveURL(/\/leaderboard/);
     const rows = page.getByTestId("leaderboard-row");

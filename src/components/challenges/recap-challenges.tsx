@@ -28,11 +28,11 @@ export function RecapChallenges({ sessionId, items }: { sessionId: string; items
 
   return (
     <section className="space-y-2" data-testid="recap-challenges">
-      <h2 className="font-semibold">{t("challenges.recapTitle")}</h2>
+      <h2 className="label-caps">{t("challenges.recapTitle")}</h2>
       <ul className="space-y-1">
         {shown.map((item) => (
           <li key={item.id}>
-            <label className="flex items-center gap-3 rounded-xl border bg-card p-3">
+            <label className="flex items-center gap-3 rounded-sm border bg-card p-3">
               <input
                 type="checkbox"
                 className="size-5 accent-primary"

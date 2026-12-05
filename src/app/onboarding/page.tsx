@@ -21,7 +21,7 @@ export default async function OnboardingPage() {
     <main className="pt-safe mx-auto w-full max-w-md flex-1 space-y-6 p-6">
       <BrandMark />
       <div>
-        <h1 className="text-2xl font-semibold">{t("onboarding.title")}</h1>
+        <h1 className="title-serif">{t("onboarding.title")}</h1>
         <p className="mt-1 text-muted-foreground">{t("onboarding.subtitle")}</p>
       </div>
       <OnboardingForm profile={profile} requiresInvite={requiresInvite} />

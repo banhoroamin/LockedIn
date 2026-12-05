@@ -59,6 +59,13 @@ test.describe("progression", () => {
   });
 
   test("fin de session : bonus de série, badges, solde et niveau", async ({ page }) => {
+    // La session de test dure 65 min : entre minuit et 1 h 05 (heure de Paris), elle aurait commencé
+    // la veille et la série ne se calculerait pas comme prévu. On saute le test à ces heures-là.
+    const [h, m] = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" })
+      .format(new Date())
+      .split(":")
+      .map(Number);
+    test.skip(h * 60 + m < 70, "Juste après minuit : relancer après 1 h 10");
     await signIn(page, user.email);
     // Avant : série de 6 jours (aujourd'hui pas encore validé), 0 pièce.
     await expect(page.getByTestId("home-streak").filter({ visible: true })).toHaveText("6");
@@ -66,7 +73,8 @@ test.describe("progression", () => {
 
     await page.getByRole("button", { name: "Terminer" }).click();
     await expect(page).toHaveURL(/\/sessions\/.+\/recap$/);
-    await expect(page.getByText("Bonus de série : +5 % (7 jours d'affilée)")).toBeVisible();
+    await expect(page.getByText("Bonus de série · 7 jours")).toBeVisible();
+    await expect(page.getByTestId("recap-coins")).not.toContainText("%"); // pas de décote affichée
     const badges = page.getByTestId("recap-badges");
     for (const name of ["Premier pas", "Dans la zone", "Sur la lancée", "Semaine parfaite"]) {
       await expect(badges.getByText(name)).toBeVisible();

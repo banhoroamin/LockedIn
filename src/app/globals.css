@@ -9,7 +9,13 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  /* Fraunces (avec empattements) pour les titres et les chiffres */
+  --font-heading: var(--font-serif);
+  --font-serif: var(--font-serif);
+  --color-soft: var(--soft);
+  --color-soft-foreground: var(--soft-foreground);
+  --color-success: var(--success);
+  --color-coin: var(--coin);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,73 +55,83 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.55 0.22 285);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  /* 0.50 (au lieu de 0.556) : contraste ≥ 4.5:1 même sur les fonds teintés (WCAG AA) */
-  --muted-foreground: oklch(0.5 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.55 0.22 285);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* ── Thème « Papier » (clair) — mêmes valeurs que les variables Figma « Papier · Couleurs » ──
+     Contrastes vérifiés (WCAG AA, texte normal ≥ 4.5:1). */
+  --background: #f3ede2; /* fond papier */
+  --foreground: #1b1a17; /* encre */
+  --card: #fbf8f2; /* surface */
+  --card-foreground: #1b1a17;
+  --popover: #fbf8f2;
+  --popover-foreground: #1b1a17;
+  --primary: #b13a0a; /* accent orange brûlé (≥ 4.5:1 sur le fond, même en 11 px) */
+  --primary-foreground: #fbf8f2;
+  --secondary: #e9e1d2;
+  --secondary-foreground: #1b1a17;
+  --muted: #e9e1d2;
+  --muted-foreground: #635d51; /* texte doux (≥ 4.5:1 sur le fond et sur muted) */
+  --accent: #e9e1d2; /* fond au survol */
+  --accent-foreground: #1b1a17;
+  --destructive: #b91c1c;
+  --border: #dcd2c0; /* filet */
+  --input: #cfc4af;
+  --ring: #b13a0a;
+  --soft: #ebc3ae; /* accent doux (encadrés mis en avant) */
+  --soft-foreground: #1b1a17;
+  --success: #3f6212;
+  --coin: #a14a07; /* pièces */
+  --chart-1: #b13a0a;
+  --chart-2: #1b1a17;
+  --chart-3: #6b6558;
+  --chart-4: #ebc3ae;
+  --chart-5: #dcd2c0;
+  --radius: 0.25rem;
+  --sidebar: #fbf8f2;
+  --sidebar-foreground: #1b1a17;
+  --sidebar-primary: #b13a0a;
+  --sidebar-primary-foreground: #fbf8f2;
+  --sidebar-accent: #e9e1d2;
+  --sidebar-accent-foreground: #1b1a17;
+  --sidebar-border: #dcd2c0;
+  --sidebar-ring: #b13a0a;
 }
 
 .dark {
-  --background: oklch(0.13 0.01 285);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.18 0.012 285);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.18 0.012 285);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.72 0.17 285);
-  --primary-foreground: oklch(0.13 0.01 285);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.72 0.17 285);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* ── Thème « Encre » (sombre) ── */
+  --background: #15130f;
+  --foreground: #f1ebdf;
+  --card: #1e1b16;
+  --card-foreground: #f1ebdf;
+  --popover: #1e1b16;
+  --popover-foreground: #f1ebdf;
+  --primary: #f0773c;
+  --primary-foreground: #15130f;
+  --secondary: #2a2620;
+  --secondary-foreground: #f1ebdf;
+  --muted: #2a2620;
+  --muted-foreground: #a69e8e;
+  --accent: #2a2620;
+  --accent-foreground: #f1ebdf;
+  --destructive: #f87171;
+  --border: #3a352c;
+  --input: #4a443a;
+  --ring: #f0773c;
+  --soft: #5a3220;
+  --soft-foreground: #f1ebdf;
+  --success: #9bc25a;
+  --coin: #e0a042;
+  --chart-1: #f0773c;
+  --chart-2: #f1ebdf;
+  --chart-3: #a69e8e;
+  --chart-4: #5a3220;
+  --chart-5: #3a352c;
+  --sidebar: #1e1b16;
+  --sidebar-foreground: #f1ebdf;
+  --sidebar-primary: #f0773c;
+  --sidebar-primary-foreground: #15130f;
+  --sidebar-accent: #2a2620;
+  --sidebar-accent-foreground: #f1ebdf;
+  --sidebar-border: #3a352c;
+  --sidebar-ring: #f0773c;
 }
 
 @layer base {
@@ -128,6 +144,33 @@
   html {
     @apply font-sans;
   }
+}
+
+/* Grand titre de page (Fraunces). */
+@utility title-serif {
+  font-family: var(--font-serif);
+  font-size: 2.25rem;
+  line-height: 1.05;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* Petit intitulé de section en capitales espacées (« Étiquette/Capitales » dans Figma). */
+@utility label-caps {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted-foreground);
+}
+
+/* Chiffre mis en avant (Fraunces). */
+@utility figure-serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums;
 }
 
 /* Zones de sécurité iPhone (encoche, barre d'accueil) quand l'app est installée. */

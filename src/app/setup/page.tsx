@@ -9,7 +9,7 @@ export default function SetupPage() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 p-6">
       <BrandMark />
-      <h1 className="text-2xl font-semibold">{t("setup.title")}</h1>
+      <h1 className="title-serif">{t("setup.title")}</h1>
       <p className="text-muted-foreground">{t("setup.body")}</p>
       <p className="text-sm text-muted-foreground">README.md → « Étape A : Supabase ».</p>
     </main>

@@ -18,7 +18,7 @@ export function FeedList({ items, me, now }: { items: FeedItem[]; me: string; no
         const mine = s.user.id === me;
         const name = mine ? t("friends.you") : s.user.display_name || `@${s.user.handle}`;
         return (
-          <li key={s.id} className="space-y-2 rounded-xl border bg-card p-3" data-testid="feed-item">
+          <li key={s.id} className="space-y-2 rounded-sm border bg-card p-3" data-testid="feed-item">
             <div className="flex items-start gap-3">
               <Link href={mine ? "/profile" : `/u/${s.user.handle}`} className="shrink-0">
                 <UserAvatar name={s.user.display_name || s.user.handle} url={s.user.avatar_url} color={s.user.avatar_color} />

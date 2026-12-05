@@ -68,7 +68,7 @@ export default async function SettingsPage() {
 
         <Link
           href="/settings/activities"
-          className="flex items-center gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-muted"
+          className="flex items-center gap-3 rounded-sm border bg-card p-4 transition-colors hover:bg-muted"
         >
           <Shapes className="size-5 text-primary" />
           <span className="flex-1 font-medium">{t("settings.activitiesSection")}</span>

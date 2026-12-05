@@ -1,8 +1,8 @@
 // Accueil : chronomètre (démarrer / session en cours), temps du jour, accès à l'historique.
 import Link from "next/link";
-import { ChevronRight, Coins, Flame, History, Plus, Swords, Target, Trophy } from "lucide-react";
+import { ChevronRight, History, Plus, Swords, Trophy } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { CoinIcon } from "@/components/progression/coin-icon";
 import { HomeTimer } from "@/components/timer/home-timer";
 import { requireProfile } from "@/lib/auth";
 import { getActiveSnapshot } from "@/lib/sessions/server";
@@ -17,6 +17,7 @@ import { getHomeProgress } from "@/lib/progression/server";
 import { countActiveChallenges } from "@/lib/challenges/queries";
 import { ordinalSuffix } from "@/lib/domain/leaderboard";
 import { t } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 export default async function HomePage() {
   const profile = await requireProfile();
@@ -34,36 +35,75 @@ export default async function HomePage() {
   const goalSeconds = profile.daily_goal_minutes * 60;
   const goalPct = Math.min(100, Math.round((todaySeconds / goalSeconds) * 100));
 
+  // Date du jour en capitales (« SAMEDI 5 DÉCEMBRE »), dans le fuseau de l'utilisateur
+  const today = new Intl.DateTimeFormat("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: profile.timezone,
+  }).format(currentDate());
+  // Objectif du jour en petits segments (un par quart d'heure, 16 au maximum)
+  const segments = Math.min(16, Math.max(1, Math.ceil(profile.daily_goal_minutes / 15)));
+  const filled = Math.floor((goalPct / 100) * segments);
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <header className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t("home.greeting", { name: firstName })}</h1>
-          <p className="text-muted-foreground">{t("home.readyToFocus")}</p>
+        <div className="min-w-0 space-y-2">
+          <p className="label-caps">{today}</p>
+          <h1 className="title-serif">
+            {t("home.greetingStart")}{" "}
+            <em className="text-primary">{firstName}</em>.
+          </h1>
         </div>
-        {/* Série et pièces : un clic mène au profil (niveau, badges) */}
-        <Link href="/profile" className="flex shrink-0 gap-2 text-sm font-semibold tabular-nums">
-          <span
-            className="flex items-center gap-1 rounded-full bg-orange-500/10 px-2.5 py-1"
-            aria-label={t("progress.homeStreak", { n: progress.streak.current })}
-            data-testid="home-streak"
-          >
-            <Flame className={progress.streak.todayDone ? "size-4 text-orange-500" : "size-4 text-muted-foreground"} />
-            {progress.streak.current}
-          </span>
-          <span
-            className="flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-1"
-            aria-label={t("progress.homeCoins", { n: progress.balance })}
-            data-testid="home-coins"
-          >
-            <Coins className="size-4 text-amber-500" />
-            {progress.balance}
-          </span>
-        </Link>
+        {/* Série, pièces et rang : petits, empilés, avec des icônes à la place des mots */}
+        <ul className="flex shrink-0 flex-col items-end gap-1 pt-1 font-serif text-base tabular-nums">
+          <li>
+            <Link
+              href="/profile"
+              className="flex items-center gap-1.5 hover:text-primary"
+              aria-label={t("progress.homeStreak", { n: progress.streak.current })}
+            >
+              <span data-testid="home-streak">{progress.streak.current}</span>
+              <span aria-hidden className={progress.streak.todayDone ? "text-sm" : "text-sm grayscale"}>
+                🔥
+              </span>
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/profile"
+              className="flex items-center gap-1.5 hover:text-primary"
+              aria-label={t("progress.homeCoins", { n: progress.balance })}
+            >
+              <span data-testid="home-coins">{progress.balance}</span>
+              <CoinIcon className="size-3.5" />
+            </Link>
+          </li>
+          {myRank && ranking.length > 1 && (
+            <li>
+              <Link
+                href="/leaderboard"
+                className="flex items-center gap-1.5 hover:text-primary"
+                aria-label={t("leaderboard.homeRank", {
+                  rank: myRank.rank,
+                  suffix: ordinalSuffix(myRank.rank),
+                  total: ranking.length,
+                })}
+              >
+                <span data-testid="home-rank">
+                  {myRank.rank}
+                  {ordinalSuffix(myRank.rank)}
+                </span>
+                <Trophy className="size-3.5 text-primary" aria-hidden />
+              </Link>
+            </li>
+          )}
+        </ul>
       </header>
 
-      <Card>
-        <CardContent className="py-6">
+      <Card id="nouvelle-session" className="scroll-mt-6">
+        <CardContent>
           <HomeTimer
             initialSnapshot={snapshot}
             activities={activities}
@@ -74,67 +114,56 @@ export default async function HomePage() {
 
       {/* Progression vers l'objectif du jour */}
       <section className="space-y-2">
-        <div className="flex items-center justify-between text-sm">
-          <span className="font-medium">{t("home.today", { time: formatDuration(todaySeconds) })}</span>
-          <span className="flex items-center gap-1 text-muted-foreground">
-            <Target className="size-4" />
-            {t("home.goalToday", { n: profile.daily_goal_minutes })}
+        <p className="flex items-baseline gap-2">
+          <span className="font-serif text-2xl tabular-nums">{formatDuration(todaySeconds)}</span>
+          <span className="text-sm text-muted-foreground">
+            {t("home.goalOf", { time: formatDuration(goalSeconds) })}
           </span>
-        </div>
+        </p>
         <div
-          className="h-2 overflow-hidden rounded-full bg-muted"
+          className="flex gap-1"
           role="progressbar"
           aria-label={t("home.goalToday", { n: profile.daily_goal_minutes })}
           aria-valuenow={goalPct}
           aria-valuemin={0}
           aria-valuemax={100}
         >
-          <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${goalPct}%` }} />
+          {Array.from({ length: segments }, (_, i) => (
+            <span
+              key={i}
+              className={cn(
+                "h-2 flex-1 rounded-[1px] transition-colors",
+                i < filled ? "bg-primary" : "border border-border",
+              )}
+            />
+          ))}
         </div>
       </section>
 
-      {/* Mon rang de la semaine parmi mes amis (seulement si j'ai des amis) */}
-      {myRank && ranking.length > 1 && (
-        <Link
-          href="/leaderboard"
-          className="flex items-center gap-3 rounded-xl border bg-card p-3 transition-colors hover:bg-muted"
-        >
-          <Trophy className="size-5 shrink-0 text-amber-500" />
-          <div className="flex-1 text-sm">
-            <p className="font-medium">{t("leaderboard.homeCard")}</p>
-            <p className="text-muted-foreground" data-testid="home-rank">
-              {t("leaderboard.homeRank", { rank: myRank.rank, suffix: ordinalSuffix(myRank.rank), total: ranking.length })}
-            </p>
-          </div>
-          <ChevronRight className="size-4 text-muted-foreground" />
-        </Link>
-      )}
-
-      {activeChallenges > 0 && (
-        <Link
-          href="/challenges"
-          className="flex items-center gap-3 rounded-xl border bg-card p-3 text-sm transition-colors hover:bg-muted"
-        >
-          <Swords className="size-5 shrink-0 text-primary" />
-          <p className="flex-1 font-medium" data-testid="home-challenges">
-            {t("challenges.homeCard", { n: activeChallenges })}
-          </p>
-          <ChevronRight className="size-4 text-muted-foreground" />
-        </Link>
-      )}
-
-      <div className="grid grid-cols-2 gap-3">
-        <Button asChild variant="outline">
-          <Link href="/sessions">
-            <History /> {t("home.history")}
-          </Link>
-        </Button>
-        <Button asChild variant="outline">
-          <Link href="/sessions/new">
-            <Plus /> {t("home.addManual")}
-          </Link>
-        </Button>
-      </div>
+      <nav aria-label={t("home.shortcuts")} className="divide-y border-y">
+        {activeChallenges > 0 && (
+          <HomeRow href="/challenges" icon={<Swords className="size-4 text-primary" />}>
+            <span data-testid="home-challenges">{t("challenges.homeCard", { n: activeChallenges })}</span>
+          </HomeRow>
+        )}
+        <HomeRow href="/sessions" icon={<History className="size-4 text-muted-foreground" />}>
+          {t("home.history")}
+        </HomeRow>
+        <HomeRow href="/sessions/new" icon={<Plus className="size-4 text-muted-foreground" />}>
+          {t("home.addManual")}
+        </HomeRow>
+      </nav>
     </div>
+  );
+}
+
+/** Ligne de raccourci (style « liste » du design Papier). */
+function HomeRow({ href, icon, children }: { href: string; icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <Link href={href} className="flex items-center gap-3 py-3.5 transition-colors hover:text-primary">
+      {icon}
+      <span className="flex-1 font-serif text-lg">{children}</span>
+      <ChevronRight className="size-4 text-muted-foreground" />
+    </Link>
   );
 }

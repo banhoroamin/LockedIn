@@ -22,9 +22,9 @@ export default async function LoginPage({
 
   return (
     <main className="pt-safe mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-8 p-6">
-      <div className="space-y-3">
-        <BrandMark />
-        <p className="text-muted-foreground">{t("app.tagline")}</p>
+      <div className="space-y-6">
+        <BrandMark tagline />
+        <hr />
       </div>
       <LoginForm next={next} initialError={hasError ? t("auth.callbackError") : null} />
     </main>

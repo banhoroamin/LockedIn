@@ -38,9 +38,9 @@ export function ProgressCard({ progress }: { progress: Progress }) {
         </div>
 
         <div className={balance === null ? "grid grid-cols-1" : "grid grid-cols-2 gap-3"}>
-          <div className="rounded-xl bg-orange-500/10 p-3">
+          <div className="rounded-sm bg-soft/40 p-3">
             <p className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Flame className="size-4 text-orange-500" /> {t("progress.streak")}
+              <Flame className="size-4 text-primary" /> {t("progress.streak")}
             </p>
             <p className="text-xl font-semibold tabular-nums" data-testid="streak-value">
               {t("progress.streakDays", { n: streak.current })}
@@ -48,9 +48,9 @@ export function ProgressCard({ progress }: { progress: Progress }) {
             <p className="text-xs text-muted-foreground">{t("progress.streakBest", { n: streak.best })}</p>
           </div>
           {balance !== null && (
-            <div className="rounded-xl bg-amber-500/10 p-3">
+            <div className="rounded-sm bg-soft/40 p-3">
               <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Coins className="size-4 text-amber-500" /> {t("progress.coins")}
+                <Coins className="size-4 text-coin" /> {t("progress.coins")}
               </p>
               <p className="text-xl font-semibold tabular-nums" data-testid="coin-balance">
                 {balance}

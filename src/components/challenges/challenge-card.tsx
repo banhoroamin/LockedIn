@@ -11,7 +11,7 @@ export function ChallengeCard({ c, nowMs, children }: { c: ChallengeSummary; now
   const type = c.type as ChallengeType;
   const phase = c.status === "active" ? challengePhase(c, nowMs) : null;
   return (
-    <li className="rounded-xl border bg-card" data-testid="challenge-card">
+    <li className="rounded-sm border bg-card" data-testid="challenge-card">
       <Link href={`/challenges/${c.id}`} className="flex items-center gap-3 p-3">
         <span className="text-2xl" aria-hidden>
           {TYPE_EMOJI[type]}
@@ -28,7 +28,7 @@ export function ChallengeCard({ c, nowMs, children }: { c: ChallengeSummary; now
             </span>
             {c.pot > 0 && (
               <span className="inline-flex items-center gap-1">
-                <Coins className="size-3 text-amber-500" /> {c.pot}
+                <Coins className="size-3 text-coin" /> {c.pot}
               </span>
             )}
           </p>

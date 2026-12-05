@@ -25,7 +25,7 @@ export function PageHeader({
         </Link>
       )}
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+        <h1 className="title-serif">{title}</h1>
         {action}
       </div>
       {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}

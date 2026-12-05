@@ -98,7 +98,7 @@ export default async function ChallengesPage() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-2">
-      <h2 className="font-semibold">{title}</h2>
+      <h2 className="label-caps">{title}</h2>
       <ul className="space-y-2">{children}</ul>
     </section>
   );

@@ -92,7 +92,7 @@ function ActivityRow({ activity }: { activity: Activity }) {
   }
 
   return (
-    <li className="flex items-center gap-3 rounded-xl border bg-card p-3">
+    <li className="flex items-center gap-3 rounded-sm border bg-card p-3">
       <span
         className="flex size-10 shrink-0 items-center justify-center rounded-lg text-xl"
         style={{ backgroundColor: `${activity.color}26` }}

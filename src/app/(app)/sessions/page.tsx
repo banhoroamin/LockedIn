@@ -58,7 +58,7 @@ export default async function SessionsPage({ searchParams }: PageProps<"/session
             return (
               <section key={day} className="space-y-2">
                 <div className="flex items-baseline justify-between">
-                  <h2 className="font-semibold">{dayLabel(day, profile.timezone)}</h2>
+                  <h2 className="label-caps">{dayLabel(day, profile.timezone)}</h2>
                   <span className="text-sm text-muted-foreground">{formatDuration(total)}</span>
                 </div>
                 <ul className="space-y-2">
@@ -68,7 +68,7 @@ export default async function SessionsPage({ searchParams }: PageProps<"/session
                       <li key={s.id}>
                         <Link
                           href={live ? "/" : `/sessions/${s.id}`}
-                          className="flex items-center gap-3 rounded-xl border bg-card p-3 transition-colors hover:bg-muted"
+                          className="flex items-center gap-3 rounded-sm border bg-card p-3 transition-colors hover:bg-muted"
                         >
                           <span
                             className="flex size-10 shrink-0 items-center justify-center rounded-lg text-xl"

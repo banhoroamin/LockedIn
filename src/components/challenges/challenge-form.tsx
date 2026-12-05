@@ -47,7 +47,7 @@ export function ChallengeForm({
             <label
               key={v}
               className={cn(
-                "flex cursor-pointer flex-col gap-1 rounded-xl border p-3 text-sm",
+                "flex cursor-pointer flex-col gap-1 rounded-sm border p-3 text-sm",
                 type === v ? "border-primary bg-primary/10" : "bg-card",
               )}
             >
@@ -127,7 +127,7 @@ export function ChallengeForm({
           <ul className="space-y-1">
             {friends.map((f) => (
               <li key={f.id}>
-                <label className="flex items-center gap-3 rounded-lg border bg-card p-2 text-sm">
+                <label className="flex items-center gap-3 rounded-sm border bg-card p-2 text-sm">
                   <input type="checkbox" name="invite" value={f.id} className="size-4 accent-primary" />
                   {f.name}
                 </label>

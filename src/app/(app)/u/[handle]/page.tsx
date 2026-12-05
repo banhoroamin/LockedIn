@@ -71,16 +71,16 @@ export default async function UserPage({ params }: PageProps<"/u/[handle]">) {
       <div className="space-y-6">
         {live.length > 0 && (
           <section className="space-y-2">
-            <h2 className="font-semibold">{t("friends.liveNow")}</h2>
+            <h2 className="label-caps">{t("friends.liveNow")}</h2>
             <LiveFriends sessions={live} serverNow={now} />
           </section>
         )}
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-xl border bg-card p-3">
+          <div className="rounded-sm border bg-card p-3">
             <p className="text-xs text-muted-foreground">{t("friends.todayTotal")}</p>
             <p className="text-xl font-semibold tabular-nums">{formatDuration(daily.get(today) ?? 0)}</p>
           </div>
-          <div className="rounded-xl border bg-card p-3">
+          <div className="rounded-sm border bg-card p-3">
             <p className="text-xs text-muted-foreground">{t("friends.weekTotal")}</p>
             <p className="text-xl font-semibold tabular-nums">{formatDuration(weekTotal)}</p>
           </div>
@@ -88,7 +88,7 @@ export default async function UserPage({ params }: PageProps<"/u/[handle]">) {
         <ProgressCard progress={progress} />
         <BadgeGrid owned={progress.badges.map((b) => b.badge_id)} />
         <section className="space-y-2">
-          <h2 className="font-semibold">{t("friends.recent")}</h2>
+          <h2 className="label-caps">{t("friends.recent")}</h2>
           <FeedList items={recent} me={me.id} now={now} />
         </section>
       </div>
@@ -104,7 +104,7 @@ export default async function UserPage({ params }: PageProps<"/u/[handle]">) {
       <section className="flex flex-col items-center gap-3 text-center">
         <UserAvatar name={card.display_name || card.handle} url={card.avatar_url} color={card.avatar_color} className="size-20 text-xl" />
         <div>
-          <h1 className="text-2xl font-bold">{name}</h1>
+          <h1 className="title-serif">{name}</h1>
           <p className="text-muted-foreground">@{card.handle}</p>
         </div>
         {full?.bio && <p className="max-w-xs text-sm">{full.bio}</p>}

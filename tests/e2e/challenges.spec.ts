@@ -96,6 +96,10 @@ test.describe("défis", () => {
 
   test("Bob termine une session : il gagne la course", async ({ browser }) => {
     const { data: act } = await db().from("activities").select("id").eq("user_id", bob.id).limit(1).single();
+    // Le défi commence aujourd'hui à minuit : juste après minuit, une session commencée il y a 65 min
+    // tomberait avant le début. On avance donc le début du défi d'un jour (test indépendant de l'heure).
+    const challengeId = challengeUrl.split("/").pop()!;
+    await db().from("challenges").update({ starts_at: new Date(Date.now() - 86_400_000).toISOString() }).eq("id", challengeId);
     const start = new Date(Date.now() - 65 * 60_000).toISOString();
     const { error } = await db().from("sessions").insert({
       user_id: bob.id,

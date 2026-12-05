@@ -98,14 +98,11 @@ export function StartForm({
               onClick={() => setActivityId(a.id)}
               aria-pressed={activityId === a.id}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition",
-                activityId === a.id ? "font-medium" : "opacity-70 hover:opacity-100",
-              )}
-              style={
+                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors",
                 activityId === a.id
-                  ? { borderColor: a.color, backgroundColor: `${a.color}33` }
-                  : undefined
-              }
+                  ? "border-foreground bg-foreground font-medium text-background"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
             >
               <span>{a.emoji}</span> {a.name}
             </button>
@@ -114,7 +111,7 @@ export function StartForm({
       </fieldset>
 
       {/* Mode */}
-      <div role="radiogroup" aria-label={t("timer.mode")} className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+      <div role="radiogroup" aria-label={t("timer.mode")} className="flex gap-6 border-b">
         {(["stopwatch", "pomodoro"] as const).map((m) => (
           <button
             key={m}
@@ -123,8 +120,8 @@ export function StartForm({
             aria-checked={mode === m}
             onClick={() => setMode(m)}
             className={cn(
-              "rounded-md py-2 text-sm font-medium transition",
-              mode === m ? "bg-background shadow-sm" : "text-muted-foreground",
+              "-mb-px border-b-2 border-transparent pb-2 text-sm text-muted-foreground transition-colors hover:text-foreground",
+              mode === m && "border-primary font-semibold text-foreground",
             )}
           >
             {m === "stopwatch" ? `⏱️ ${t("timer.stopwatch")}` : `🍅 ${t("timer.pomodoro")}`}
@@ -144,7 +141,7 @@ export function StartForm({
           </NativeSelect>
         </div>
       ) : (
-        <div className="space-y-3 rounded-lg border p-3">
+        <div className="space-y-3 rounded-sm border p-3">
           <button
             type="button"
             onClick={() => setShowPomoSettings((v) => !v)}
@@ -205,7 +202,7 @@ export function StartForm({
         />
       </div>
 
-      <Button size="lg" className="h-14 w-full text-base" onClick={start} disabled={pending || !activityId}>
+      <Button size="lg" className="w-full" onClick={start} disabled={pending || !activityId}>
         {pending ? <Loader2 className="animate-spin" /> : <Play />}
         {pending ? t("timer.starting") : t("timer.start")}
       </Button>

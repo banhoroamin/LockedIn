@@ -68,8 +68,8 @@ export default async function FriendsPage() {
         </Card>
       ) : (
         <section className="space-y-2">
-          <h2 className="flex items-center gap-2 font-semibold">
-            <span className="size-2 rounded-full bg-emerald-500" aria-hidden />
+          <h2 className="label-caps flex items-center gap-2">
+            <span className="size-2 rounded-full bg-success" aria-hidden />
             {t("friends.liveNow")}
           </h2>
           <LiveFriends sessions={live} serverNow={now} />
@@ -77,7 +77,7 @@ export default async function FriendsPage() {
       )}
 
       <section className="space-y-2">
-        <h2 className="font-semibold">{t("friends.feed")}</h2>
+        <h2 className="label-caps">{t("friends.feed")}</h2>
         <FeedList items={feed} me={profile.id} now={now} />
       </section>
     </div>

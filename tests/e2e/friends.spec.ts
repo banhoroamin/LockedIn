@@ -43,7 +43,7 @@ test.describe("amis", () => {
   test("demande d'ami puis acceptation", async ({ browser }) => {
     const a = await pageFor(browser, alice.email);
     await a.goto("/friends");
-    await expect(a.getByText("Tu n'as pas encore d'amis ici")).toBeVisible();
+    await expect(a.getByText("Tu n'as pas encore d'amis ici").filter({ visible: true })).toBeVisible();
     await a.goto("/friends/manage");
     await a.getByRole("searchbox", { name: "Rechercher un ami" }).fill(`@${bobHandle}`);
     const result = a.getByRole("listitem").filter({ hasText: "Bob E2E" });

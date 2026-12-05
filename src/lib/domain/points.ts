@@ -95,3 +95,18 @@ export function computeSessionCoins(
     streakBonus: bonus,
   };
 }
+
+/**
+ * Découpage des pièces d'une session pour l'affichage du récap :
+ * la part due au temps de focus (décote des pauses déjà incluse, jamais affichée)
+ * et la part due au bonus de série. La somme des deux redonne toujours le total.
+ */
+export function splitSessionCoins(
+  totalCoins: number,
+  streakDays: number,
+): { focus: number; bonus: number } {
+  const total = Math.max(0, Math.round(totalCoins));
+  const rate = streakBonus(streakDays);
+  const focus = rate > 0 ? Math.round(total / (1 + rate)) : total;
+  return { focus, bonus: total - focus };
+}

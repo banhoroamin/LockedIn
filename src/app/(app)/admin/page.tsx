@@ -39,8 +39,8 @@ export default async function AdminPage() {
       <PageHeader title="Admin" backHref="/profile" />
 
       <section className="space-y-2">
-        <h2 className="font-semibold">Membres ({profiles?.length ?? 0})</h2>
-        <ul className="divide-y rounded-xl border bg-card" data-testid="admin-users">
+        <h2 className="label-caps">Membres ({profiles?.length ?? 0})</h2>
+        <ul className="divide-y rounded-sm border bg-card" data-testid="admin-users">
           {(profiles ?? []).map((p) => {
             const s = statsBy.get(p.id);
             return (
@@ -72,11 +72,11 @@ export default async function AdminPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-semibold">Messages des défis (50 derniers)</h2>
+        <h2 className="label-caps">Messages des défis (50 derniers)</h2>
         {(messages ?? []).length === 0 ? (
           <p className="text-sm text-muted-foreground">Aucun message.</p>
         ) : (
-          <ul className="divide-y rounded-xl border bg-card" data-testid="admin-messages">
+          <ul className="divide-y rounded-sm border bg-card" data-testid="admin-messages">
             {(messages ?? []).map((m) => (
               <li key={m.id} className="flex items-start gap-3 p-3 text-sm">
                 <div className="min-w-0 flex-1">

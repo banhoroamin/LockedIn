@@ -2,14 +2,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Coins, Coffee, DoorOpen, PauseCircle, Timer } from "lucide-react";
+import { Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { CoinIcon } from "@/components/progression/coin-icon";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { rowToState } from "@/lib/sessions/server";
-import { penalizedPauseDurations } from "@/lib/domain/timer";
-import { countPenalizedPauses, pauseMultiplier, streakBonus } from "@/lib/domain/points";
+import { splitSessionCoins } from "@/lib/domain/points";
 import { BADGE_REWARD, badgeById } from "@/lib/domain/progression";
 import { getSessionBadges } from "@/lib/progression/server";
 import { getRecapChallenges } from "@/lib/challenges/queries";
@@ -39,96 +38,110 @@ export default async function RecapPage({ params }: PageProps<"/sessions/[id]/re
   ]);
   const unlocked = badgeIds.map(badgeById).filter((b) => b !== undefined);
   const challenges = recapChallenges.map((c) => ({ ...c, type: c.type as ChallengeType }));
-  const bonusPct = Math.round(streakBonus(session.streak_days) * 100);
+  const coins = splitSessionCoins(session.coins_earned, session.streak_days);
   const end = new Date(session.ended_at!).getTime();
-  const penalized = countPenalizedPauses(penalizedPauseDurations(state, end));
-  const pct = Math.round(pauseMultiplier(penalized) * 100);
   const activity = session.activity;
   // Temps « hors focus » = durée totale − focus (pauses Pomodoro + pauses manuelles).
   const offFocus = Math.max(0, Math.round((end - new Date(session.started_at).getTime()) / 1000) - session.focus_seconds);
+  const hour = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: profile.timezone });
+  const when = `${hour.format(new Date(session.started_at))} – ${hour.format(new Date(end))}`;
 
-  const items = [
-    { icon: Timer, label: t("recap.focus"), value: formatDuration(session.focus_seconds) },
-    { icon: Coffee, label: t("recap.breaks"), value: formatDuration(offFocus) },
-    { icon: PauseCircle, label: t("recap.pauses"), value: String(state.pauses.filter((p) => p.reason !== "phase_end").length) },
+  const figures = [
+    { label: t("recap.breaks"), value: formatDuration(offFocus) },
+    { label: t("recap.pauses"), value: String(state.pauses.filter((p) => p.reason !== "phase_end").length) },
     {
-      icon: DoorOpen,
       label: t("recap.away"),
-      value:
-        session.tab_exits === 0
-          ? t("recap.awayNone")
-          : t("recap.awayValue", { n: session.tab_exits, time: formatDuration(session.away_seconds) }),
+      value: session.tab_exits === 0 ? "0" : t("recap.awayValue", { n: session.tab_exits, time: formatDuration(session.away_seconds) }),
     },
   ];
 
   return (
-    <div className="space-y-6 pt-4">
-      <header className="space-y-2 text-center">
-        <p className="text-5xl">{activity?.emoji ?? "⏱️"}</p>
-        <h1 className="text-2xl font-bold">{t("recap.title")}</h1>
-        <p className="text-muted-foreground">{activity?.name}</p>
+    <div className="space-y-7 pt-2">
+      <header className="space-y-2">
+        <p className="label-caps">
+          {activity ? `${activity.emoji} ${activity.name} · ` : ""}
+          {when}
+        </p>
+        <h1 className="title-serif">
+          {t("recap.titleStart")} <em className="text-primary">{t("recap.titleEnd")}</em>
+        </h1>
       </header>
 
-      <Card className="border-amber-500/30 bg-amber-500/10">
-        <CardContent className="flex items-center gap-4 py-5">
-          <Coins className="size-10 text-amber-500" />
-          <div>
-            <p className="text-sm text-muted-foreground">{t("recap.coins")}</p>
-            <p className="text-3xl font-bold">+{session.coins_earned}</p>
-            <p className="text-xs text-muted-foreground">
-              {session.is_manual ? t("recap.manualNoCoins") : t("recap.coinsDetail", { pct })}
-            </p>
-            {!session.is_manual && bonusPct > 0 && (
-              <p className="text-xs font-medium text-orange-600 dark:text-orange-400">
-                {t("recap.streakBonus", { pct: bonusPct, n: session.streak_days })}
-              </p>
-            )}
+      <p className="flex items-baseline gap-3">
+        <span className="font-serif text-7xl font-light tracking-tight tabular-nums">
+          {formatDuration(session.focus_seconds)}
+        </span>
+        <span className="text-muted-foreground">{t("recap.ofFocus")}</span>
+      </p>
+
+      <dl className="grid grid-cols-3 gap-3 border-y border-foreground/80 py-3">
+        {figures.map(({ label, value }) => (
+          <div key={label} className="flex flex-col-reverse">
+            <dt className="text-xs text-muted-foreground">{label}</dt>
+            <dd className="font-serif text-2xl tabular-nums">{value}</dd>
           </div>
-        </CardContent>
-      </Card>
+        ))}
+      </dl>
+
+      {/* Pièces : le total, puis la part du focus et la part du bonus de série (en pièces) */}
+      <section className="rounded-sm border bg-card p-5" data-testid="recap-coins">
+        <h2 className="flex items-center gap-2 font-serif text-3xl text-primary">
+          <CoinIcon className="size-6" />+{session.coins_earned} {t("recap.coinsUnit")}
+        </h2>
+        {session.is_manual ? (
+          <p className="mt-2 text-sm text-muted-foreground">{t("recap.manualNoCoins")}</p>
+        ) : (
+          <dl className="mt-3 divide-y border-t text-sm">
+            <div className="flex items-center justify-between py-2.5">
+              <dt className="flex items-center gap-2">
+                <Timer className="size-4 text-muted-foreground" aria-hidden /> {t("recap.coinsFocus")}
+              </dt>
+              <dd className="font-serif text-base text-coin tabular-nums">+{coins.focus}</dd>
+            </div>
+            {coins.bonus > 0 && (
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="flex items-center gap-2">
+                  <span aria-hidden>🔥</span> {t("recap.streakBonus", { n: session.streak_days })}
+                </dt>
+                <dd className="font-serif text-base text-coin tabular-nums">+{coins.bonus}</dd>
+              </div>
+            )}
+          </dl>
+        )}
+      </section>
 
       {unlocked.length > 0 && (
-        <section className="space-y-2" data-testid="recap-badges">
-          <h2 className="text-center font-semibold">{t("recap.newBadges")}</h2>
-          <ul className="space-y-2">
+        <section className="space-y-3" data-testid="recap-badges">
+          <h2 className="label-caps">{t("recap.newBadges")}</h2>
+          <ul className="grid grid-cols-2 gap-2">
             {unlocked.map((b) => (
-              <li key={b.id} className="flex items-center gap-3 rounded-xl border bg-card p-3">
-                <span className="text-3xl" aria-hidden>
+              <li key={b.id} className="flex items-center gap-2 rounded-sm border bg-card p-3">
+                <span className="text-2xl" aria-hidden>
                   {b.emoji}
                 </span>
-                <div className="flex-1">
-                  <p className="font-medium">{b.name}</p>
-                  <p className="text-xs text-muted-foreground">{b.description}</p>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium">{b.name}</p>
+                  <p className="text-xs text-coin">+{BADGE_REWARD}</p>
                 </div>
-                <span className="text-sm font-semibold text-amber-600">+{BADGE_REWARD}</span>
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
-        {items.map(({ icon: Icon, label, value }) => (
-          <Card key={label}>
-            <CardContent className="space-y-1 py-4">
-              <Icon className="size-5 text-muted-foreground" />
-              <p className="text-xs text-muted-foreground">{label}</p>
-              <p className="text-lg font-semibold">{value}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {session.note && <p className="text-center text-sm text-muted-foreground">« {session.note} »</p>}
+      {session.note && <p className="font-serif text-lg text-muted-foreground italic">« {session.note} »</p>}
 
       {challenges.length > 0 && <RecapChallenges sessionId={id} items={challenges} />}
 
-      <div className="grid grid-cols-2 gap-3">
-        <Button asChild variant="outline">
-          <Link href={`/sessions/${id}`}>{t("common.edit")}</Link>
+      <div className="space-y-3">
+        <Button asChild size="lg" className="w-full">
+          <Link href="/#nouvelle-session">{t("recap.newSession")}</Link>
         </Button>
-        <Button asChild>
-          <Link href="/">{t("recap.newSession")}</Link>
+        <Button asChild size="lg" variant="outline" className="w-full">
+          <Link href="/">{t("recap.backHome")}</Link>
+        </Button>
+        <Button asChild variant="link" className="w-full">
+          <Link href={`/sessions/${id}`}>{t("recap.edit")}</Link>
         </Button>
       </div>
     </div>

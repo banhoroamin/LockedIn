@@ -74,7 +74,7 @@ export function InstallPrompt() {
     <div
       role="dialog"
       aria-label={t("pwa.installTitle")}
-      className="mx-4 mb-3 rounded-xl border bg-card p-3 text-sm shadow-lg"
+      className="mx-4 mb-3 rounded-sm border bg-card p-3 text-sm shadow-lg"
     >
       <div className="flex items-start gap-3">
         <div className="flex-1">

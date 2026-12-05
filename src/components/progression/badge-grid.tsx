@@ -7,7 +7,7 @@ export function BadgeGrid({ owned }: { owned: string[] }) {
   const have = new Set(owned);
   return (
     <section className="space-y-2">
-      <h2 className="font-semibold">{t("progress.badges", { n: have.size, total: BADGES.length })}</h2>
+      <h2 className="label-caps">{t("progress.badges", { n: have.size, total: BADGES.length })}</h2>
       <ul className="grid grid-cols-3 gap-2">
         {BADGES.map((b) => {
           const ok = have.has(b.id);
@@ -18,7 +18,7 @@ export function BadgeGrid({ owned }: { owned: string[] }) {
               data-earned={ok}
               title={`${b.description}${ok ? "" : ` — ${t("progress.badgeLocked")}`}`}
               className={cn(
-                "flex flex-col items-center gap-1 rounded-xl border p-2 text-center",
+                "flex flex-col items-center gap-1 rounded-sm border p-2 text-center",
                 ok ? "bg-card" : "border-dashed bg-muted/30",
               )}
             >

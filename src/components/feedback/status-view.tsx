@@ -16,7 +16,7 @@ export function StatusView({
       <span className="text-5xl" aria-hidden>
         {emoji}
       </span>
-      <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+      <h1 className="title-serif">{title}</h1>
       <p className="max-w-xs text-sm text-muted-foreground">{text}</p>
       {children && <div className="mt-3 flex flex-wrap justify-center gap-2">{children}</div>}
     </div>

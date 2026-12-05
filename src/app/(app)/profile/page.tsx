@@ -45,7 +45,7 @@ export default async function ProfilePage() {
           className="size-24 text-2xl"
         />
         <div>
-          <h1 className="text-2xl font-bold">{profile.display_name}</h1>
+          <h1 className="title-serif">{profile.display_name}</h1>
           <p className="text-muted-foreground">@{profile.handle}</p>
         </div>
         {profile.bio && <p className="max-w-xs text-sm">{profile.bio}</p>}

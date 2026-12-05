@@ -61,7 +61,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/lead
       {mine && anyTime && (
         <Card>
           <CardContent className="flex items-center gap-3">
-            <Trophy className="size-6 shrink-0 text-amber-500" />
+            <Trophy className="size-6 shrink-0 text-coin" />
             <div className="text-sm">
               <p className="font-semibold" data-testid="my-rank">
                 {mine.rank === 1
@@ -82,7 +82,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/lead
       )}
 
       {scope === "global" && profile.visibility !== "public" && (
-        <div className="flex items-start gap-2 rounded-xl border p-3 text-sm text-muted-foreground">
+        <div className="flex items-start gap-2 rounded-sm border p-3 text-sm text-muted-foreground">
           <Lock className="mt-0.5 size-4 shrink-0" />
           <p>
             {t("leaderboard.privateNote")}{" "}
@@ -115,7 +115,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/lead
                 <Link
                   href={isMe ? "/profile" : `/u/${r.handle}`}
                   className={cn(
-                    "flex items-center gap-3 rounded-xl border bg-card p-3 transition-colors hover:bg-muted",
+                    "flex items-center gap-3 rounded-sm border bg-card p-3 transition-colors hover:bg-muted",
                     isMe && "border-primary bg-primary/10",
                   )}
                 >
@@ -156,7 +156,7 @@ function Segmented({
   current: string;
 }) {
   return (
-    <nav aria-label={label} className="flex gap-1 rounded-lg bg-muted p-1">
+    <nav aria-label={label} className="flex gap-6 border-b">
       {items.map((it) => (
         <Link
           key={it.key}
@@ -164,8 +164,8 @@ function Segmented({
           scroll={false}
           aria-current={it.key === current ? "page" : undefined}
           className={cn(
-            "flex-1 rounded-md py-1.5 text-center text-sm font-medium text-muted-foreground transition-colors",
-            it.key === current && "bg-background text-foreground shadow-sm",
+            "-mb-px border-b-2 border-transparent pb-2 text-sm text-muted-foreground transition-colors hover:text-foreground",
+            it.key === current && "border-primary font-semibold text-foreground",
           )}
         >
           {it.label}

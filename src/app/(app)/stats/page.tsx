@@ -93,15 +93,15 @@ export default async function StatsPage({ searchParams }: PageProps<"/stats">) {
       <PageHeader title={t("stats.title")} action={<ShareButton />} />
 
       {/* Choix de la période */}
-      <nav aria-label={t("stats.title")} className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
+      <nav aria-label={t("stats.title")} className="flex gap-6 border-b">
         {STATS_PERIODS.map((p) => (
           <Link
             key={p}
             href={href(p, anchor)}
             aria-current={p === period ? "page" : undefined}
             className={cn(
-              "rounded-md py-1.5 text-center text-sm font-medium text-muted-foreground transition-colors",
-              p === period && "bg-background text-foreground shadow-sm",
+              "-mb-px border-b-2 border-transparent pb-2 text-sm text-muted-foreground transition-colors hover:text-foreground",
+              p === period && "border-primary font-semibold text-foreground",
             )}
           >
             {t(`stats.${p}`)}
@@ -115,7 +115,7 @@ export default async function StatsPage({ searchParams }: PageProps<"/stats">) {
             <ChevronLeft />
           </Link>
         </Button>
-        <h2 className="font-semibold">{periodLabel(range)}</h2>
+        <h2 className="label-caps">{periodLabel(range)}</h2>
         {hasNext ? (
           <Button asChild variant="ghost" size="icon" aria-label={t("stats.next")}>
             <Link href={href(period, range.nextAnchor)}>
@@ -162,7 +162,7 @@ export default async function StatsPage({ searchParams }: PageProps<"/stats">) {
           </CardHeader>
           <CardContent className="flex items-center gap-5">
             <ProgressRing progress={score.score / 100} size={104} stroke={9}>
-              <span className="text-3xl font-bold tabular-nums" data-testid="productivity-score">
+              <span className="font-serif text-4xl font-light tabular-nums" data-testid="productivity-score">
                 {score.score}
               </span>
             </ProgressRing>
@@ -258,9 +258,9 @@ export default async function StatsPage({ searchParams }: PageProps<"/stats">) {
 
 function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-xl border bg-card p-3">
+    <div className="border-t border-foreground/80 pt-2">
+      <p className="font-serif text-3xl tabular-nums">{value}</p>
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-xl font-semibold tabular-nums">{value}</p>
       {hint && <p className="mt-0.5 text-[11px] text-muted-foreground">{hint}</p>}
     </div>
   );

@@ -59,7 +59,7 @@ export function FriendSearch() {
       ) : (
         <ul className="space-y-2" aria-busy={pending}>
           {(results ?? []).map((u) => (
-            <li key={u.id} className="flex items-center gap-3 rounded-xl border bg-card p-3">
+            <li key={u.id} className="flex items-center gap-3 rounded-sm border bg-card p-3">
               <Link href={`/u/${u.handle}`} className="flex min-w-0 flex-1 items-center gap-3">
                 <UserAvatar name={u.display_name || u.handle} url={u.avatar_url} color={u.avatar_color} />
                 <div className="min-w-0">

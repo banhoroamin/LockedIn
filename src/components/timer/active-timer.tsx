@@ -66,41 +66,43 @@ export function ActiveTimer({
 
   // Chiffre principal : compte à rebours en Pomodoro, temps écoulé en chrono libre.
   const mainSeconds = isPomodoro ? (view.phaseRemaining ?? 0) : view.focusSeconds;
+  // Pomodoro : le cercle se vide au fil du bloc (part restante).
+  // Chrono libre avec objectif : il se remplit jusqu'à l'objectif.
   const progress = isPomodoro
     ? view.phaseDuration
-      ? (view.phaseElapsed ?? 0) / view.phaseDuration
+      ? 1 - (view.phaseElapsed ?? 0) / view.phaseDuration
       : 0
     : state.target_seconds
       ? view.focusSeconds / state.target_seconds
       : null;
-  const ringColor = view.isBreak ? "#10b981" : snapshot.activity.color;
+  const ringColor = view.isBreak ? "var(--success)" : "var(--primary)";
   const isFocus = variant === "focus";
 
   return (
     <div className={cn("flex flex-col items-center gap-5", isFocus && "gap-8")}>
       {/* Activité + note */}
       <div className="flex flex-col items-center gap-1 text-center">
-        <span
-          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium"
-          style={{ backgroundColor: `${snapshot.activity.color}26` }}
-        >
-          {snapshot.activity.emoji} {snapshot.activity.name}
+        <span className="font-serif text-3xl italic">
+          <span aria-hidden className="mr-2 not-italic">
+            {snapshot.activity.emoji}
+          </span>
+          {snapshot.activity.name}
         </span>
         {snapshot.note && <p className="max-w-xs text-sm text-muted-foreground">{snapshot.note}</p>}
       </div>
 
-      <ProgressRing progress={progress} color={ringColor} size={isFocus ? 300 : 250}>
+      <ProgressRing progress={progress} color={ringColor} size={isFocus ? 300 : 270}>
         {isPomodoro && (
           // aria-live : les lecteurs d'écran annoncent le changement de phase (jamais chaque seconde)
-          <span aria-live="polite" className={cn("text-sm font-medium", view.isBreak ? "text-emerald-500" : "text-primary")}>
+          <span aria-live="polite" className={cn("label-caps", view.isBreak ? "text-success" : "text-primary")}>
             {PHASE_LABEL[phase]}
           </span>
         )}
         <span
           className={cn(
-            "font-mono font-semibold tabular-nums",
-            isFocus ? "text-6xl" : "text-5xl",
-            state.status === "paused" && "opacity-50",
+            "font-serif font-light tracking-tight tabular-nums",
+            isFocus ? "text-7xl" : "text-6xl",
+            state.status === "paused" && "text-muted-foreground",
           )}
           aria-live="off"
         >
@@ -132,16 +134,16 @@ export function ActiveTimer({
       {/* Boutons principaux */}
       <div className="flex w-full max-w-sm gap-3">
         {state.status === "running" ? (
-          <Button size="lg" variant="secondary" className="h-14 flex-1 text-base" onClick={timer.pause} disabled={pending}>
+          <Button size="lg" className="flex-1" onClick={timer.pause} disabled={pending}>
             <Pause /> {t("timer.pause")}
           </Button>
         ) : (
-          <Button size="lg" className="h-14 flex-1 text-base" onClick={timer.resume} disabled={pending}>
+          <Button size="lg" variant="accent" className="flex-1" onClick={timer.resume} disabled={pending}>
             <Play />
             {waitingNext ? t("timer.startNext", { phase: PHASE_LABEL[phase] }) : t("timer.resume")}
           </Button>
         )}
-        <Button size="lg" variant="outline" className="h-14 flex-1 text-base" onClick={timer.finish} disabled={pending}>
+        <Button size="lg" variant="outline" className="flex-1" onClick={timer.finish} disabled={pending}>
           <Check /> {t("timer.finish")}
         </Button>
       </div>

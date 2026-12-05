@@ -32,7 +32,7 @@ export function ThemeSwitcher() {
             aria-checked={active}
             onClick={() => setTheme(value)}
             className={cn(
-              "flex flex-col items-center gap-1.5 rounded-lg border p-3 text-sm transition-colors hover:bg-muted",
+              "flex flex-col items-center gap-1.5 rounded-sm border p-3 text-sm transition-colors hover:bg-muted",
               active && "border-primary bg-primary/10 text-primary",
             )}
           >

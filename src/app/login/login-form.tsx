@@ -92,7 +92,7 @@ export function LoginForm({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">{t("auth.title")}</h1>
+        <h1 className="font-serif text-3xl">{t("auth.title")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("auth.subtitle")}</p>
       </div>
 
@@ -117,7 +117,7 @@ export function LoginForm({
               required
             />
           </div>
-          <Button type="submit" className="w-full" disabled={loading}>
+          <Button type="submit" size="lg" className="w-full" disabled={loading}>
             {loading && <Loader2 className="animate-spin" />}
             {loading ? t("auth.sending") : t("auth.sendCode")}
           </Button>
@@ -143,7 +143,7 @@ export function LoginForm({
               autoFocus
             />
           </div>
-          <Button type="submit" className="w-full" disabled={loading || code.length < 6}>
+          <Button type="submit" size="lg" className="w-full" disabled={loading || code.length < 6}>
             {loading && <Loader2 className="animate-spin" />}
             {loading ? t("auth.verifying") : t("auth.verify")}
           </Button>
@@ -162,13 +162,13 @@ export function LoginForm({
         </form>
       )}
 
-      <div className="flex items-center gap-3 text-xs uppercase text-muted-foreground">
+      <div className="flex items-center gap-3 text-xs text-muted-foreground">
         <span className="h-px flex-1 bg-border" />
         {t("auth.or")}
         <span className="h-px flex-1 bg-border" />
       </div>
 
-      <Button variant="outline" className="w-full" onClick={signInWithGoogle}>
+      <Button variant="outline" size="lg" className="w-full" onClick={signInWithGoogle}>
         <GoogleIcon /> {t("auth.google")}
       </Button>
     </div>

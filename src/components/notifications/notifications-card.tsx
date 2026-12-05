@@ -140,7 +140,7 @@ export function NotificationsCard({ initial }: { initial: NotificationSettings }
           endpoint ? (
             <div className="flex flex-wrap items-center gap-2">
               <p className="flex flex-1 items-center gap-2 text-sm">
-                <BellRing className="size-4 text-emerald-500" /> {t("notifications.onThisDevice")}
+                <BellRing className="size-4 text-success" /> {t("notifications.onThisDevice")}
               </p>
               <Button size="sm" variant="outline" disabled={busy} onClick={test}>
                 <Send /> {t("notifications.test")}
