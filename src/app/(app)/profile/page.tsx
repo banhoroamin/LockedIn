@@ -1,6 +1,6 @@
 // Mon profil (vue) : carte, niveau, série, pièces et badges.
 import Link from "next/link";
-import { Settings, Target, Globe, Users } from "lucide-react";
+import { Settings, Shield, Target, Globe, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { UserAvatar } from "@/components/profile/user-avatar";
@@ -22,7 +22,14 @@ export default async function ProfilePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-1">
+        {profile.role === "admin" && (
+          <Button asChild variant="ghost" size="icon" aria-label="Admin">
+            <Link href="/admin">
+              <Shield />
+            </Link>
+          </Button>
+        )}
         <Button asChild variant="ghost" size="icon" aria-label={t("settings.title")}>
           <Link href="/settings">
             <Settings />

@@ -8,6 +8,9 @@ import { AvatarUploader } from "@/components/profile/avatar-uploader";
 import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { ProfileForm } from "./profile-form";
 import { TimerSettingsForm } from "./timer-settings-form";
+import { NotificationsCard } from "@/components/notifications/notifications-card";
+import { createClient } from "@/lib/supabase/server";
+import { DEFAULT_SETTINGS } from "@/lib/domain/notifications";
 import { pomodoroDefaultsOf } from "@/lib/sessions/queries";
 import { requireProfile } from "@/lib/auth";
 import { t } from "@/lib/i18n";
@@ -16,6 +19,12 @@ export const metadata: Metadata = { title: t("settings.title") };
 
 export default async function SettingsPage() {
   const profile = await requireProfile();
+  const supabase = await createClient();
+  const { data: notif } = await supabase
+    .from("notification_settings")
+    .select("timer, reminder, reminder_time, streak, friends, leaderboard, challenges")
+    .eq("user_id", profile.id)
+    .maybeSingle();
 
   return (
     <>
@@ -45,6 +54,15 @@ export default async function SettingsPage() {
               pomodoro={pomodoroDefaultsOf(profile)}
               strictModeSeconds={profile.strict_mode_seconds}
             />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("notifications.title")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <NotificationsCard initial={notif ?? DEFAULT_SETTINGS} />
           </CardContent>
         </Card>
 

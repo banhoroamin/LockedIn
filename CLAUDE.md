@@ -31,6 +31,8 @@ l'installation, les règles des pièces et la roadmap ; ce fichier garde ce qui 
 - `sessions` ↔ `profiles` ont deux liens (direct et via `reactions`) : embarquer avec `profiles!sessions_user_id_fkey(...)`.
 - Pièces : `coin_ledger` est la seule source du solde ; ses lignes « session » suivent `sessions.coins_earned` via le trigger `sync_session_coins` (ne pas les écrire à la main). Badges : définitions dans `src/lib/domain/progression.ts`, attribution dans `src/lib/progression/server.ts` (`awardBadges`, appelé par `finishSession` et `addManualSession`). Une session terminée automatiquement (limite 12 h) n'a pas de bonus de série.
 - Défis : la décision (gagnants, pot) est dans `src/lib/domain/challenges.ts` ; mises / clôture / remboursement passent UNIQUEMENT par les fonctions SQL `challenge_join`, `challenge_leave`, `challenge_settle` (atomiques, service role). Clôture : `settleDueChallenges()` via `after()` sur les pages Défis + cron Vercel (`CRON_SECRET`, `/api/cron` est public dans `src/proxy.ts`). Les chiffres d'un défi sont lus avec le client admin APRÈS vérification de visibilité sous RLS (participants pas forcément amis entre eux).
+- Notifications : toujours passer par `notify()` / `enqueue()` (`src/lib/notifications/server.ts`) avec une `dedupKey` ; jamais de `webpush` direct. Les alertes du chrono sont reprogrammées à chaque action (`scheduleTimerAlerts` dans `run()`/`startSession`). Le service worker affiche TOUJOURS une notification (iOS retire l'abonnement sinon) ; étiquette `lockedin-timer` partagée avec `src/lib/alarm.ts`.
+- `/api/cron/*` est public dans `src/proxy.ts` (protégé par `CRON_SECRET`). Les pages streamées (`loading.tsx`) renvoient 200 même sur `notFound()` : en test, vérifier le contenu « 404 ».
 - Ne jamais exporter depuis un fichier `"use server"` une fonction sans vérification d'utilisateur : elle devient appelable par le navigateur.
 - Insertion groupée PostgREST : les colonnes absentes d'une ligne deviennent `null` (pas la valeur par défaut) → insérer séparément les lignes de formes différentes.
 - Realtime : `sessions`, `friendships`, `reactions` sont dans la publication `supabase_realtime` ; `RealtimeRefresh` fait `router.refresh()`.
@@ -50,5 +52,6 @@ l'installation, les règles des pièces et la roadmap ; ce fichier garde ce qui 
 
 ## À faire plus tard
 - Déploiement Vercel (guidé, l'utilisateur veut le faire plus tard) : remplir `INVITE_CODE`, `ADMIN_EMAILS` et `CRON_SECRET`, ajouter l'URL Vercel dans Supabase.
-- Étape 8 : notifications de défis (invitation, fin proche, résultat) ; modération du chat (`challenge_messages.deleted_at`) dans la page admin.
+- Au déploiement : `VAPID_SUBJECT=https://<app>.vercel.app`, recopier les clés VAPID et `CRON_SECRET` dans Vercel, puis programmer `/api/cron/tick` chaque minute avec pg_cron + pg_net (SQL dans le README, Étape C point 7).
+- Compte de test oublié `user_964f3b8b` (« lockedin-dbg-… », créé pendant le diagnostic de performance) : à supprimer depuis /admin si l'utilisateur est d'accord.
 - Seul compte réel : `lychaos` (admin).

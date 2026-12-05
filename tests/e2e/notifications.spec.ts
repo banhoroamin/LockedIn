@@ -1,0 +1,165 @@
+import { writeFileSync } from "node:fs";
+import { expect, test, type Browser } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
+import { canCreateTestUsers, createTestUser, deleteTestUser, signIn } from "./helpers/test-user";
+
+// Étape 8 : réglages des notifications, encouragement, alertes du chrono, job planifié,
+// image de partage, page admin.
+// (L'envoi réel sur un téléphone ne se teste pas ici : on vérifie la file d'envoi.)
+
+const db = () =>
+  createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+    auth: { persistSession: false },
+  });
+
+async function pageFor(browser: Browser, email: string) {
+  const context = await browser.newContext({ ...test.info().project.use });
+  const page = await context.newPage();
+  await signIn(page, email);
+  return page;
+}
+
+const outbox = async (userId: string, kind: string) =>
+  (await db().from("notification_outbox").select("title, body, send_at, session_id").eq("user_id", userId).eq("kind", kind)).data ?? [];
+
+test.describe("notifications, partage, admin", () => {
+  test.skip(!canCreateTestUsers, "Supabase n'est pas configuré (.env.local)");
+  test.describe.configure({ mode: "serial", timeout: 60_000 });
+
+  let alice: { id: string; email: string };
+  let bob: { id: string; email: string };
+
+  test.beforeAll(async () => {
+    alice = await createTestUser();
+    bob = await createTestUser();
+    await db().from("profiles").update({ display_name: "Alice Notif" }).eq("id", alice.id);
+    await db().from("profiles").update({ display_name: "Bob Notif" }).eq("id", bob.id);
+    const { error } = await db()
+      .from("friendships")
+      .insert({ requester_id: alice.id, addressee_id: bob.id, status: "accepted", accepted_at: new Date().toISOString() });
+    if (error) throw error;
+  });
+  test.afterAll(async () => {
+    if (alice) await deleteTestUser(alice.id);
+    if (bob) await deleteTestUser(bob.id);
+  });
+
+  test("réglages : interrupteurs et heure du rappel", async ({ browser }) => {
+    const b = await pageFor(browser, bob.email);
+    await b.goto("/settings");
+    await expect(b.getByText("Notifications", { exact: true }).filter({ visible: true })).toBeVisible();
+    const leaderboard = b.getByRole("switch", { name: "Classement" });
+    await expect(leaderboard).toBeChecked();
+    await leaderboard.click();
+    await expect(leaderboard).not.toBeChecked();
+    await b.getByLabel("Heure du rappel quotidien").fill("21:30");
+    await b.getByLabel("Heure du rappel quotidien").blur();
+    await expect
+      .poll(async () => (await db().from("notification_settings").select("leaderboard, reminder_time").eq("user_id", bob.id).maybeSingle()).data)
+      .toEqual({ leaderboard: false, reminder_time: "21:30:00" });
+    await b.context().close();
+  });
+
+  test("encouragement « Allez ! » à un ami en session", async ({ browser }) => {
+    const { data: act } = await db().from("activities").select("id").eq("user_id", bob.id).limit(1).single();
+    const start = new Date(Date.now() - 5 * 60_000).toISOString();
+    await db().from("sessions").insert({
+      user_id: bob.id,
+      activity_id: act!.id,
+      status: "running",
+      started_at: start,
+      segments: [{ kind: "focus", start, end: null, phase: 0 }],
+    });
+
+    const a = await pageFor(browser, alice.email);
+    await a.goto("/friends");
+    await a.getByRole("button", { name: "Encourager Bob Notif" }).click();
+    await expect(a.getByRole("button", { name: "Encourager Bob Notif" })).toBeDisabled();
+    await expect.poll(async () => (await outbox(bob.id, "encourage")).map((n) => n.title)).toEqual(["Alice Notif t'encourage 💪"]);
+    // Un 2e clic (après rechargement) dans les 10 minutes ne renvoie rien.
+    await a.reload();
+    await a.getByRole("button", { name: "Encourager Bob Notif" }).click();
+    await a.waitForTimeout(1000);
+    expect(await outbox(bob.id, "encourage")).toHaveLength(1);
+    await a.context().close();
+    await db().from("sessions").delete().eq("user_id", bob.id);
+  });
+
+  test("Pomodoro : fins de blocs programmées, effacées à la pause", async ({ browser }) => {
+    const a = await pageFor(browser, alice.email);
+    await a.getByRole("radio", { name: /Pomodoro/ }).click();
+    await a.getByRole("button", { name: "Démarrer" }).click();
+    await expect(a.getByRole("button", { name: "Pause" })).toBeVisible();
+    await expect.poll(async () => (await outbox(alice.id, "timer")).length).toBeGreaterThan(1);
+    const [first] = (await outbox(alice.id, "timer")).sort((x, y) => x.send_at.localeCompare(y.send_at));
+    expect(first.title).toBe("Bloc de focus terminé 🎉");
+    // Fin du 1er bloc ≈ dans 25 min (durée par défaut)
+    const minutes = (Date.parse(first.send_at) - Date.now()) / 60_000;
+    expect(minutes).toBeGreaterThan(23);
+    expect(minutes).toBeLessThan(26);
+
+    await a.getByRole("button", { name: "Pause" }).click();
+    await expect.poll(async () => (await outbox(alice.id, "timer")).length).toBe(0);
+    await a.context().close();
+    await db().from("sessions").delete().eq("user_id", alice.id);
+  });
+
+  test("job planifié : protégé, et « Tu es toujours là ? » après 4 h", async ({ request }) => {
+    expect((await request.get("/api/cron/tick")).status()).toBe(401);
+
+    const { data: act } = await db().from("activities").select("id").eq("user_id", alice.id).limit(1).single();
+    const start = new Date(Date.now() - 5 * 3600_000).toISOString();
+    await db().from("sessions").insert({
+      user_id: alice.id,
+      activity_id: act!.id,
+      status: "running",
+      started_at: start,
+      last_interaction_at: start,
+      segments: [{ kind: "focus", start, end: null, phase: 0 }],
+    });
+    const res = await request.get("/api/cron/tick", { headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } });
+    expect(res.status()).toBe(200);
+    expect((await outbox(alice.id, "still_there")).map((n) => n.title)).toEqual(["Tu es toujours là ? 👀"]);
+    await db().from("sessions").delete().eq("user_id", alice.id);
+  });
+
+  test("image de partage (story et carré)", async ({ browser }) => {
+    const a = await pageFor(browser, alice.email);
+    for (const [format, w, h] of [["story", 1080, 1920], ["square", 1080, 1080]] as const) {
+      const res = await a.request.get(`/share-image?format=${format}`);
+      expect(res.headers()["content-type"]).toBe("image/png");
+      const png = await res.body();
+      // largeur et hauteur sont écrites dans l'en-tête du PNG (octets 16 à 23)
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([w, h]);
+      writeFileSync(`test-results/share-${format}.png`, png);
+    }
+    await a.goto("/stats");
+    await a.getByRole("button", { name: "Partager" }).click();
+    const preview = a.getByRole("img", { name: "Aperçu de l'image à partager" });
+    await expect(preview).toBeVisible();
+    await expect.poll(() => preview.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await a.screenshot({ path: "test-results/share-dialog.png" });
+    await a.context().close();
+  });
+
+  test("admin : liste des membres, réservée au rôle admin", async ({ browser }) => {
+    const b = await pageFor(browser, bob.email);
+    await b.goto("/admin");
+    // (le code HTTP reste 200 à cause de l'affichage progressif : on vérifie le contenu)
+    await expect(b.getByRole("heading", { name: "404" })).toBeVisible();
+    await expect(b.getByTestId("admin-users")).toHaveCount(0);
+    await b.context().close();
+
+    await db().from("profiles").update({ role: "admin" }).eq("id", alice.id);
+    const a = await pageFor(browser, alice.email);
+    await a.goto("/admin");
+    const row = a.getByTestId("admin-users").filter({ visible: true }).getByRole("listitem").filter({ hasText: "Bob Notif" });
+    await expect(row).toContainText(bob.email);
+    await row.getByRole("button", { name: /Supprimer/ }).click();
+    await a.getByRole("dialog").getByRole("button", { name: "Supprimer définitivement" }).click();
+    await expect(a.getByText(/supprimé$/).filter({ visible: true })).toBeVisible();
+    await expect.poll(async () => (await db().from("profiles").select("id").eq("id", bob.id)).data).toEqual([]);
+    await expect(row).toHaveCount(0);
+    await a.context().close();
+  });
+});

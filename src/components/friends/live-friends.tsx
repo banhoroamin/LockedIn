@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { UserAvatar } from "@/components/profile/user-avatar";
+import { EncourageButton } from "./encourage-button";
 import { liveFocusSeconds, liveStatus } from "@/lib/domain/friends";
 import { formatClock } from "@/lib/domain/time";
 import type { LiveSession } from "@/lib/friends/queries";
@@ -16,7 +17,15 @@ const STATUS_LABEL = {
   paused: "friends.livePaused",
 } as const;
 
-export function LiveFriends({ sessions, serverNow }: { sessions: LiveSession[]; serverNow: number }) {
+export function LiveFriends({
+  sessions,
+  serverNow,
+  showEncourage = true,
+}: {
+  sessions: LiveSession[];
+  serverNow: number;
+  showEncourage?: boolean;
+}) {
   // Décalage entre l'horloge du serveur et celle du téléphone (souvent quelques secondes).
   const [offset] = useState(() => serverNow - Date.now());
   const [now, setNow] = useState(serverNow);
@@ -34,10 +43,10 @@ export function LiveFriends({ sessions, serverNow }: { sessions: LiveSession[]; 
       {sessions.map((s) => {
         const status = liveStatus(s.state);
         return (
-          <li key={s.id}>
+          <li key={s.id} className="flex items-center gap-2 rounded-xl border bg-card pr-2">
             <Link
               href={`/u/${s.user.handle}`}
-              className="flex items-center gap-3 rounded-xl border bg-card p-3 transition-colors hover:bg-muted"
+              className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-3 transition-colors hover:bg-muted"
             >
               <span className="relative">
                 <UserAvatar name={s.user.display_name || s.user.handle} url={s.user.avatar_url} color={s.user.avatar_color} />
@@ -60,6 +69,7 @@ export function LiveFriends({ sessions, serverNow }: { sessions: LiveSession[]; 
                 {formatClock(liveFocusSeconds(s.state, now))}
               </span>
             </Link>
+            {showEncourage && <EncourageButton userId={s.user.id} name={s.user.display_name || `@${s.user.handle}`} />}
           </li>
         );
       })}

@@ -34,7 +34,7 @@ Progressive Web App (installable sur iPhone et Android), **sans paywall, sans pu
 | 5 | Classements | ✅ |
 | 6 | Pièces, séries, badges, niveaux | ✅ |
 | 7 | Défis (4 types, mises, clôture automatique, chat) | ✅ |
-| 8 | Notifications push, image de partage, admin | ⏳ |
+| 8 | Notifications push, image de partage, admin | ✅ |
 | 9 | Finitions, accessibilité, tests | ⏳ |
 
 ---
@@ -132,6 +132,21 @@ Les comptes créés via Google passent aussi par l'écran du code d'invitation.
 3. **Environment Variables** : recopie toutes les variables de `.env.local`, en mettant `NEXT_PUBLIC_SITE_URL=https://<ton-app>.vercel.app`.
 4. **Deploy**.
 5. Retourne dans Supabase → Authentication → URL Configuration : remplace la *Site URL* par l'URL Vercel et ajoute-la aux *Redirect URLs*.
+6. Dans Vercel, mets `VAPID_SUBJECT=https://<ton-app>.vercel.app` (contact technique demandé par Apple / Google pour les notifications).
+7. **Job planifié chaque minute** (fin de Pomodoro, rappels, clôture des défis). L'offre gratuite de Vercel ne lance `vercel.json` qu'une fois par jour : on demande donc à Supabase d'appeler l'app chaque minute. Dans Supabase → *SQL Editor*, en remplaçant les deux valeurs :
+
+   ```sql
+   create extension if not exists pg_cron;
+   create extension if not exists pg_net;
+   select vault.create_secret('<valeur de CRON_SECRET>', 'cron_secret');
+   select cron.schedule('lockedin-tick', '* * * * *', $$
+     select net.http_get(
+       url := 'https://<ton-app>.vercel.app/api/cron/tick',
+       headers := jsonb_build_object('Authorization', 'Bearer ' ||
+         (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret'))
+     );
+   $$);
+   ```
 
 > 💡 Un projet Supabase gratuit se met en pause après 7 jours sans aucune activité. Avec un usage quotidien entre amis, ça n'arrive pas ; sinon, un clic sur « Restore » dans le tableau de bord le relance.
 
@@ -240,8 +255,23 @@ La heatmap colore chaque jour selon ton objectif : moins de 50 %, au moins 50 %,
 - **Mises** : on ne peut pas miser plus que son solde. Quitter un défi en cours rend la mise (le créateur, lui, peut seulement l'annuler : tout le monde est remboursé). Un pot que personne ne gagne est perdu.
 - **Inviter** : depuis la page du défi (*Inviter* pour tes amis, ou *Copier le lien* pour n'importe quel membre). Un défi public est visible par les amis du créateur, qui peuvent le rejoindre.
 - **Page du défi** : classement interne avec barres de progression, mis à jour en direct, discussion entre participants, sessions comptées.
-- **Clôture automatique** : à la date de fin, le défi est clôturé, les gagnants désignés et les pièces distribuées. La clôture se fait dès que quelqu'un ouvre l'app après l'échéance, et chaque nuit par un job planifié (`vercel.json` → `/api/cron/challenges`, protégé par la variable `CRON_SECRET`). Les notifications de résultat arrivent à l'étape 8.
+- **Clôture automatique** : à la date de fin, le défi est clôturé, les gagnants désignés et les pièces distribuées. La clôture se fait dès que quelqu'un ouvre l'app après l'échéance, et chaque nuit par un job planifié (`/api/cron/tick`, voir « Notifications »). Chaque participant reçoit une notification avec le résultat.
 - Badge 🥇 *Champion·ne* pour un premier défi gagné.
+
+### Notifications (Paramètres → Notifications)
+
+- **Activer** : bouton « Activer les notifications sur cet appareil » (à faire sur chaque téléphone / ordinateur). Sur iPhone, il faut d'abord **installer l'app** sur l'écran d'accueil (iOS 16.4 ou plus) et l'ouvrir depuis son icône ; les notifications ne marchent qu'en HTTPS, donc après le déploiement (pas en Wi-Fi local).
+- **Types** (chacun désactivable) : fin de bloc Pomodoro / durée cible et « Tu es toujours là ? » (4 h sans interaction) · rappel quotidien à l'heure choisie si l'objectif n'est pas atteint · série en danger (à 22 h) · demandes d'ami et encouragements (bouton « Allez ! 💪 » à côté d'un ami en session) · un ami t'a dépassé au classement de la semaine · défis (invitation, moins de 24 h restantes, résultat).
+- **Fonctionnement** : chaque notification est d'abord écrite dans une file d'envoi (`notification_outbox`), puis envoyée par Web Push. Les notifications immédiates partent tout de suite ; les programmées (fins de Pomodoro, rappels…) sont envoyées par le job `/api/cron/tick`, appelé chaque minute une fois l'app déployée (voir Étape C, point 7). En local, seules les immédiates et le bouton « Tester » fonctionnent.
+- **Clés** : `NEXT_PUBLIC_VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` (générées avec `npx web-push generate-vapid-keys`, la clé privée est secrète) et `CRON_SECRET` (protège `/api/cron/tick`).
+
+### Partager sa progression
+
+Stats → **Partager** : image au format story (9:16) ou carré, avec le temps du jour et de la semaine, la série, l'activité principale et un mini-graphique de la semaine. Sur téléphone, le menu de partage s'ouvre (Instagram, WhatsApp…) ; sinon l'image est téléchargée.
+
+### Administration (rôle admin)
+
+Profil → icône bouclier → **/admin** : liste des membres (e-mail, temps total, dernière session, appareils notifiés), suppression d'un compte et de toutes ses données, modération des messages des défis (masquer / réafficher). Le rôle admin est donné automatiquement aux adresses listées dans `ADMIN_EMAILS` lors de l'inscription.
 
 ---
 

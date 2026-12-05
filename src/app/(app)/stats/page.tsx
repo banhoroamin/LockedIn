@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/layout/page-header";
+import { ShareButton } from "@/components/share/share-button";
 import { ProgressRing } from "@/components/timer/progress-ring";
 import { FocusBarChart } from "@/components/stats/focus-bar-chart";
 import { Heatmap } from "@/components/stats/heatmap";
@@ -89,7 +90,7 @@ export default async function StatsPage({ searchParams }: PageProps<"/stats">) {
 
   return (
     <div className="space-y-5">
-      <PageHeader title={t("stats.title")} />
+      <PageHeader title={t("stats.title")} action={<ShareButton />} />
 
       {/* Choix de la période */}
       <nav aria-label={t("stats.title")} className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">

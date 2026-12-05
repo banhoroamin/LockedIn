@@ -27,6 +27,9 @@ self.addEventListener("push", (event) => {
     payload = { title: "LockedIn", body: event.data.text() };
   }
   const title = payload.title || "LockedIn";
+  // On affiche TOUJOURS une notification : sur iPhone, un push reçu sans notification
+  // visible peut faire supprimer l'abonnement. Les fins de bloc utilisent la même étiquette
+  // que l'alarme de l'app ouverte (« lockedin-timer ») : l'une remplace l'autre, pas de doublon.
   event.waitUntil(
     self.registration.showNotification(title, {
       body: payload.body || "",

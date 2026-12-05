@@ -16,6 +16,7 @@ import { daysBetween } from "@/lib/domain/stats";
 import {
   backfillSessions,
   cancelAndRefund,
+  notifyInvites,
   settleIfDue,
 } from "@/lib/challenges/server";
 import { t } from "@/lib/i18n";
@@ -122,6 +123,7 @@ export async function createChallenge(_prev: ActionState, formData: FormData): P
     await admin.from("challenge_participants").insert(
       invite.map((user_id) => ({ challenge_id: created.id, user_id, invited_by: profile.id })),
     );
+    await notifyInvites(created.id, profile, invite);
   }
   await backfillSessions(created.id, profile.id);
   refresh();
@@ -223,12 +225,14 @@ export async function inviteToChallenge(challengeId: string, userIds: string[]):
   const ids = [...new Set(userIds)].filter((id) => friends.has(id)).slice(0, 30);
   if (ids.length === 0) return fail("challenges.errors.invalid");
   // Ceux qui ont déjà une ligne (inscrits, invités, ou ayant refusé) ne sont pas ré-invités.
-  await admin
+  const { data: added } = await admin
     .from("challenge_participants")
     .upsert(
       ids.map((user_id) => ({ challenge_id: challengeId, user_id, invited_by: profile.id })),
       { onConflict: "challenge_id,user_id", ignoreDuplicates: true },
-    );
+    )
+    .select("user_id");
+  await notifyInvites(challengeId, profile, (added ?? []).map((r) => r.user_id));
   refresh(challengeId);
   return { ok: true };
 }

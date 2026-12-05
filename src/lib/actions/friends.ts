@@ -8,6 +8,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentProfile } from "@/lib/auth";
 import { isReactionEmoji, otherUserId, relationOf, type Relation } from "@/lib/domain/friends";
 import type { FriendshipRow } from "@/types/database";
+import { notify } from "@/lib/notifications/server";
+import { encourageBucket } from "@/lib/domain/notifications";
 
 export type FriendActionResult = { ok: true } | { ok: false; error: FriendErrorCode };
 export type FriendErrorCode =
@@ -31,6 +33,8 @@ async function me() {
   const profile = await getCurrentProfile();
   return profile && profile.is_activated ? profile : null;
 }
+
+const nameOf = (p: { display_name: string; handle: string }) => p.display_name || `@${p.handle}`;
 
 function done(): FriendActionResult {
   // Recalcule les pages Amis et les profils /u/… (la page affichée est renvoyée avec la réponse).
@@ -151,6 +155,14 @@ export async function sendFriendRequest(targetId: string): Promise<FriendActionR
       return done();
     }
     if (error) throw error;
+    await notify({
+      userId: targetId,
+      kind: "friend_request",
+      title: "Nouvelle demande d'ami 👋",
+      body: `${nameOf(profile)} veut t'ajouter en ami.`,
+      url: "/friends/manage",
+      dedupKey: `friend_request:${profile.id}:${targetId}`,
+    });
     return done();
   } catch (error) {
     return fail(error);
@@ -171,10 +183,18 @@ export async function acceptFriendRequest(friendshipId: string): Promise<FriendA
       .eq("id", friendshipId)
       .eq("addressee_id", profile.id) // seul le destinataire peut accepter
       .eq("status", "pending")
-      .select("id")
+      .select("id, requester_id")
       .maybeSingle();
     if (error) throw error;
     if (!data) return { ok: false, error: "not_found" };
+    await notify({
+      userId: data.requester_id,
+      kind: "friend_accepted",
+      title: "Demande acceptée 🤝",
+      body: `${nameOf(profile)} et toi êtes maintenant amis.`,
+      url: `/u/${profile.handle}`,
+      dedupKey: `friend_accepted:${data.id}`,
+    });
     return done();
   } catch (error) {
     return fail(error);
@@ -239,6 +259,30 @@ export async function toggleReaction(sessionId: string, emoji: string): Promise<
       if (error && error.code !== "23505") throw error;
     }
     return done();
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+// ─── Encouragements ──────────────────────────────────────────────────────────
+
+/** « Allez ! » : envoie une notification d'encouragement à un ami (une fois par 10 min max). */
+export async function encourageFriend(friendId: string): Promise<FriendActionResult> {
+  const profile = await me();
+  if (!profile) return { ok: false, error: "unauthenticated" };
+  if (!z.uuid().safeParse(friendId).success || friendId === profile.id) return { ok: false, error: "invalid_input" };
+  try {
+    const link = await findPair(profile.id, friendId);
+    if (link?.status !== "accepted") return { ok: false, error: "not_allowed" };
+    await notify({
+      userId: friendId,
+      kind: "encourage",
+      title: `${nameOf(profile)} t'encourage 💪`,
+      body: "Allez, tu peux le faire !",
+      url: "/friends",
+      dedupKey: `encourage:${profile.id}:${friendId}:${encourageBucket(Date.now())}`,
+    });
+    return { ok: true };
   } catch (error) {
     return fail(error);
   }

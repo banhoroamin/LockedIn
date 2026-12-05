@@ -376,6 +376,112 @@ export type Database = {
           },
         ]
       }
+      notification_outbox: {
+        Row: {
+          attempts: number
+          body: string
+          created_at: string
+          dedup_key: string | null
+          id: string
+          kind: Database["public"]["Enums"]["notification_kind"]
+          send_at: string
+          sent_at: string | null
+          session_id: string | null
+          title: string
+          url: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          body?: string
+          created_at?: string
+          dedup_key?: string | null
+          id?: string
+          kind: Database["public"]["Enums"]["notification_kind"]
+          send_at?: string
+          sent_at?: string | null
+          session_id?: string | null
+          title: string
+          url?: string
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          body?: string
+          created_at?: string
+          dedup_key?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["notification_kind"]
+          send_at?: string
+          sent_at?: string | null
+          session_id?: string | null
+          title?: string
+          url?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_outbox_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notification_outbox_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_settings: {
+        Row: {
+          challenges: boolean
+          friends: boolean
+          leaderboard: boolean
+          reminder: boolean
+          reminder_time: string
+          streak: boolean
+          timer: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          challenges?: boolean
+          friends?: boolean
+          leaderboard?: boolean
+          reminder?: boolean
+          reminder_time?: string
+          streak?: boolean
+          timer?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          challenges?: boolean
+          friends?: boolean
+          leaderboard?: boolean
+          reminder?: boolean
+          reminder_time?: string
+          streak?: boolean
+          timer?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_color: string
@@ -448,6 +554,48 @@ export type Database = {
           {
             foreignKeyName: "profiles_referred_by_fkey"
             columns: ["referred_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          last_used_at: string | null
+          p256dh: string
+          user_agent: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          last_used_at?: string | null
+          p256dh: string
+          user_agent?: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          last_used_at?: string | null
+          p256dh?: string
+          user_agent?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -636,6 +784,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_user_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          devices: number
+          focus_seconds: number
+          last_session: string
+          sessions: number
+          user_id: string
+        }[]
+      }
       are_friends: { Args: { a: string; b: string }; Returns: boolean }
       badge_stats: {
         Args: { p_user: string }
@@ -691,6 +849,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      purge_notification_outbox: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       activity_category:
@@ -711,6 +873,19 @@ export type Database = {
         | "adjustment"
         | "challenge_refund"
       friendship_status: "pending" | "accepted"
+      notification_kind:
+        | "timer"
+        | "still_there"
+        | "reminder"
+        | "streak"
+        | "friend_request"
+        | "friend_accepted"
+        | "encourage"
+        | "overtaken"
+        | "challenge_invite"
+        | "challenge_ending"
+        | "challenge_result"
+        | "test"
       participant_status: "invited" | "joined" | "declined"
       profile_visibility: "friends" | "public"
       session_mode: "stopwatch" | "pomodoro"
@@ -863,6 +1038,20 @@ export const Constants = {
         "challenge_refund",
       ],
       friendship_status: ["pending", "accepted"],
+      notification_kind: [
+        "timer",
+        "still_there",
+        "reminder",
+        "streak",
+        "friend_request",
+        "friend_accepted",
+        "encourage",
+        "overtaken",
+        "challenge_invite",
+        "challenge_ending",
+        "challenge_result",
+        "test",
+      ],
       participant_status: ["invited", "joined", "declined"],
       profile_visibility: ["friends", "public"],
       session_mode: ["stopwatch", "pomodoro"],

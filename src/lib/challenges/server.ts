@@ -11,6 +11,7 @@ import {
   type Contribution,
 } from "@/lib/domain/challenges";
 import { awardBadges } from "@/lib/progression/server";
+import { notify } from "@/lib/notifications/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Json } from "@/types/database";
 import type { Database } from "@/types/supabase";
@@ -58,7 +59,22 @@ export async function settleIfDue(challengeId: string, now = new Date()): Promis
     p_results: result.results as unknown as Json,
   });
   if (error) throw error;
-  if (done) await rewardWinners(admin, result.results.filter((r) => r.is_winner).map((r) => r.user_id), now);
+  if (done) {
+    await rewardWinners(admin, result.results.filter((r) => r.is_winner).map((r) => r.user_id), now);
+    const { data: info } = await admin.from("challenges").select("name").eq("id", challengeId).single();
+    await notify(
+      result.results.map((r) => ({
+        userId: r.user_id,
+        kind: "challenge_result" as const,
+        title: r.is_winner ? `Défi gagné 🏆 ${info?.name ?? ""}` : `Défi terminé : ${info?.name ?? ""}`,
+        body: r.payout > 0
+          ? `Tu récupères ${r.payout} pièce${r.payout > 1 ? "s" : ""}.`
+          : r.is_winner ? "Bravo !" : `Tu termines ${r.rank}${r.rank === 1 ? "er" : "e"}.`,
+        url: `/challenges/${challengeId}`,
+        dedupKey: `challenge_result:${challengeId}:${r.user_id}`,
+      })),
+    );
+  }
   return Boolean(done);
 }
 
@@ -84,7 +100,37 @@ export async function cancelAndRefund(challengeId: string): Promise<boolean> {
     p_results: results as unknown as Json,
   });
   if (error) throw error;
+  if (data) {
+    const { data: info } = await admin.from("challenges").select("name").eq("id", challengeId).single();
+    await notify(
+      results.map((r) => ({
+        userId: r.user_id,
+        kind: "challenge_result" as const,
+        title: `Défi annulé : ${info?.name ?? ""}`,
+        body: r.payout > 0 ? `Ta mise de ${r.payout} pièces t'a été rendue.` : "Le créateur a annulé le défi.",
+        url: `/challenges/${challengeId}`,
+        dedupKey: `challenge_result:${challengeId}:${r.user_id}`,
+      })),
+    );
+  }
   return Boolean(data);
+}
+
+/** Notifie des invitations à un défi. */
+export async function notifyInvites(challengeId: string, inviter: { display_name: string; handle: string }, userIds: string[]) {
+  if (userIds.length === 0) return;
+  const admin = createAdminClient();
+  const { data: c } = await admin.from("challenges").select("name, stake").eq("id", challengeId).single();
+  await notify(
+    userIds.map((userId) => ({
+      userId,
+      kind: "challenge_invite" as const,
+      title: `Invitation à un défi ⚔️`,
+      body: `${inviter.display_name || `@${inviter.handle}`} t'invite à « ${c?.name ?? ""} »${c && c.stake > 0 ? ` (mise : ${c.stake} pièces)` : ""}.`,
+      url: "/challenges",
+      dedupKey: `challenge_invite:${challengeId}:${userId}`,
+    })),
+  );
 }
 
 /** Clôture tous les défis arrivés à échéance (appelé après l'affichage des pages et par le cron). */
