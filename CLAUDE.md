@@ -29,6 +29,8 @@ l'installation, les règles des pièces et la roadmap ; ce fichier garde ce qui 
   - chrono : Pause / Reprendre / Passer sont « optimistes » (`use-session-timer.ts`), le serveur confirme ensuite ;
   - `src/app/(app)/loading.tsx` : squelette affiché tout de suite au changement d'onglet (en test, viser les éléments par rôle : une copie cachée de la page existe un instant).
 - `sessions` ↔ `profiles` ont deux liens (direct et via `reactions`) : embarquer avec `profiles!sessions_user_id_fkey(...)`.
+- Pièces : `coin_ledger` est la seule source du solde ; ses lignes « session » suivent `sessions.coins_earned` via le trigger `sync_session_coins` (ne pas les écrire à la main). Badges : définitions dans `src/lib/domain/progression.ts`, attribution dans `src/lib/progression/server.ts` (`awardBadges`, appelé par `finishSession` et `addManualSession`). Une session terminée automatiquement (limite 12 h) n'a pas de bonus de série.
+- Insertion groupée PostgREST : les colonnes absentes d'une ligne deviennent `null` (pas la valeur par défaut) → insérer séparément les lignes de formes différentes.
 - Realtime : `sessions`, `friendships`, `reactions` sont dans la publication `supabase_realtime` ; `RealtimeRefresh` fait `router.refresh()`.
 - Dépôt GitHub privé : `banhoroamin/LockedIn` (push après chaque étape).
 - **Node 22 obligatoire** (nvm ; `.nvmrc`). Dans un shell : `export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"; nvm use 22`.
@@ -44,6 +46,5 @@ l'installation, les règles des pièces et la roadmap ; ce fichier garde ce qui 
 - Test sur iPhone en Wi-Fi : `allowedDevOrigins` dans `next.config.ts` (http, donc pas d'installation PWA ni de notifications).
 
 ## À faire plus tard
-- Étape 6 : passer la vraie série à `stateToPatch` (aujourd'hui `streakDays: 0`) et créer le registre de pièces à partir de `sessions.coins_earned`.
 - Déploiement Vercel (guidé, l'utilisateur veut le faire plus tard) : remplir `INVITE_CODE` et `ADMIN_EMAILS`, ajouter l'URL Vercel dans Supabase.
 - Seul compte réel : `lychaos` (admin).

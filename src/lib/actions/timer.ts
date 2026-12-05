@@ -7,10 +7,11 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentProfile, getCurrentUser } from "@/lib/auth";
 import {
   DEFAULT_POMODORO,
   TimerError,
+  finalTotals,
   finishAt,
   pauseTimer,
   phaseKind,
@@ -27,6 +28,9 @@ import {
   toSnapshot,
 } from "@/lib/sessions/server";
 import type { SessionActionResult } from "@/lib/sessions/types";
+import { awardBadges, dailyFocus } from "@/lib/progression/server";
+import { computeStreak } from "@/lib/domain/progression";
+import { localDateKey } from "@/lib/domain/time";
 import type { SessionRow, SessionUpdate } from "@/types/database";
 
 const pomodoroSchema = z.object({
@@ -112,6 +116,7 @@ async function run(
   change: (s: TimerState, now: number, row: SessionRow) => {
     state: TimerState;
     extra?: SessionUpdate;
+    streakDays?: number;
   } | null,
 ): Promise<SessionActionResult> {
   const user = await getCurrentUser();
@@ -193,13 +198,42 @@ export async function reportAway(
   });
 }
 
-/** Termine la session et renvoie son identifiant (pour l'écran récapitulatif). */
+/**
+ * Termine la session et renvoie son identifiant (pour l'écran récapitulatif).
+ * 1. on lit le temps de focus des jours précédents (pour la série) ;
+ * 2. on termine la session en y ajoutant son propre temps → série → bonus de pièces ;
+ * 3. on donne les badges débloqués (affichés dans le récapitulatif).
+ */
 export async function finishSession(sessionId: string): Promise<SessionActionResult> {
-  const result = await run(sessionId, (s, now) => ({ state: finishAt(s, now), extra: touched() }));
+  const profile = await getCurrentProfile();
+  if (!profile) return { ok: false, error: "unauthenticated" };
+  let daily: Map<string, number>;
+  try {
+    daily = await dailyFocus(createAdminClient(), profile, new Date());
+  } catch (e) {
+    return fail(e);
+  }
+
+  const result = await run(sessionId, (s, now) => {
+    const state = finishAt(s, now);
+    const focus = finalTotals(state, { isManual: false, streakDays: 0 }).focusSeconds;
+    const day = localDateKey(new Date(state.started_at), profile.timezone);
+    const withThis = new Map(daily).set(day, (daily.get(day) ?? 0) + focus);
+    const streak = computeStreak(withThis, localDateKey(new Date(now), profile.timezone), profile.daily_goal_minutes * 60);
+    return { state, extra: touched(), streakDays: streak.current };
+  });
   if (result.ok && !result.snapshot) {
+    const finishedId = result.finishedId ?? sessionId;
+    try {
+      await awardBadges(profile, finishedId, new Date());
+    } catch (e) {
+      // Un souci sur les badges ne doit pas empêcher de terminer la session.
+      console.error(e);
+    }
     revalidatePath("/");
     revalidatePath("/sessions");
-    return { ok: true, snapshot: null, finishedId: result.finishedId ?? sessionId };
+    revalidatePath("/profile");
+    return { ok: true, snapshot: null, finishedId };
   }
   return result;
 }

@@ -59,6 +59,55 @@ export type Database = {
           },
         ]
       }
+      coin_ledger: {
+        Row: {
+          amount: number
+          badge_id: string | null
+          created_at: string
+          id: string
+          note: string
+          reason: Database["public"]["Enums"]["coin_reason"]
+          session_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          badge_id?: string | null
+          created_at?: string
+          id?: string
+          note?: string
+          reason: Database["public"]["Enums"]["coin_reason"]
+          session_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          badge_id?: string | null
+          created_at?: string
+          id?: string
+          note?: string
+          reason?: Database["public"]["Enums"]["coin_reason"]
+          session_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coin_ledger_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: true
+            referencedRelation: "sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coin_ledger_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       friendships: {
         Row: {
           accepted_at: string | null
@@ -239,6 +288,7 @@ export type Database = {
           segments: NonNullable<Json>
           started_at: string
           status: Database["public"]["Enums"]["session_status"]
+          streak_days: number
           tab_exits: number
           target_seconds: number | null
           updated_at: string
@@ -267,6 +317,7 @@ export type Database = {
           segments?: NonNullable<Json>
           started_at?: string
           status?: Database["public"]["Enums"]["session_status"]
+          streak_days?: number
           tab_exits?: number
           target_seconds?: number | null
           updated_at?: string
@@ -294,6 +345,7 @@ export type Database = {
           segments?: NonNullable<Json>
           started_at?: string
           status?: Database["public"]["Enums"]["session_status"]
+          streak_days?: number
           tab_exits?: number
           target_seconds?: number | null
           updated_at?: string
@@ -317,14 +369,71 @@ export type Database = {
           },
         ]
       }
+      user_badges: {
+        Row: {
+          awarded_at: string
+          badge_id: string
+          session_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          awarded_at?: string
+          badge_id: string
+          session_id?: string | null
+          user_id: string
+        }
+        Update: {
+          awarded_at?: string
+          badge_id?: string
+          session_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_badges_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_badges_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
       are_friends: { Args: { a: string; b: string }; Returns: boolean }
+      badge_stats: {
+        Args: { p_user: string }
+        Returns: {
+          early_sessions: number
+          late_sessions: number
+          max_clean_seconds: number
+          max_session_seconds: number
+          pomodoro_sessions: number
+          timed_sessions: number
+          total_timed_seconds: number
+        }[]
+      }
       can_view_session: { Args: { sid: string }; Returns: boolean }
       can_view_user: { Args: { target: string }; Returns: boolean }
+      coin_balance: { Args: { p_user: string }; Returns: number }
+      focus_days: {
+        Args: { p_from: string; p_user: string }
+        Returns: {
+          day: string
+          focus_seconds: number
+        }[]
+      }
       is_activated_user: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       leaderboard: {
@@ -349,6 +458,12 @@ export type Database = {
         | "code"
         | "creative"
         | "other"
+      coin_reason:
+        | "session"
+        | "badge"
+        | "challenge_stake"
+        | "challenge_win"
+        | "adjustment"
       friendship_status: "pending" | "accepted"
       profile_visibility: "friends" | "public"
       session_mode: "stopwatch" | "pomodoro"
@@ -489,6 +604,13 @@ export const Constants = {
         "code",
         "creative",
         "other",
+      ],
+      coin_reason: [
+        "session",
+        "badge",
+        "challenge_stake",
+        "challenge_win",
+        "adjustment",
       ],
       friendship_status: ["pending", "accepted"],
       profile_visibility: ["friends", "public"],

@@ -11,7 +11,10 @@ import { FeedList } from "@/components/friends/feed-list";
 import { FriendActions } from "@/components/friends/friend-actions";
 import { LiveFriends } from "@/components/friends/live-friends";
 import { RealtimeRefresh } from "@/components/friends/realtime-refresh";
+import { ProgressCard } from "@/components/progression/progress-card";
+import { BadgeGrid } from "@/components/progression/badge-grid";
 import { requireProfile } from "@/lib/auth";
+import { getProgress } from "@/lib/progression/server";
 import { createClient } from "@/lib/supabase/server";
 import { getFeed, getFriendshipWith, getLiveSessions, getUserCardByHandle } from "@/lib/friends/queries";
 import { getFinishedSessions } from "@/lib/sessions/stats-queries";
@@ -55,10 +58,11 @@ export default async function UserPage({ params }: PageProps<"/u/[handle]">) {
     const tz = full.timezone;
     const today = localDateKey(new Date(now), tz);
     const week = periodRange("week", today);
-    const [live, recent, weekSessions] = await Promise.all([
+    const [live, recent, weekSessions, progress] = await Promise.all([
       getLiveSessions([card.id]),
       getFeed([card.id], 10),
       getFinishedSessions(card.id, zonedToUtc(week.start, "00:00", tz), zonedToUtc(addDays(week.end, 1), "00:00", tz)),
+      getProgress({ id: card.id, timezone: tz, daily_goal_minutes: full.daily_goal_minutes }, me.id, new Date(now)),
     ]);
     const daily = dailyTotals(weekSessions, tz);
     const weekTotal = weekSessions.reduce((acc, s) => acc + s.focus_seconds, 0);
@@ -81,6 +85,8 @@ export default async function UserPage({ params }: PageProps<"/u/[handle]">) {
             <p className="text-xl font-semibold tabular-nums">{formatDuration(weekTotal)}</p>
           </div>
         </div>
+        <ProgressCard progress={progress} />
+        <BadgeGrid owned={progress.badges.map((b) => b.badge_id)} />
         <section className="space-y-2">
           <h2 className="font-semibold">{t("friends.recent")}</h2>
           <FeedList items={recent} me={me.id} now={now} />

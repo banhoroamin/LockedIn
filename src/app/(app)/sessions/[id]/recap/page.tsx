@@ -9,7 +9,9 @@ import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { rowToState } from "@/lib/sessions/server";
 import { penalizedPauseDurations } from "@/lib/domain/timer";
-import { countPenalizedPauses, pauseMultiplier } from "@/lib/domain/points";
+import { countPenalizedPauses, pauseMultiplier, streakBonus } from "@/lib/domain/points";
+import { BADGE_REWARD, badgeById } from "@/lib/domain/progression";
+import { getSessionBadges } from "@/lib/progression/server";
 import { formatDuration } from "@/lib/domain/time";
 import { t } from "@/lib/i18n";
 
@@ -28,6 +30,8 @@ export default async function RecapPage({ params }: PageProps<"/sessions/[id]/re
   if (!session || session.status !== "finished") notFound();
 
   const state = rowToState(session);
+  const unlocked = (await getSessionBadges(id)).map(badgeById).filter((b) => b !== undefined);
+  const bonusPct = Math.round(streakBonus(session.streak_days) * 100);
   const end = new Date(session.ended_at!).getTime();
   const penalized = countPenalizedPauses(penalizedPauseDurations(state, end));
   const pct = Math.round(pauseMultiplier(penalized) * 100);
@@ -66,9 +70,34 @@ export default async function RecapPage({ params }: PageProps<"/sessions/[id]/re
             <p className="text-xs text-muted-foreground">
               {session.is_manual ? t("recap.manualNoCoins") : t("recap.coinsDetail", { pct })}
             </p>
+            {!session.is_manual && bonusPct > 0 && (
+              <p className="text-xs font-medium text-orange-600 dark:text-orange-400">
+                {t("recap.streakBonus", { pct: bonusPct, n: session.streak_days })}
+              </p>
+            )}
           </div>
         </CardContent>
       </Card>
+
+      {unlocked.length > 0 && (
+        <section className="space-y-2" data-testid="recap-badges">
+          <h2 className="text-center font-semibold">{t("recap.newBadges")}</h2>
+          <ul className="space-y-2">
+            {unlocked.map((b) => (
+              <li key={b.id} className="flex items-center gap-3 rounded-xl border bg-card p-3">
+                <span className="text-3xl" aria-hidden>
+                  {b.emoji}
+                </span>
+                <div className="flex-1">
+                  <p className="font-medium">{b.name}</p>
+                  <p className="text-xs text-muted-foreground">{b.description}</p>
+                </div>
+                <span className="text-sm font-semibold text-amber-600">+{BADGE_REWARD}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="grid grid-cols-2 gap-3">
         {items.map(({ icon: Icon, label, value }) => (

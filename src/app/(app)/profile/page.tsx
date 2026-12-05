@@ -1,14 +1,19 @@
-// Mon profil (vue). Les stats, badges et la heatmap s'ajouteront aux étapes 3 et 6.
+// Mon profil (vue) : carte, niveau, série, pièces et badges.
 import Link from "next/link";
 import { Settings, Target, Globe, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { UserAvatar } from "@/components/profile/user-avatar";
+import { ProgressCard } from "@/components/progression/progress-card";
+import { BadgeGrid } from "@/components/progression/badge-grid";
 import { requireProfile } from "@/lib/auth";
+import { getProgress } from "@/lib/progression/server";
+import { currentDate } from "@/lib/domain/time";
 import { t } from "@/lib/i18n";
 
 export default async function ProfilePage() {
   const profile = await requireProfile();
+  const progress = await getProgress(profile, profile.id, currentDate());
   const since = new Intl.DateTimeFormat("fr-FR", {
     month: "long",
     year: "numeric",
@@ -56,6 +61,9 @@ export default async function ProfilePage() {
           <Link href="/settings">{t("profile.editProfile")}</Link>
         </Button>
       </section>
+
+      <ProgressCard progress={progress} />
+      <BadgeGrid owned={progress.badges.map((b) => b.badge_id)} />
     </div>
   );
 }

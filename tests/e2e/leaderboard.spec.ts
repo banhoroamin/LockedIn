@@ -77,7 +77,7 @@ test.describe("classement", () => {
   test("classement global : profil privé absent", async ({ page }) => {
     await signIn(page, me.email);
     await page.goto("/leaderboard?scope=global&period=week");
-    await expect(page.getByText(/tu n'apparais pas dans le classement global/)).toBeVisible();
+    await expect(page.getByText(/tu n'apparais pas dans le classement global/).filter({ visible: true })).toBeVisible();
     await expect(page.getByTestId("leaderboard-row").filter({ hasText: "(toi)" })).toHaveCount(0);
 
     await db().from("profiles").update({ visibility: "public" }).eq("id", me.id);

@@ -36,7 +36,7 @@ export function rowToState(row: SessionRow): TimerState {
 }
 
 /** État du chrono → colonnes à écrire. Si la session est terminée, on calcule les totaux et les pièces. */
-export function stateToPatch(state: TimerState, isManual = false) {
+export function stateToPatch(state: TimerState, isManual = false, streakDays = 0) {
   const patch = {
     status: state.status,
     started_at: state.started_at,
@@ -50,10 +50,11 @@ export function stateToPatch(state: TimerState, isManual = false) {
     pauses: state.pauses as unknown as Json[],
   };
   if (state.status !== "finished") return patch;
-  // TODO étape 6 : passer la vraie série (streak) pour le bonus.
-  const totals = finalTotals(state, { isManual, streakDays: 0 });
+  // `streakDays` = série en cours au moment de terminer (bonus de +5 % par semaine complète).
+  const totals = finalTotals(state, { isManual, streakDays });
   return {
     ...patch,
+    streak_days: streakDays,
     focus_seconds: totals.focusSeconds,
     break_seconds: totals.breakSeconds,
     coins_earned: totals.coins.coins,
@@ -111,6 +112,7 @@ export async function mutateActiveSession(
   change?: (state: TimerState, nowMs: number, row: RowWithActivity) => {
     state: TimerState;
     extra?: SessionUpdate;
+    streakDays?: number; // seulement quand la session se termine
   } | null,
   opts: { expectedId?: string } = {},
 ): Promise<RowWithActivity | null> {
@@ -133,7 +135,7 @@ export async function mutateActiveSession(
 
     const { data, error } = await admin
       .from("sessions")
-      .update({ ...stateToPatch(nextState), ...extra, version: row.version + 1 })
+      .update({ ...stateToPatch(nextState, false, result?.streakDays ?? 0), ...extra, version: row.version + 1 })
       .eq("id", row.id)
       .eq("version", row.version)
       .select(SELECT)

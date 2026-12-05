@@ -5,6 +5,7 @@
 // durée, est marquée « ajoutée manuellement » : 0 pièce, hors classements et défis,
 // mais elle compte dans les statistiques personnelles et la série.
 import { revalidatePath } from "next/cache";
+import { awardBadges } from "@/lib/progression/server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -119,6 +120,13 @@ export async function addManualSession(
     ...manualColumns(start, duration),
   });
   if (error) return { error: error.message };
+
+  // Une session manuelle peut prolonger la série → badges de série.
+  try {
+    await awardBadges(profile, null, new Date());
+  } catch (e) {
+    console.error(e);
+  }
 
   revalidatePath("/sessions");
   revalidatePath("/");

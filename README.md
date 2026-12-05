@@ -32,7 +32,7 @@ Progressive Web App (installable sur iPhone et Android), **sans paywall, sans pu
 | 3 | Statistiques, heatmap, score de productivité, export CSV | ✅ |
 | 4 | Amis, statut en direct, fil d'activité, réactions | ✅ |
 | 5 | Classements | ✅ |
-| 6 | Pièces, séries, badges, niveaux | ⏳ |
+| 6 | Pièces, séries, badges, niveaux | ✅ |
 | 7 | Défis (4 types, mises, clôture automatique, chat) | ⏳ |
 | 8 | Notifications push, image de partage, admin | ⏳ |
 | 9 | Finitions, accessibilité, tests | ⏳ |
@@ -194,6 +194,13 @@ Les pièces sont une monnaie fictive, **sans aucun lien avec de l'argent réel**
 - Pause < 15 s ignorée. 1re pause gratuite, puis −5 % par pause, plancher à 75 % (18 pièces / 45 min).
 - Bonus de série : +5 % par semaine complète, max +20 %.
 - Sessions ajoutées à la main : comptent dans tes stats et ta série, mais 0 pièce et hors classements/défis.
+
+### Série, niveaux et badges (accueil et Profil)
+
+- **Série** 🔥 : nombre de jours d'affilée où tu as atteint ton objectif quotidien (sessions manuelles comprises). Tant que l'objectif du jour n'est pas atteint, la série d'hier reste affichée : tu as jusqu'à minuit pour la prolonger. La série au moment de terminer une session donne le bonus de pièces (+5 % dès 7 jours).
+- **Pièces** : le solde (en haut de l'accueil et sur le Profil) est la somme d'un registre : pièces des sessions + récompenses des badges. Modifier une session (elle devient « manuelle ») ou la supprimer retire ses pièces automatiquement.
+- **Niveau** : basé sur le temps de focus **chronométré** total. Passer du niveau N au niveau N+1 demande N heures (niveau 2 = 1 h, niveau 3 = 3 h, niveau 10 = 45 h). Titres : Débutant·e, Apprenti·e (5), Concentré·e (10), Machine (15), Moine zen (20), Légende (30).
+- **Badges** (+10 pièces chacun, une seule fois) : Premier pas, Dans la zone (1 h sans pause manuelle), Marathon (3 h), Lève-tôt (avant 7 h), Oiseau de nuit (après 23 h), Tomate confirmée (10 Pomodoro), séries de 3 / 7 / 30 jours, 10 h et 100 h au total. Les nouveaux badges s'affichent dans le récapitulatif de fin de session ; tes amis voient ton niveau, ta série et tes badges (pas ton solde).
 
 ### Score de productivité (page Stats)
 

@@ -1,6 +1,6 @@
 // Accueil : chronomètre (démarrer / session en cours), temps du jour, accès à l'historique.
 import Link from "next/link";
-import { ChevronRight, History, Plus, Target, Trophy } from "lucide-react";
+import { ChevronRight, Coins, Flame, History, Plus, Target, Trophy } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { HomeTimer } from "@/components/timer/home-timer";
@@ -13,16 +13,18 @@ import {
 } from "@/lib/sessions/queries";
 import { currentDate, formatDuration } from "@/lib/domain/time";
 import { getLeaderboard } from "@/lib/friends/leaderboard";
+import { getHomeProgress } from "@/lib/progression/server";
 import { ordinalSuffix } from "@/lib/domain/leaderboard";
 import { t } from "@/lib/i18n";
 
 export default async function HomePage() {
   const profile = await requireProfile();
-  const [snapshot, activities, todaySeconds, ranking] = await Promise.all([
+  const [snapshot, activities, todaySeconds, ranking, progress] = await Promise.all([
     getActiveSnapshot(profile.id),
     getActiveActivities(profile.id),
     getTodayFocusSeconds(profile),
     getLeaderboard("friends", "week", profile, currentDate()),
+    getHomeProgress(profile, currentDate()),
   ]);
   const myRank = ranking.find((r) => r.user_id === profile.id);
 
@@ -32,9 +34,30 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold tracking-tight">{t("home.greeting", { name: firstName })}</h1>
-        <p className="text-muted-foreground">{t("home.readyToFocus")}</p>
+      <header className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">{t("home.greeting", { name: firstName })}</h1>
+          <p className="text-muted-foreground">{t("home.readyToFocus")}</p>
+        </div>
+        {/* Série et pièces : un clic mène au profil (niveau, badges) */}
+        <Link href="/profile" className="flex shrink-0 gap-2 text-sm font-semibold tabular-nums">
+          <span
+            className="flex items-center gap-1 rounded-full bg-orange-500/10 px-2.5 py-1"
+            aria-label={t("progress.homeStreak", { n: progress.streak.current })}
+            data-testid="home-streak"
+          >
+            <Flame className={progress.streak.todayDone ? "size-4 text-orange-500" : "size-4 text-muted-foreground"} />
+            {progress.streak.current}
+          </span>
+          <span
+            className="flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-1"
+            aria-label={t("progress.homeCoins", { n: progress.balance })}
+            data-testid="home-coins"
+          >
+            <Coins className="size-4 text-amber-500" />
+            {progress.balance}
+          </span>
+        </Link>
       </header>
 
       <Card>
