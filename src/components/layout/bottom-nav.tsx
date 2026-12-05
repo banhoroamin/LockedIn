@@ -15,7 +15,7 @@ const ITEMS = [
   { href: "/profile", label: t("nav.profile"), icon: User },
 ];
 
-export function BottomNav() {
+export function BottomNav({ friendRequests = 0 }: { friendRequests?: number }) {
   const pathname = usePathname();
   return (
     <nav
@@ -37,7 +37,18 @@ export function BottomNav() {
                   active && "text-primary",
                 )}
               >
-                <Icon className="size-5" strokeWidth={active ? 2.4 : 1.8} />
+                <span className="relative">
+                  <Icon className="size-5" strokeWidth={active ? 2.4 : 1.8} />
+                  {/* Pastille : demandes d'ami reçues en attente */}
+                  {href === "/friends" && friendRequests > 0 && (
+                    <span
+                      className="absolute -top-1 -right-2 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] leading-4 text-primary-foreground"
+                      aria-label={`${friendRequests} demande(s) d'ami`}
+                    >
+                      {friendRequests}
+                    </span>
+                  )}
+                </span>
                 {label}
               </Link>
             </li>

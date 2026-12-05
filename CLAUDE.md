@@ -18,10 +18,13 @@ l'installation, les règles des pièces et la roadmap ; ce fichier garde ce qui 
 - Pièces : voir « Règles du jeu » du README (24 pièces / 45 min, décote des pauses manuelles/strictes, pause < 15 s ignorée, bonus de série).
 - Pas de sons d'ambiance (roadmap v2).
 - Sessions : segments et pauses en JSONB sur la ligne `sessions` + colonne `version` (verrou optimiste) ; logique pure dans `src/lib/domain/timer.ts`.
-- Écritures sensibles via server actions + client admin ; lectures côté client sous RLS (`can_view_user`, amis à ajouter à l'étape 4).
+- Écritures sensibles via server actions + client admin ; lectures côté client sous RLS (`can_view_user` inclut les amis acceptés depuis l'étape 4).
 - Connexion iPhone : code OTP (8 chiffres sur ce projet) plutôt que lien magique.
 
 ## Pièges techniques connus
+- `sessions` ↔ `profiles` ont deux liens (direct et via `reactions`) : embarquer avec `profiles!sessions_user_id_fkey(...)`.
+- Realtime : `sessions`, `friendships`, `reactions` sont dans la publication `supabase_realtime` ; `RealtimeRefresh` fait `router.refresh()`.
+- Dépôt GitHub privé : `banhoroamin/LockedIn` (push après chaque étape).
 - **Node 22 obligatoire** (nvm ; `.nvmrc`). Dans un shell : `export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"; nvm use 22`.
 - Supabase CLI (dev dependency) : `npx supabase db push --remote --yes`, `npm run db:types`, `npx supabase db query --remote --read-only "..."`.
 - **Ne jamais faire `supabase config push`** avec `supabase/config.jsonc` (écraserait 14 réglages du projet).

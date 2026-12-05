@@ -18,3 +18,7 @@ export type SessionMode = PublicSchema["Enums"]["session_mode"];
 export type SessionStatus = PublicSchema["Enums"]["session_status"];
 export type SessionRow = PublicSchema["Tables"]["sessions"]["Row"];
 export type SessionUpdate = PublicSchema["Tables"]["sessions"]["Update"];
+
+export type FriendshipStatus = PublicSchema["Enums"]["friendship_status"];
+export type FriendshipRow = PublicSchema["Tables"]["friendships"]["Row"];
+export type ReactionRow = PublicSchema["Tables"]["reactions"]["Row"];

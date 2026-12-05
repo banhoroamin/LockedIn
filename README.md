@@ -30,7 +30,7 @@ Progressive Web App (installable sur iPhone et Android), **sans paywall, sans pu
 | 1 | Setup, Supabase, auth (code e-mail + Google), code d'invitation, profil, activités, PWA | ✅ |
 | 2 | Chronomètre + Pomodoro, sessions persistantes, historique, ajout/édition manuelle | ✅ |
 | 3 | Statistiques, heatmap, score de productivité, export CSV | ✅ |
-| 4 | Amis, statut en direct, fil d'activité, réactions | ⏳ |
+| 4 | Amis, statut en direct, fil d'activité, réactions | ✅ |
 | 5 | Classements | ⏳ |
 | 6 | Pièces, séries, badges, niveaux | ⏳ |
 | 7 | Défis (4 types, mises, clôture automatique, chat) | ⏳ |
@@ -203,6 +203,14 @@ Note sur 100, calculée sur la période affichée (seulement les jours déjà pa
 - **20 %** sans interruption : sessions chronométrées sans pauses manuelles (même barème que la décote des pièces). Si tu n'as que des sessions ajoutées à la main, ce critère est ignoré.
 
 La heatmap colore chaque jour selon ton objectif : moins de 50 %, au moins 50 %, objectif atteint, 150 % et plus.
+
+### Amis (page Amis)
+
+- **Ajouter un ami** : Amis → *Gérer* → cherche son `@pseudo` (ou son nom) → *Ajouter*. Il voit une pastille sur l'onglet Amis et accepte. Si vous vous envoyez une demande en même temps, vous devenez amis directement.
+- **En ce moment** : les amis en session, avec leur chrono qui avance, mis à jour en temps réel (Supabase Realtime).
+- **Fil d'activité** : tes sessions terminées et celles de tes amis. Les sessions ajoutées à la main sont signalées comme telles.
+- **Réactions** : 🔥 💪 👏 🎉 🧠 sur les sessions de tes amis (une fois chaque emoji, re-cliquer l'enlève).
+- **Confidentialité** : un profil « Mes amis seulement » n'est visible (sessions, stats, bio) que par ses amis ; les autres membres ne voient que le pseudo, le nom et la photo, pour pouvoir t'ajouter.
 
 ---
 
