@@ -132,7 +132,7 @@ Les comptes créés via Google passent aussi par l'écran du code d'invitation.
 3. **Environment Variables** : recopie toutes les variables de `.env.local`, en mettant `NEXT_PUBLIC_SITE_URL=https://<ton-app>.vercel.app`.
 4. **Deploy**.
 5. Retourne dans Supabase → Authentication → URL Configuration : remplace la *Site URL* par l'URL Vercel et ajoute-la aux *Redirect URLs*.
-6. Dans Vercel, mets `VAPID_SUBJECT=https://<ton-app>.vercel.app` (contact technique demandé par Apple / Google pour les notifications).
+6. Notifications : l'app s'identifie auprès d'Apple / Google avec `NEXT_PUBLIC_SITE_URL` (une adresse `mailto:` était refusée par Apple, erreur 403 BadJwtToken).
 7. **Job planifié chaque minute** (fin de Pomodoro, rappels, clôture des défis). L'offre gratuite de Vercel ne lance `vercel.json` qu'une fois par jour : on demande donc à Supabase d'appeler l'app chaque minute. Dans Supabase → *SQL Editor*, en remplaçant les deux valeurs :
 
    ```sql

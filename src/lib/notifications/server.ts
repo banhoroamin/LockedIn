@@ -40,7 +40,12 @@ export function pushConfigured(): boolean {
   const priv = process.env.VAPID_PRIVATE_KEY;
   configured = Boolean(pub && priv);
   if (configured) {
-    webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:notifications@lockedin.invalid", pub!, priv!);
+    // Identifiant de l'expéditeur : l'adresse du site (https://…). Apple refuse certaines adresses
+    // « mailto: » avec l'erreur 403 BadJwtToken (toutes les notifications iPhone échouaient).
+    // (La variable VAPID_SUBJECT, une adresse mailto:, n'est donc plus utilisée.) En local, l'adresse
+    // http://localhost serait refusée elle aussi : on prend alors l'adresse de production.
+    const site = process.env.NEXT_PUBLIC_SITE_URL;
+    webpush.setVapidDetails(site?.startsWith("https://") ? site : "https://lockedin-focus.vercel.app", pub!, priv!);
   }
   return configured;
 }
@@ -198,7 +203,8 @@ export async function dispatchDue(limit = 100): Promise<number> {
           const status = (e as { statusCode?: number }).statusCode;
           // 404 / 410 : l'appareil s'est désabonné → on l'oublie.
           if (status === 404 || status === 410) dead.push(s.id);
-          else console.error("web-push", status, (e as Error).message);
+          // On garde la raison donnée par le service (ex. Apple : {"reason":"BadJwtToken"}).
+          else console.error("web-push", status, (e as { body?: string }).body ?? (e as Error).message);
         }
       }
       if (ok) sent++;
