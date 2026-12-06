@@ -10,6 +10,8 @@ import { UserAvatar } from "@/components/profile/user-avatar";
 import { RealtimeRefresh } from "@/components/friends/realtime-refresh";
 import { JoinButtons, MemberActions } from "@/components/challenges/challenge-actions";
 import { ChallengeChat } from "@/components/challenges/challenge-chat";
+import { AdminChallengeSessions, type AdminSessionItem } from "@/components/admin/admin-challenge-sessions";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { TYPE_EMOJI, dateRange, inTime, targetLabel } from "@/components/challenges/format";
 import { requireProfile } from "@/lib/auth";
 import { getChallengeDetail } from "@/lib/challenges/queries";
@@ -48,6 +50,7 @@ export default async function ChallengePage({ params }: PageProps<"/challenges/[
     return card ? card.display_name || `@${card.handle}` : "?";
   };
   const totalDays = type === "streak" ? challengeDays(c).length : 0;
+  const adminItems = profile.role === "admin" ? await adminSessionItems(id, c, ranked.map((r) => r.userId), name, profile.timezone) : null;
   const winners = ranked.filter((r) => r.participant.is_winner);
 
   return (
@@ -192,8 +195,47 @@ export default async function ChallengePage({ params }: PageProps<"/challenges/[
           </ul>
         )}
       </section>
+
+      {adminItems && <AdminChallengeSessions challengeId={id} items={adminItems} editable={active} />}
     </div>
   );
+}
+
+/**
+ * Admin : toutes les sessions terminées des participants pendant la période du défi
+ * (manuelles comprises), avec celles qui comptent déjà cochées.
+ */
+async function adminSessionItems(
+  challengeId: string,
+  c: { starts_at: string; ends_at: string },
+  userIds: string[],
+  name: (userId: string) => string,
+  timezone: string,
+): Promise<AdminSessionItem[]> {
+  if (userIds.length === 0) return [];
+  const db = createAdminClient();
+  const [{ data: sessions }, { data: counted }] = await Promise.all([
+    db
+      .from("sessions")
+      .select("id, user_id, started_at, focus_seconds, is_manual, activity:activities(name, emoji)")
+      .in("user_id", userIds)
+      .eq("status", "finished")
+      .gte("started_at", c.starts_at)
+      .lt("started_at", c.ends_at)
+      .order("started_at", { ascending: false })
+      .limit(200),
+    db.from("challenge_sessions").select("session_id").eq("challenge_id", challengeId),
+  ]);
+  const countedIds = new Set((counted ?? []).map((r) => r.session_id));
+  const fmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: timezone });
+  return (sessions ?? []).map((s) => ({
+    id: s.id,
+    who: name(s.user_id),
+    label: `${s.activity?.emoji ?? "⏱️"} ${s.activity?.name ?? ""} · ${fmt.format(new Date(s.started_at))}`,
+    duration: formatDuration(s.focus_seconds),
+    manual: s.is_manual,
+    counted: countedIds.has(s.id),
+  }));
 }
 
 function Bar({ ratio, label, className = "", muted = false }: { ratio: number; label: string; className?: string; muted?: boolean }) {

@@ -4,6 +4,7 @@ import {
   allowed,
   dailyChecks,
   localMinutes,
+  ongoingNotice,
   overtakenFriends,
   stillThereDue,
   upcomingTimerAlerts,
@@ -111,5 +112,24 @@ describe("divers", () => {
       { userId: "d", seconds: 0 },
     ];
     expect(overtakenFriends(2000, 6000, friends)).toEqual(["a", "b"]);
+  });
+});
+
+describe("ongoingNotice (notification « session en cours »)", () => {
+  const T0 = Date.UTC(2026, 11, 6, 13, 0); // 14:00 à Paris
+  const min = (m: number) => T0 + m * 60_000;
+  const cfg = { focus: 25, short_break: 5, long_break: 15, cycles: 4, auto_continue: true };
+
+  it("Pomodoro : heure de fin du bloc", () => {
+    const s = startTimer({ mode: "pomodoro", nowMs: T0, targetSeconds: null, pomodoro: cfg });
+    expect(ongoingNotice(s, min(10), "Europe/Paris")).toEqual({ title: "🍅 Focus en cours", body: "Fin du bloc à 14:25" });
+  });
+
+  it("chrono avec objectif, chrono libre, pause", () => {
+    const target = startTimer({ mode: "stopwatch", nowMs: T0, targetSeconds: 3600, pomodoro: null });
+    expect(ongoingNotice(target, min(10), "Europe/Paris")?.body).toBe("Objectif atteint à 15:00");
+    const free = startTimer({ mode: "stopwatch", nowMs: T0, targetSeconds: null, pomodoro: null });
+    expect(ongoingNotice(free, min(12), "Europe/Paris")?.body).toBe("12 min de focus depuis 14:00");
+    expect(ongoingNotice(pauseTimer(free, min(12)), min(13), "Europe/Paris")).toBeNull();
   });
 });

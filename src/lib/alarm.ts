@@ -71,6 +71,40 @@ export async function notify(title: string, body: string, url = "/") {
   }
 }
 
+/**
+ * Notification « session en cours » (heure de fin du bloc), affichée en quittant l'app.
+ * Même étiquette que les alertes de fin de bloc : celle-ci la remplace au bon moment.
+ * `ongoing: true` permet de la retirer au retour sans toucher à une vraie alerte.
+ */
+export async function showOngoing(title: string, body: string) {
+  if (!notificationsSupported() || Notification.permission !== "granted") return;
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    await reg?.showNotification(title, {
+      body,
+      icon: "/pwa-icon/192",
+      badge: "/pwa-icon/192",
+      tag: "lockedin-timer",
+      silent: true, // pas de son ni de vibration : c'est un simple rappel
+      data: { url: "/", ongoing: true },
+    });
+  } catch {
+    // sans gravité
+  }
+}
+
+/** Retire la notification « session en cours » (retour dans l'app). */
+export async function clearOngoing() {
+  if (!notificationsSupported()) return;
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    const list = (await reg?.getNotifications({ tag: "lockedin-timer" })) ?? [];
+    for (const n of list) if (n.data?.ongoing) n.close();
+  } catch {
+    // sans gravité
+  }
+}
+
 export function alarm(title: string, body: string) {
   playAlarm();
   vibrate();

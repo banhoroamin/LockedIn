@@ -181,4 +181,69 @@ test.describe("défis", () => {
     await expect(a.getByTestId("challenge-result").filter({ visible: true })).toContainText("Personne n'a réussi");
     await a.context().close();
   });
+  test("admin : faire compter (ou retirer) une session ajoutée à la main", async ({ browser }) => {
+    const { data: c, error } = await db()
+      .from("challenges")
+      .insert({
+        creator_id: alice.id,
+        name: "Admin e2e",
+        type: "solo_goal",
+        target_seconds: 10 * 3600,
+        starts_at: new Date(Date.now() - 86_400_000).toISOString(),
+        ends_at: new Date(Date.now() + 2 * 86_400_000).toISOString(),
+        timezone: "Europe/Paris",
+        stake: 0,
+      })
+      .select("id")
+      .single();
+    if (error) throw error;
+    await db().from("challenge_participants").insert({ challenge_id: c!.id, user_id: alice.id, status: "joined", stake_paid: 0 });
+    // Session ajoutée à la main pendant le défi : normalement, elle ne compte pas.
+    const { data: act } = await db().from("activities").select("id").eq("user_id", alice.id).limit(1).single();
+    const start = new Date(Date.now() - 3600_000);
+    const end = new Date(start.getTime() + 30 * 60_000);
+    const { data: s, error: sErr } = await db()
+      .from("sessions")
+      .insert({
+        user_id: alice.id,
+        activity_id: act!.id,
+        status: "finished",
+        is_manual: true,
+        started_at: start.toISOString(),
+        ended_at: end.toISOString(),
+        segments: [{ kind: "focus", start: start.toISOString(), end: end.toISOString(), phase: 0 }],
+        focus_seconds: 30 * 60,
+      })
+      .select("id")
+      .single();
+    if (sErr) throw sErr;
+    const counted = async () =>
+      ((await db().from("challenge_sessions").select("session_id").eq("challenge_id", c!.id)).data ?? []).length;
+
+    // Pas admin : pas de panneau.
+    const a = await pageFor(browser, alice.email);
+    await a.goto(`/challenges/${c!.id}`);
+    await expect(a.getByRole("heading", { name: /Admin e2e/ })).toBeVisible();
+    await expect(a.getByTestId("admin-challenge-sessions")).toHaveCount(0);
+
+    await db().from("profiles").update({ role: "admin" }).eq("id", alice.id);
+    try {
+      await a.reload();
+      const panel = a.getByTestId("admin-challenge-sessions").filter({ visible: true });
+      const box = panel.getByRole("checkbox");
+      await expect(panel).toContainText("manuelle");
+      await expect(box).not.toBeChecked();
+      await box.check();
+      await expect.poll(counted).toBe(1);
+      await a.reload();
+      await expect(a.getByTestId("challenge-participant").filter({ visible: true })).toContainText("30 min");
+
+      await a.getByTestId("admin-challenge-sessions").filter({ visible: true }).getByRole("checkbox").uncheck();
+      await expect.poll(counted).toBe(0);
+    } finally {
+      await db().from("profiles").update({ role: "user" }).eq("id", alice.id);
+      await db().from("sessions").delete().eq("id", s!.id);
+    }
+    await a.context().close();
+  });
 });

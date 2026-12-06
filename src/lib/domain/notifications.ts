@@ -129,6 +129,34 @@ export function upcomingTimerAlerts(s: TimerState, nowMs: number, max = 8): Time
   return alerts;
 }
 
+/**
+ * Notification « session en cours » affichée quand on quitte l'app (ou verrouille l'écran) :
+ * l'heure de fin du bloc reste visible sur l'écran verrouillé. Une app web ne peut pas
+ * afficher de compte à rebours qui défile (réservé aux apps iPhone natives), donc on
+ * donne l'HEURE de fin. La notification de fin de bloc (même étiquette) la remplace ensuite.
+ * `timeZone` : fuseau de l'appareil par défaut. Renvoie null si rien d'utile à montrer.
+ */
+export function ongoingNotice(s: TimerState, nowMs: number, timeZone?: string): { title: string; body: string } | null {
+  if (s.status !== "running") return null;
+  const clock = (ms: number) =>
+    new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone }).format(new Date(ms));
+
+  if (s.mode === "pomodoro" && s.pomodoro_config) {
+    const phase = s.pomodoro_phase ?? "focus";
+    const remaining = Math.max(0, phaseDurationSeconds(s.pomodoro_config, phase) - phaseElapsedSeconds(s, nowMs));
+    const end = clock(nowMs + remaining * 1000);
+    return phaseKind(phase) === "break"
+      ? { title: "☕ Pause en cours", body: `Reprise à ${end}` }
+      : { title: "🍅 Focus en cours", body: `Fin du bloc à ${end}` };
+  }
+
+  const t = totals(s, nowMs);
+  if (s.target_seconds !== null && t.focus < s.target_seconds) {
+    return { title: "⏱️ Session en cours", body: `Objectif atteint à ${clock(nowMs + (s.target_seconds - t.focus) * 1000)}` };
+  }
+  return { title: "⏱️ Session en cours", body: `${formatDuration(t.focus)} de focus depuis ${clock(Date.parse(s.started_at))}` };
+}
+
 /** Faut-il envoyer « Tu es toujours là ? » (4 h sans interaction, session qui tourne) ? */
 export function stillThereDue(status: string, lastInteractionAt: string, nowMs: number): boolean {
   return status === "running" && nowMs - Date.parse(lastInteractionAt) >= STILL_THERE_AFTER_SECONDS * 1000;

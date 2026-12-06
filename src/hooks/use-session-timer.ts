@@ -33,7 +33,8 @@ import {
   syncSession,
 } from "@/lib/actions/timer";
 import type { ActiveSessionSnapshot, SessionActionResult } from "@/lib/sessions/types";
-import { alarm, unlockAudio } from "@/lib/alarm";
+import { alarm, clearOngoing, showOngoing, unlockAudio } from "@/lib/alarm";
+import { ongoingNotice } from "@/lib/domain/notifications";
 import { t, type TranslationKey } from "@/lib/i18n";
 
 const leftKey = (id: string) => `lockedin:left:${id}`;
@@ -164,6 +165,12 @@ export function useSessionTimer(
     toast.success(t("timer.targetReached"));
   }, [view.targetReached, id]);
 
+  // Dernier état connu, lu au moment où l'on quitte l'app (sans réabonner l'écouteur 4 fois/s).
+  const latestState = useRef(state);
+  useEffect(() => {
+    latestState.current = state;
+  }, [state]);
+
   // ─── Sorties de l'app : question au retour ───
   const askWhereAway = useCallback(
     (prompt: AwayPrompt) => {
@@ -203,7 +210,11 @@ export function useSessionTimer(
         if (isFocusRunning()) {
           safeStorage(() => localStorage.setItem(leftKey(id), String(Date.now() + offset)));
         }
+        // Heure de fin du bloc visible sur l'écran verrouillé.
+        const notice = ongoingNotice(latestState.current, Date.now() + offset);
+        if (notice) void showOngoing(notice.title, notice.body);
       } else {
+        void clearOngoing();
         handleReturn();
       }
     }

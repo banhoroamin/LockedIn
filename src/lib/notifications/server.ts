@@ -95,24 +95,48 @@ export async function notify(items: NotificationInput | NotificationInput[]): Pr
 /** Reprogramme les alertes d'une session (à chaque démarrage / pause / reprise / fin). */
 export async function scheduleTimerAlerts(userId: string, sessionId: string, state: TimerState | null, nowMs = Date.now()) {
   const admin = createAdminClient();
-  // On efface les alertes pas encore envoyées de cette session, puis on recrée les bonnes.
-  await admin.from("notification_outbox").delete().eq("session_id", sessionId).is("sent_at", null);
-  if (!state) return;
+  // Session terminée ou abandonnée : plus aucune alerte à envoyer.
+  if (!state) {
+    await admin.from("notification_outbox").delete().eq("session_id", sessionId).is("sent_at", null);
+    return;
+  }
+  // On efface seulement les alertes À VENIR, puis on recrée les bonnes.
+  // ⚠️ Une alerte dont l'heure est déjà passée (fin de bloc il y a quelques secondes, pas encore
+  // envoyée par le job de la minute) est GARDÉE et envoyée tout de suite : avant, l'app qui se
+  // synchronisait pile à la fin du bloc l'effaçait, et la notification n'arrivait jamais.
+  const nowIso = new Date(nowMs).toISOString();
+  const deleteFuture = () =>
+    admin.from("notification_outbox").delete().eq("session_id", sessionId).is("sent_at", null).gt("send_at", nowIso);
+  await deleteFuture();
   const alerts = upcomingTimerAlerts(state, nowMs);
-  if (alerts.length === 0) return;
-  await enqueue(
-    alerts.map((a) => ({
-      userId,
-      kind: "timer" as const,
-      title: a.title,
-      body: a.body,
-      url: "/",
-      sessionId,
-      sendAt: new Date(a.at),
-      // la clé contient l'heure prévue : reprendre après une pause recrée bien une alerte
-      dedupKey: `timer:${sessionId}:${a.key}:${a.at}`,
-    })),
-  );
+  if (alerts.length > 0) {
+    await enqueue(
+      alerts.map((a) => ({
+        userId,
+        kind: "timer" as const,
+        title: a.title,
+        body: a.body,
+        url: "/",
+        sessionId,
+        sendAt: new Date(a.at),
+        // la clé contient l'heure prévue : reprendre après une pause recrée bien une alerte
+        dedupKey: `timer:${sessionId}:${a.key}:${a.at}`,
+      })),
+    );
+    // Garde-fou : une action plus récente (pause, fin) a pu passer PENDANT cette programmation
+    // et effacer les alertes avant qu'on les écrive. Si la session ne tourne plus, on nettoie.
+    const { data: row } = await admin.from("sessions").select("status").eq("id", sessionId).maybeSingle();
+    if (row?.status !== "running") await deleteFuture();
+  }
+  // Alerte échue pas encore envoyée → envoi immédiat.
+  const { data: due } = await admin
+    .from("notification_outbox")
+    .select("id")
+    .eq("session_id", sessionId)
+    .is("sent_at", null)
+    .lte("send_at", nowIso)
+    .limit(1);
+  if ((due ?? []).length > 0) await dispatchDue();
 }
 
 // ─── Envoi ───────────────────────────────────────────────────────────────────

@@ -104,6 +104,51 @@ test.describe("notifications, partage, admin", () => {
     await db().from("sessions").delete().eq("user_id", alice.id);
   });
 
+  test("fin de bloc pendant que l'app est ouverte : l'alerte prévue part quand même", async ({ browser }) => {
+    // Bloc de 25 min commencé il y a 24 min 54 s : il se termine dans ~6 s.
+    const { data: act } = await db().from("activities").select("id").eq("user_id", alice.id).limit(1).single();
+    const start = new Date(Date.now() - (25 * 60 - 6) * 1000);
+    const end = new Date(start.getTime() + 25 * 60_000).toISOString();
+    const { data: session, error } = await db()
+      .from("sessions")
+      .insert({
+        user_id: alice.id,
+        activity_id: act!.id,
+        status: "running",
+        mode: "pomodoro",
+        started_at: start.toISOString(),
+        pomodoro_config: { focus: 25, short_break: 5, long_break: 15, cycles: 4, auto_continue: true },
+        pomodoro_phase: "focus",
+        segments: [{ kind: "focus", start: start.toISOString(), end: null, phase: 0 }],
+      })
+      .select("id")
+      .single();
+    if (error) throw error;
+    // L'alerte que le serveur aurait programmée au démarrage.
+    const dedup = `timer:${session!.id}:phase:0:test`;
+    await db().from("notification_outbox").insert({
+      user_id: alice.id,
+      kind: "timer",
+      title: "Bloc de focus terminé 🎉",
+      session_id: session!.id,
+      send_at: end,
+      dedup_key: dedup,
+    });
+
+    // L'app ouverte voit la fin du bloc et se synchronise : l'alerte ne doit PAS être effacée,
+    // elle doit être envoyée (sent_at rempli).
+    const a = await pageFor(browser, alice.email);
+    await expect(a.getByRole("button", { name: "Terminer" })).toBeVisible();
+    await expect
+      .poll(
+        async () => (await db().from("notification_outbox").select("sent_at").eq("dedup_key", dedup).maybeSingle()).data,
+        { timeout: 30_000 },
+      )
+      .toMatchObject({ sent_at: expect.any(String) });
+    await a.context().close();
+    await db().from("sessions").delete().eq("user_id", alice.id);
+  });
+
   test("job planifié : protégé, et « Tu es toujours là ? » après 4 h", async ({ request }) => {
     expect((await request.get("/api/cron/tick")).status()).toBe(401);
 
@@ -153,8 +198,8 @@ test.describe("notifications, partage, admin", () => {
     await db().from("profiles").update({ role: "admin" }).eq("id", alice.id);
     const a = await pageFor(browser, alice.email);
     await a.goto("/admin");
-    const row = a.getByTestId("admin-users").filter({ visible: true }).getByRole("listitem").filter({ hasText: "Bob Notif" });
-    await expect(row).toContainText(bob.email);
+    const row = a.getByTestId("admin-users").filter({ visible: true }).getByRole("listitem").filter({ hasText: bob.email });
+    await expect(row).toContainText("Bob Notif");
     await row.getByRole("button", { name: /Supprimer/ }).click();
     await a.getByRole("dialog").getByRole("button", { name: "Supprimer définitivement" }).click();
     await expect(a.getByText(/supprimé$/).filter({ visible: true })).toBeVisible();
