@@ -10,6 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { createChallenge } from "@/lib/actions/challenges";
 import { CHALLENGE_TYPES, type ChallengeType } from "@/lib/domain/challenges";
+import { daysBetween } from "@/lib/domain/stats";
+import { addDays } from "@/lib/domain/time";
 import { useFormAction } from "@/hooks/use-form-action";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
@@ -31,6 +33,17 @@ export function ChallengeForm({
   const { state, pending, onSubmit } = useFormAction(createChallenge);
   const [type, setType] = useState<ChallengeType>("race");
   const daily = type === "streak";
+  // Dates liées : quand on décale le début, la fin se décale d'autant (même durée),
+  // sinon la fin pouvait se retrouver AVANT le début et le serveur refusait le défi.
+  const [start, setStart] = useState(today);
+  const [end, setEnd] = useState(defaultEnd);
+
+  function changeStart(value: string) {
+    if (!value) return setStart(value); // champ vidé : on laisse faire (« required » bloquera)
+    if (start && end) setEnd(addDays(value, Math.max(0, daysBetween(start, end))));
+    else if (!end || end < value) setEnd(value);
+    setStart(value);
+  }
 
   return (
     <form onSubmit={onSubmit} className="space-y-5">
@@ -84,11 +97,27 @@ export function ChallengeForm({
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
           <Label htmlFor="start_date">{t("challenges.startDate")}</Label>
-          <Input id="start_date" name="start_date" type="date" min={today} defaultValue={today} required />
+          <Input
+            id="start_date"
+            name="start_date"
+            type="date"
+            min={today}
+            value={start}
+            onChange={(e) => changeStart(e.target.value)}
+            required
+          />
         </div>
         <div className="space-y-2">
           <Label htmlFor="end_date">{t("challenges.endDate")}</Label>
-          <Input id="end_date" name="end_date" type="date" min={today} defaultValue={defaultEnd} required />
+          <Input
+            id="end_date"
+            name="end_date"
+            type="date"
+            min={start || today}
+            value={end}
+            onChange={(e) => setEnd(e.target.value)}
+            required
+          />
         </div>
       </div>
 

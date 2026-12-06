@@ -78,7 +78,11 @@ export async function createChallenge(_prev: ActionState, formData: FormData): P
     stake: formData.get("stake") || 0,
     invite: formData.getAll("invite"),
   });
-  if (!parsed.success) return { error: t("challenges.errors.invalid") };
+  if (!parsed.success) {
+    // Message précis pour l'erreur la plus fréquente (Safari sur iPhone ne bloque pas ces dates).
+    const datesWrong = parsed.error.issues.some((i) => i.path[0] === "end_date");
+    return { error: t(datesWrong ? "challenges.errors.endBeforeStart" : "challenges.errors.invalid") };
+  }
   const f = parsed.data;
 
   const tz = profile.timezone;

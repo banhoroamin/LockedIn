@@ -271,4 +271,21 @@ test.describe("défis", () => {
     }
     await a.context().close();
   });
+
+  test("défi qui commence plus tard : la date de fin suit la date de début", async ({ browser }) => {
+    const a = await pageFor(browser, alice.email);
+    await a.goto("/challenges/new");
+    const start = a.getByLabel("Début", { exact: true });
+    const end = a.getByLabel("Fin (incluse)");
+    const before = { start: await start.inputValue(), end: await end.inputValue() };
+    const days = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+    // Début 30 jours plus tard : bien après la fin proposée par défaut.
+    const later = new Date(Date.parse(before.start) + 30 * 86_400_000).toISOString().slice(0, 10);
+    await start.fill(later);
+    await expect(end).toHaveValue(new Date(Date.parse(later) + days(before.start, before.end) * 86_400_000).toISOString().slice(0, 10));
+    await a.getByLabel("Nom du défi").fill("Défi futur e2e");
+    await a.getByRole("button", { name: "Créer le défi" }).click();
+    await expect(a).toHaveURL(/\/challenges\/[0-9a-f-]{36}$/, { timeout: 15_000 });
+    await a.context().close();
+  });
 });

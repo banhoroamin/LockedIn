@@ -504,6 +504,7 @@ export const fr = {
     errors: {
       invalid: "Vérifie les champs du formulaire.",
       pastStart: "Le défi ne peut pas commencer dans le passé.",
+      endBeforeStart: "La date de fin ne peut pas être avant la date de début.",
       tooLong: "Un défi dure au maximum un an.",
       insufficient: "Pas assez de pièces pour cette mise.",
       closed: "Ce défi est terminé ou n'accepte plus de changements.",
