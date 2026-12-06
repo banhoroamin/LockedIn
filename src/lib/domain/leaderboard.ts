@@ -32,6 +32,8 @@ export type LeaderboardRow = {
   display_name: string;
   avatar_url: string | null;
   avatar_color: string;
+  title?: string | null; // titre acheté en boutique
+  avatar_frame?: string | null; // cadre acheté en boutique
   focus_seconds: number;
   sessions: number;
 };

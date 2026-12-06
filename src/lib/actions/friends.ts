@@ -25,9 +25,11 @@ export type UserCard = {
   display_name: string;
   avatar_url: string | null;
   avatar_color: string;
+  title: string | null; // titre acheté en boutique (id d'objet)
+  avatar_frame: string | null; // cadre d'avatar acheté en boutique (id d'objet)
 };
 
-const CARD_COLUMNS = "id, handle, display_name, avatar_url, avatar_color";
+const CARD_COLUMNS = "id, handle, display_name, avatar_url, avatar_color, title, avatar_frame";
 
 async function me() {
   const profile = await getCurrentProfile();

@@ -119,3 +119,32 @@ describe("couleurs d'accent", () => {
     for (const a of ACCENTS.filter((x) => x.id !== "orange")) expect(ids).toContain(`accent_${a.id}`);
   });
 });
+
+describe("boutique, phase 2", () => {
+  it("les objets demandant un badge visent un badge qui existe", async () => {
+    const { badgeById } = await import("@/lib/domain/progression");
+    for (const item of SHOP_ITEMS.filter((i) => i.requiresBadge)) {
+      expect(badgeById(item.requiresBadge!), item.id).toBeDefined();
+    }
+  });
+
+  it("titres, cadres, effets et thèmes sont tous en vente, ids valides pour la base", async () => {
+    const { TITLES, FRAMES, EFFECTS, SHARE_THEMES } = await import("@/lib/domain/shop");
+    const ids = SHOP_ITEMS.map((i) => i.id);
+    for (const x of [...TITLES, ...FRAMES, ...EFFECTS, ...SHARE_THEMES.filter((t) => t.price > 0)]) {
+      expect(ids).toContain(x.id);
+    }
+    for (const id of ids) expect(id).toMatch(/^[a-z0-9_]{2,40}$/);
+  });
+
+  it("thème de partage inconnu → Encre (gratuit)", async () => {
+    const { shareTheme, titleName, frameRing } = await import("@/lib/domain/shop");
+    expect(shareTheme(null).id).toBe("encre");
+    expect(shareTheme("nimporte").id).toBe("encre");
+    expect(shareTheme("share_paper").id).toBe("share_paper");
+    expect(titleName("title_zen")).toBe("Esprit zen");
+    expect(titleName(null)).toBeNull();
+    expect(frameRing("frame_gold")).toContain("gradient");
+    expect(frameRing("x")).toBeNull();
+  });
+});

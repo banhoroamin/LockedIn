@@ -61,7 +61,7 @@ export function FriendSearch() {
           {(results ?? []).map((u) => (
             <li key={u.id} className="flex items-center gap-3 rounded-sm border bg-card p-3">
               <Link href={`/u/${u.handle}`} className="flex min-w-0 flex-1 items-center gap-3">
-                <UserAvatar name={u.display_name || u.handle} url={u.avatar_url} color={u.avatar_color} />
+                <UserAvatar name={u.display_name || u.handle} url={u.avatar_url} color={u.avatar_color} frame={u.avatar_frame} />
                 <div className="min-w-0">
                   <p className="truncate font-medium">{u.display_name}</p>
                   <p className="truncate text-xs text-muted-foreground">@{u.handle}</p>

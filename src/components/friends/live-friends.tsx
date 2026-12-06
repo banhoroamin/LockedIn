@@ -49,7 +49,7 @@ export function LiveFriends({
               className="flex min-w-0 flex-1 items-center gap-3 rounded-sm p-3 transition-colors hover:bg-muted"
             >
               <span className="relative">
-                <UserAvatar name={s.user.display_name || s.user.handle} url={s.user.avatar_url} color={s.user.avatar_color} />
+                <UserAvatar name={s.user.display_name || s.user.handle} url={s.user.avatar_url} color={s.user.avatar_color} frame={s.user.avatar_frame} />
                 <span
                   aria-hidden
                   className={cn(

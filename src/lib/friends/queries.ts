@@ -14,7 +14,7 @@ import type { FriendshipRow } from "@/types/database";
 import type { UserCard } from "@/lib/actions/friends";
 import type { ActivityLite } from "@/lib/sessions/types";
 
-const CARD_COLUMNS = "id, handle, display_name, avatar_url, avatar_color";
+const CARD_COLUMNS = "id, handle, display_name, avatar_url, avatar_color, title, avatar_frame";
 
 export type FriendLink = FriendshipRow & { other: UserCard };
 

@@ -486,6 +486,7 @@ export type Database = {
         Row: {
           accent: string
           avatar_color: string
+          avatar_frame: string | null
           avatar_url: string | null
           bio: string
           created_at: string
@@ -499,10 +500,13 @@ export type Database = {
           locale: string
           onboarded_at: string | null
           pomodoro_defaults: NonNullable<Json>
+          recap_effect: string | null
           referred_by: string | null
           role: Database["public"]["Enums"]["user_role"]
+          share_theme: string | null
           strict_mode_seconds: number | null
           timezone: string
+          title: string | null
           updated_at: string
           visibility: Database["public"]["Enums"]["profile_visibility"]
         }
@@ -510,6 +514,7 @@ export type Database = {
         Insert: {
           accent?: string
           avatar_color?: string
+          avatar_frame?: string | null
           avatar_url?: string | null
           bio?: string
           created_at?: string
@@ -523,16 +528,20 @@ export type Database = {
           locale?: string
           onboarded_at?: string | null
           pomodoro_defaults?: NonNullable<Json>
+          recap_effect?: string | null
           referred_by?: string | null
           role?: Database["public"]["Enums"]["user_role"]
+          share_theme?: string | null
           strict_mode_seconds?: number | null
           timezone?: string
+          title?: string | null
           updated_at?: string
           visibility?: Database["public"]["Enums"]["profile_visibility"]
         }
         Update: {
           accent?: string
           avatar_color?: string
+          avatar_frame?: string | null
           avatar_url?: string | null
           bio?: string
           created_at?: string
@@ -546,10 +555,13 @@ export type Database = {
           locale?: string
           onboarded_at?: string | null
           pomodoro_defaults?: NonNullable<Json>
+          recap_effect?: string | null
           referred_by?: string | null
           role?: Database["public"]["Enums"]["user_role"]
+          share_theme?: string | null
           strict_mode_seconds?: number | null
           timezone?: string
+          title?: string | null
           updated_at?: string
           visibility?: Database["public"]["Enums"]["profile_visibility"]
         }
@@ -907,11 +919,13 @@ export type Database = {
         Args: { p_from: string; p_scope: string; p_to: string }
         Returns: {
           avatar_color: string
+          avatar_frame: string
           avatar_url: string
           display_name: string
           focus_seconds: number
           handle: string
           sessions: number
+          title: string
           user_id: string
         }[]
       }

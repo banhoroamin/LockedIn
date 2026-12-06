@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Newspaper } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { UserAvatar } from "@/components/profile/user-avatar";
+import { ProfileTitle } from "@/components/profile/profile-title";
 import { ReactionBar } from "./reaction-bar";
 import { summarizeReactions, timeAgo } from "@/lib/domain/friends";
 import { formatDuration } from "@/lib/domain/time";
@@ -23,11 +24,12 @@ export function FeedList({ items, me, now }: { items: FeedItem[]; me: string; no
           <li key={s.id} className="space-y-2 rounded-sm border bg-card p-3" data-testid="feed-item">
             <div className="flex items-start gap-3">
               <Link href={mine ? "/profile" : `/u/${s.user.handle}`} className="shrink-0">
-                <UserAvatar name={s.user.display_name || s.user.handle} url={s.user.avatar_url} color={s.user.avatar_color} />
+                <UserAvatar name={s.user.display_name || s.user.handle} url={s.user.avatar_url} color={s.user.avatar_color} frame={s.user.avatar_frame} />
               </Link>
               <div className="min-w-0 flex-1">
                 <p className="text-sm">
                   <span className="font-semibold">{name}</span>{" "}
+                  {!mine && <ProfileTitle title={s.user.title} className="mr-1" />}
                   <span className="text-muted-foreground">· {timeAgo(s.ended_at, now)}</span>
                 </p>
                 <p className="font-medium">

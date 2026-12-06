@@ -61,7 +61,7 @@ function PeopleList({ links, relation }: { links: FriendLink[]; relation: Relati
       {links.map((f) => (
         <li key={f.id} className="flex items-center gap-3 rounded-sm border bg-card p-3">
           <Link href={`/u/${f.other.handle}`} className="flex min-w-0 flex-1 items-center gap-3">
-            <UserAvatar name={f.other.display_name || f.other.handle} url={f.other.avatar_url} color={f.other.avatar_color} />
+            <UserAvatar name={f.other.display_name || f.other.handle} url={f.other.avatar_url} color={f.other.avatar_color} frame={f.other.avatar_frame} />
             <div className="min-w-0">
               <p className="truncate font-medium">{f.other.display_name}</p>
               <p className="truncate text-xs text-muted-foreground">@{f.other.handle}</p>

@@ -7,6 +7,7 @@ import { ChevronLeft, Lock, Target } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { UserAvatar } from "@/components/profile/user-avatar";
+import { ProfileTitle } from "@/components/profile/profile-title";
 import { FeedList } from "@/components/friends/feed-list";
 import { FriendActions } from "@/components/friends/friend-actions";
 import { LiveFriends } from "@/components/friends/live-friends";
@@ -102,10 +103,11 @@ export default async function UserPage({ params }: PageProps<"/u/[handle]">) {
         <ChevronLeft className="size-4" /> {t("common.back")}
       </Link>
       <section className="flex flex-col items-center gap-3 text-center">
-        <UserAvatar name={card.display_name || card.handle} url={card.avatar_url} color={card.avatar_color} className="size-20 text-xl" />
+        <UserAvatar name={card.display_name || card.handle} url={card.avatar_url} color={card.avatar_color} frame={card.avatar_frame} className="size-20 text-xl" />
         <div>
           <h1 className="title-serif">{name}</h1>
           <p className="text-muted-foreground">@{card.handle}</p>
+          <ProfileTitle title={card.title} className="text-sm" />
         </div>
         {full?.bio && <p className="max-w-xs text-sm">{full.bio}</p>}
         {full && (

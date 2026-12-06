@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader } from "@/components/layout/page-header";
 import { UserAvatar } from "@/components/profile/user-avatar";
+import { ProfileTitle } from "@/components/profile/profile-title";
 import { RealtimeRefresh } from "@/components/friends/realtime-refresh";
 import { requireProfile } from "@/lib/auth";
 import { getLeaderboard } from "@/lib/friends/leaderboard";
@@ -126,13 +127,16 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/lead
                   <span className="w-8 text-center text-lg font-bold tabular-nums">
                     {medal(r.rank) ?? <span className="text-sm text-muted-foreground">{r.rank}</span>}
                   </span>
-                  <UserAvatar name={r.display_name || r.handle} url={r.avatar_url} color={r.avatar_color} />
+                  <UserAvatar name={r.display_name || r.handle} url={r.avatar_url} color={r.avatar_color} frame={r.avatar_frame} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">
                       {r.display_name || `@${r.handle}`}
                       {isMe && <span className="text-muted-foreground"> ({t("leaderboard.you")})</span>}
                     </p>
-                    <p className="text-xs text-muted-foreground">{t("leaderboard.sessions", { n: r.sessions })}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      <ProfileTitle title={r.title} className="mr-1.5" />
+                      {t("leaderboard.sessions", { n: r.sessions })}
+                    </p>
                   </div>
                   <span className="font-mono text-sm font-semibold tabular-nums">{formatDuration(r.focus_seconds)}</span>
                 </Link>

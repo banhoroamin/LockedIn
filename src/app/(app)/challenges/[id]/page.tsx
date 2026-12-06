@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader } from "@/components/layout/page-header";
 import { UserAvatar } from "@/components/profile/user-avatar";
+import { ProfileTitle } from "@/components/profile/profile-title";
 import { RealtimeRefresh } from "@/components/friends/realtime-refresh";
 import { JoinButtons, MemberActions } from "@/components/challenges/challenge-actions";
 import { ChallengeChat } from "@/components/challenges/challenge-chat";
@@ -132,9 +133,11 @@ export default async function ChallengePage({ params }: PageProps<"/challenges/[
               <li key={r.userId} className={`rounded-sm border p-3 ${isMe ? "border-primary/50 bg-primary/5" : "bg-card"}`} data-testid="challenge-participant">
                 <div className="flex items-center gap-3">
                   <span className="w-6 text-center text-sm font-semibold tabular-nums">{medal(r.rank) ?? r.rank}</span>
-                  <UserAvatar name={card?.display_name || card?.handle || "?"} url={card?.avatar_url ?? null} color={card?.avatar_color ?? "#7c3aed"} className="size-8 text-xs" />
+                  <UserAvatar name={card?.display_name || card?.handle || "?"} url={card?.avatar_url ?? null} color={card?.avatar_color ?? "#7c3aed"} frame={card?.avatar_frame} className="size-8 text-xs" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{name(r.userId)}</p>
+                    <p className="truncate text-sm font-medium">
+                      {name(r.userId)} <ProfileTitle title={card?.title} className="ml-1" />
+                    </p>
                     <p className="text-xs text-muted-foreground">
                       {type === "streak"
                         ? t("challenges.days", { ok: r.daysOk, total: totalDays })

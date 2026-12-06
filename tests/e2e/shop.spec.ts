@@ -85,6 +85,48 @@ test.describe("boutique", () => {
     expect(jokers).toEqual([{ used_on: parisDay(-1) }]);
   });
 
+  test("phase 2 : titre, cadre, effet de fin de session, thème de partage", async ({ page }) => {
+    await db().from("coin_ledger").insert({ user_id: user.id, amount: 1200, reason: "adjustment", note: "test" });
+    await signIn(page, user.email);
+    await page.goto("/shop");
+    const buy = async (name: string) => {
+      await page.getByRole("button", { name: `Acheter ${name} pour`, exact: false }).click();
+      await page.getByRole("dialog").getByRole("button", { name: "Acheter" }).click();
+      await expect(page.getByRole("button", { name: `Utiliser ${name}` })).toBeVisible();
+      await page.getByRole("button", { name: `Utiliser ${name}` }).click();
+      await expect(page.getByRole("button", { name: `Retirer ${name}` })).toBeVisible();
+    };
+
+    // Titre réservé au badge Lève-tôt : verrouillé.
+    await expect(page.getByTestId("shop-titles").filter({ visible: true }).getByRole("listitem").filter({ hasText: "Lève-tôt" })).toContainText(
+      "Badge",
+    );
+    await buy("Titre « Esprit zen »");
+    await buy("Cadre Or");
+    await buy("Effet Confettis");
+    await buy("Thème de partage Papier");
+
+    // Profil : titre et cadre
+    await page.goto("/profile");
+    await expect(page.getByTestId("profile-title").filter({ visible: true })).toHaveText("Esprit zen");
+    await expect(page.locator("[data-frame=frame_gold]").filter({ visible: true }).first()).toBeVisible();
+
+    // Récap d'une session : l'effet est joué
+    const { data: s } = await db().from("sessions").select("id").eq("user_id", user.id).limit(1).single();
+    await page.goto(`/sessions/${s!.id}/recap`);
+    await expect(page.locator("[data-effect=effect_confetti]")).toBeAttached();
+
+    // Image de partage : le thème équipé (Papier) diffère du thème par défaut
+    const equipped = await (await page.request.get("/share-image?format=square")).body();
+    const paper = await (await page.request.get("/share-image?format=square&theme=share_paper")).body();
+    const encre = await (await page.request.get("/share-image?format=square&theme=encre")).body();
+    expect(equipped.equals(paper)).toBe(true);
+    expect(equipped.equals(encre)).toBe(false);
+
+    const { data: profile } = await db().from("profiles").select("title, avatar_frame, recap_effect, share_theme").eq("id", user.id).single();
+    expect(profile).toEqual({ title: "title_zen", avatar_frame: "frame_gold", recap_effect: "effect_confetti", share_theme: "share_paper" });
+  });
+
   test("tableau de bord admin", async ({ page }) => {
     await db().from("profiles").update({ role: "admin" }).eq("id", user.id);
     try {

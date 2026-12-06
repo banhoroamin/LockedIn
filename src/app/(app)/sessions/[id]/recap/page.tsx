@@ -13,6 +13,7 @@ import { BADGE_REWARD, badgeById } from "@/lib/domain/progression";
 import { getSessionBadges } from "@/lib/progression/server";
 import { getRecapChallenges } from "@/lib/challenges/queries";
 import { RecapChallenges } from "@/components/challenges/recap-challenges";
+import { RecapEffect } from "@/components/shop/recap-effect";
 import type { ChallengeType } from "@/lib/domain/challenges";
 import { formatDuration } from "@/lib/domain/time";
 import { t } from "@/lib/i18n";
@@ -57,6 +58,7 @@ export default async function RecapPage({ params }: PageProps<"/sessions/[id]/re
 
   return (
     <div className="space-y-7 pt-2">
+      <RecapEffect effect={profile.recap_effect} />
       <header className="space-y-2">
         <p className="label-caps">
           {activity ? `${activity.emoji} ${activity.name} · ` : ""}

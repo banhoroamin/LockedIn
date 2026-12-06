@@ -194,3 +194,37 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Effets de fin de session (boutique) ─────────────────────────────────────── */
+.lockedin-confetti {
+  transform: translateY(-20px);
+  animation: lockedin-confetti 2.2s cubic-bezier(0.25, 0.6, 0.4, 1) both;
+}
+@keyframes lockedin-confetti {
+  to {
+    transform: translate(var(--drift), 105vh) rotate(var(--spin));
+    opacity: 0.6;
+  }
+}
+/* Une goutte d'encre qui s'étale sur l'écran puis disparaît. */
+.lockedin-ink {
+  translate: -50% -50%;
+  animation: lockedin-ink 1.8s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
+@keyframes lockedin-ink {
+  0% { scale: 0; opacity: 0.9; }
+  55% { scale: 25; opacity: 0.85; }
+  100% { scale: 30; opacity: 0; }
+}
+/* Un tampon qui s'écrase sur la page. */
+.lockedin-stamp {
+  translate: -50% -50%;
+  rotate: -12deg;
+  animation: lockedin-stamp 2.4s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+}
+@keyframes lockedin-stamp {
+  0% { scale: 3; opacity: 0; }
+  18% { scale: 1; opacity: 1; }
+  80% { scale: 1; opacity: 1; }
+  100% { scale: 1; opacity: 0; }
+}

@@ -4,6 +4,7 @@ import { Settings, Shield, ShoppingBag, Target, Globe, Users } from "lucide-reac
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { UserAvatar } from "@/components/profile/user-avatar";
+import { ProfileTitle } from "@/components/profile/profile-title";
 import { ProgressCard } from "@/components/progression/progress-card";
 import { BadgeGrid } from "@/components/progression/badge-grid";
 import { requireProfile } from "@/lib/auth";
@@ -42,11 +43,13 @@ export default async function ProfilePage() {
           name={profile.display_name || profile.handle}
           url={profile.avatar_url}
           color={profile.avatar_color}
+          frame={profile.avatar_frame}
           className="size-24 text-2xl"
         />
         <div>
           <h1 className="title-serif">{profile.display_name}</h1>
           <p className="text-muted-foreground">@{profile.handle}</p>
+          <ProfileTitle title={profile.title} className="text-sm" />
         </div>
         {profile.bio && <p className="max-w-xs text-sm">{profile.bio}</p>}
         <div className="flex flex-wrap justify-center gap-2">

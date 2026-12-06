@@ -10,7 +10,7 @@ Repères de prix : une bonne journée (2 h de focus) rapporte ~65 pièces, une s
 
 ---
 
-## Phase 1 — Les bases (✅ en cours de développement)
+## Phase 1 — Les bases (✅ livrée le 6 déc. 2026)
 
 | Article | Prix | Détail |
 |---|---|---|
@@ -21,14 +21,17 @@ Repères de prix : une bonne journée (2 h de focus) rapporte ~65 pièces, une s
 - Achat **atomique** côté base (fonction SQL `shop_buy`) : impossible de dépenser deux fois les mêmes pièces.
 - Chaque achat est une ligne `coin_ledger` (motif `shop`) : le solde reste la somme du registre.
 
-## Phase 2 — Personnaliser son profil
+## Phase 2 — Personnaliser son profil (✅ livrée le 6 déc. 2026)
 
-| Idée | Prix indicatif | Détail |
+| Objet | Prix | Détail |
 |---|---|---|
-| 🏷️ Titres de profil | 200–500 | « Lève-tôt », « Oiseau de nuit », « Machine »… affichés sous le nom, dans le classement et le fil. Certains réservés aux badges correspondants. |
-| 🖼️ Cadres d'avatar | 250 | Anneau fin autour de la photo (papier, or, flamme pour les séries ≥ 30 j). |
-| ✨ Effet de fin de session | 300 | Animation différente sur le récap (confettis, encre qui coule, tampon). |
-| 📊 Thème de carte de partage | 200 | Variantes de l'image partagée (story / carré). |
+| 🏷️ **Titres de profil** | 200–500 | Concentré·e (200), Esprit zen, Bourreau de travail (300) ; réservés aux badges : Lève-tôt, Oiseau de nuit (300), Marathonien·ne (400), Champion·ne, Inarrêtable (500). Affichés sous le nom : profil, classement, fil, défis. |
+| 🖼️ **Cadres d'avatar** | 250 | Papier, Or, Flamme (réservé au badge « Inarrêtable », 30 jours de série). Visibles partout où la photo apparaît. |
+| ✨ **Effets de fin de session** | 300 | Confettis, Encre qui coule, Tampon « Locked in. » sur l'écran récapitulatif. Aperçu gratuit dans la boutique. Coupés si « Réduire les animations ». |
+| 📸 **Thèmes de partage** | 200 | Papier, Braise, Minuit (l'ancien violet). « Encre » reste gratuit et par défaut. Aperçu gratuit. |
+
+- Un objet acheté se met et s'enlève à volonté (« Utiliser » / « Retirer ») ; un seul par emplacement.
+- Colonnes du profil : `title`, `avatar_frame`, `recap_effect`, `share_theme` (modifiables seulement par le serveur, après vérification de l'achat).
 
 ## Phase 3 — Social
 
