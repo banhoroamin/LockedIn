@@ -203,6 +203,31 @@ export function ActiveTimer({
 
       {isFocus && <Quote />}
 
+      {/* Retour après une absence : verrouillage d'écran (rien n'est compté) ou vraie sortie ? */}
+      <Dialog open={!!timer.awayPrompt && !timer.stillThere}>
+        <DialogContent showCloseButton={false}>
+          <DialogHeader>
+            <DialogTitle>{t("timer.awayTitle")}</DialogTitle>
+            <DialogDescription>
+              {t("timer.awayBody", {
+                time: formatDuration(
+                  Math.max(1, Math.round(((timer.awayPrompt?.returnedAt ?? 0) - (timer.awayPrompt?.leftAt ?? 0)) / 1000)),
+                ),
+              })}
+            </DialogDescription>
+          </DialogHeader>
+          <p className="text-xs text-muted-foreground">{t("timer.awayHonesty")}</p>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => timer.answerAway("left")} disabled={pending}>
+              {t("timer.awayLeft")}
+            </Button>
+            <Button onClick={() => timer.answerAway("locked")} disabled={pending}>
+              {t("timer.awayLocked")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={timer.stillThere}>
         <DialogContent showCloseButton={false}>
           <DialogHeader>

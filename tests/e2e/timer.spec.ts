@@ -28,6 +28,26 @@ test.describe("chrono et historique", () => {
     await page.getByRole("button", { name: "Reprendre" }).click();
     await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
 
+    // Absence simulée (écran verrouillé ou autre app) : au retour, l'app demande où on était.
+    const setVisibility = (state: "hidden" | "visible") =>
+      page.evaluate((s) => {
+        Object.defineProperty(document, "visibilityState", { configurable: true, get: () => s });
+        if (s === "visible") {
+          // On recule l'heure de départ de 10 s pour simuler une vraie absence.
+          for (const k of Object.keys(localStorage)) {
+            if (k.startsWith("lockedin:left:")) localStorage.setItem(k, String(Number(localStorage.getItem(k)) - 10_000));
+          }
+        }
+        document.dispatchEvent(new Event("visibilitychange"));
+      }, state);
+    await setVisibility("hidden");
+    await setVisibility("visible");
+    const away = page.getByRole("dialog", { name: "Bon retour ! Tu étais où ?" });
+    await expect(away).toBeVisible();
+    await away.getByRole("button", { name: "J'avais juste verrouillé l'écran" }).click();
+    await expect(away).toBeHidden();
+    await expect(page.getByRole("button", { name: "Pause" })).toBeVisible(); // toujours en cours
+
     await page.waitForTimeout(2_000);
     await page.getByRole("button", { name: "Terminer" }).click();
     await expect(page).toHaveURL(/\/sessions\/.+\/recap$/);

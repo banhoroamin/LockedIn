@@ -5,7 +5,10 @@
 //    (heure de début, segments, pauses) — rien n'est « compté » localement, donc fermer
 //    l'app ne perd rien ;
 //  • détecte les fins de bloc Pomodoro / durée cible → alarme + synchronisation serveur ;
-//  • suit les sorties de l'app (onglet caché) → sorties, temps dehors, mode strict ;
+//  • suit les sorties de l'app (onglet caché). Une app web ne peut pas distinguer
+//    « écran verrouillé » de « partie sur une autre app » : au retour, on POSE LA QUESTION
+//    (awayPrompt). Rien n'est compté avant la réponse ; « écran verrouillé » ne compte
+//    ni sortie ni pause du mode strict ;
 //  • affiche « Tu es toujours là ? » après 4 h sans interaction.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -35,6 +38,10 @@ import { t, type TranslationKey } from "@/lib/i18n";
 
 const leftKey = (id: string) => `lockedin:left:${id}`;
 const targetKey = (id: string) => `lockedin:target:${id}`;
+// Absence en attente de réponse (gardée si l'app est fermée avant de répondre).
+const awayKey = (id: string) => `lockedin:away:${id}`;
+
+export type AwayPrompt = { leftAt: number; returnedAt: number };
 
 function safeStorage<T>(fn: () => T): T | null {
   try {
@@ -55,6 +62,7 @@ export function useSessionTimer(
   const [tick, setTick] = useState(() => Date.now());
   const [pending, setPending] = useState(false);
   const syncedPhase = useRef(initial.state.phase_seq);
+  const [awayPrompt, setAwayPrompt] = useState<AwayPrompt | null>(null);
 
   const nowMs = tick + offset;
   // État « rejoué » localement : l'affichage change de phase pile à l'heure.
@@ -156,6 +164,22 @@ export function useSessionTimer(
     toast.success(t("timer.targetReached"));
   }, [view.targetReached, id]);
 
+  // ─── Sorties de l'app : question au retour ───
+  const askWhereAway = useCallback(
+    (prompt: AwayPrompt) => {
+      safeStorage(() => localStorage.setItem(awayKey(id), JSON.stringify(prompt)));
+      setAwayPrompt(prompt);
+    },
+    [id],
+  );
+  /** Réponse à « tu étais où ? » : « locked » = écran verrouillé (rien n'est compté). */
+  function answerAway(where: "locked" | "left") {
+    const prompt = awayPrompt;
+    safeStorage(() => localStorage.removeItem(awayKey(id)));
+    setAwayPrompt(null);
+    if (prompt && where === "left") void act(() => reportAway(id, prompt));
+  }
+
   // ─── Sorties de l'app (visibilitychange) ───
   useEffect(() => {
     const isFocusRunning = () =>
@@ -167,7 +191,8 @@ export function useSessionTimer(
       const leftAt = raw ? Number(raw) : null;
       const returnedAt = Date.now() + offset;
       if (leftAt && returnedAt - leftAt >= 2000) {
-        void act(() => reportAway(id, { leftAt, returnedAt }));
+        askWhereAway({ leftAt, returnedAt });
+        void act(() => syncSession(id));
       } else {
         void act(() => syncSession(id)); // l'état a pu changer sur un autre appareil
       }
@@ -185,16 +210,27 @@ export function useSessionTimer(
 
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, [id, offset, act, state.status, view.isBreak]);
+  }, [id, offset, act, askWhereAway, state.status, view.isBreak]);
 
-  // Au chargement : l'app a peut-être été fermée pendant une sortie (iPhone qui « tue » l'app).
+  // Au chargement : l'app a peut-être été fermée pendant une sortie (iPhone qui « tue » l'app),
+  // ou fermée avant que la question « tu étais où ? » ait reçu une réponse.
   useEffect(() => {
+    const pendingRaw = safeStorage(() => localStorage.getItem(awayKey(id)));
     const raw = safeStorage(() => localStorage.getItem(leftKey(id)));
-    if (raw) {
+    let prompt: AwayPrompt | null = null;
+    if (pendingRaw) {
+      prompt = safeStorage(() => JSON.parse(pendingRaw) as AwayPrompt);
+    } else if (raw) {
       safeStorage(() => localStorage.removeItem(leftKey(id)));
       const leftAt = Number(raw);
+      const returnedAt = Date.now() + offset;
+      if (returnedAt - leftAt >= 2000) prompt = { leftAt, returnedAt };
+    }
+    if (prompt) {
+      const p = prompt;
+      safeStorage(() => localStorage.setItem(awayKey(id), JSON.stringify(p)));
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      void act(() => reportAway(id, { leftAt, returnedAt: Date.now() + offset }));
+      setAwayPrompt(p);
     }
     // une seule fois par session
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -222,5 +258,7 @@ export function useSessionTimer(
     finish: () => act(() => finishSession(id)),
     discard: () => act(() => discardSession(id)),
     confirmStillThere: () => act(() => confirmStillThere(id)),
+    awayPrompt,
+    answerAway,
   };
 }
