@@ -6,5 +6,5 @@ export const contentType = "image/png";
 
 export default function AppleIcon() {
   // iOS arrondit lui-même les coins : on fournit un carré plein.
-  return renderBrandIcon(180, { maskable: true });
+  return renderBrandIcon(180, { square: true });
 }
