@@ -219,6 +219,7 @@ Les pièces sont une monnaie fictive, **sans aucun lien avec de l'argent réel**
 - **Pièces** : le solde (en haut de l'accueil et sur le Profil) est la somme d'un registre : pièces des sessions + récompenses des badges. Modifier une session (elle devient « manuelle ») ou la supprimer retire ses pièces automatiquement.
 - **Niveau** : basé sur le temps de focus **chronométré** total. Passer du niveau N au niveau N+1 demande N heures (niveau 2 = 1 h, niveau 3 = 3 h, niveau 10 = 45 h). Titres : Débutant·e, Apprenti·e (5), Concentré·e (10), Machine (15), Moine zen (20), Légende (30).
 - **Badges** (+10 pièces chacun, une seule fois) : Premier pas, Dans la zone (1 h sans pause manuelle), Marathon (3 h), Lève-tôt (avant 7 h), Oiseau de nuit (après 23 h), Tomate confirmée (10 Pomodoro), séries de 3 / 7 / 30 jours, 10 h et 100 h au total. Les nouveaux badges s'affichent dans le récapitulatif de fin de session ; tes amis voient ton niveau, ta série et tes badges (pas ton solde).
+- **Boutique** (pièces de l'accueil ou bouton « Boutique » du profil) : 🧊 **joker de série** (150 pièces, 2 en réserve au maximum) utilisé automatiquement si tu rates un jour — la série continue, le jour raté ne compte pas, et un joker ne protège que les jours qui suivent son achat ; 🎨 **couleurs d'accent** (300 pièces, permanentes) qui remplacent l'orange dans toute l'app. Feuille de route des prochains objets : [`docs/boutique.md`](docs/boutique.md).
 
 ### Score de productivité (page Stats)
 

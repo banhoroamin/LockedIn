@@ -10,7 +10,7 @@ import { UserAvatar } from "@/components/profile/user-avatar";
 import { RealtimeRefresh } from "@/components/friends/realtime-refresh";
 import { JoinButtons, MemberActions } from "@/components/challenges/challenge-actions";
 import { ChallengeChat } from "@/components/challenges/challenge-chat";
-import { AdminChallengeSessions, type AdminSessionItem } from "@/components/admin/admin-challenge-sessions";
+import { AdminChallengeSessions, type AdminParticipant } from "@/components/admin/admin-challenge-sessions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { TYPE_EMOJI, dateRange, inTime, targetLabel } from "@/components/challenges/format";
 import { requireProfile } from "@/lib/auth";
@@ -19,7 +19,7 @@ import { settleIfDue } from "@/lib/challenges/server";
 import { getFriendIds, getUserCards } from "@/lib/friends/queries";
 import { challengeDays, type ChallengeType } from "@/lib/domain/challenges";
 import { medal } from "@/lib/domain/leaderboard";
-import { currentDate, formatDuration, localTime } from "@/lib/domain/time";
+import { currentDate, formatDuration, localDateKey, localTime } from "@/lib/domain/time";
 import { t } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: t("challenges.title") };
@@ -196,7 +196,14 @@ export default async function ChallengePage({ params }: PageProps<"/challenges/[
         )}
       </section>
 
-      {adminItems && <AdminChallengeSessions challengeId={id} items={adminItems} editable={active} />}
+      {adminItems && (
+        <AdminChallengeSessions
+          challenge={{ id, name: c.name, editable: active }}
+          participants={adminItems}
+          // date proposée pour une nouvelle session : aujourd'hui, ou le dernier jour du défi
+          defaultDate={localDateKey(new Date(Math.min(now, Date.parse(c.ends_at) - 1)), profile.timezone)}
+        />
+      )}
     </div>
   );
 }
@@ -211,7 +218,7 @@ async function adminSessionItems(
   userIds: string[],
   name: (userId: string) => string,
   timezone: string,
-): Promise<AdminSessionItem[]> {
+): Promise<AdminParticipant[]> {
   if (userIds.length === 0) return [];
   const db = createAdminClient();
   const [{ data: sessions }, { data: counted }] = await Promise.all([
@@ -223,19 +230,23 @@ async function adminSessionItems(
       .gte("started_at", c.starts_at)
       .lt("started_at", c.ends_at)
       .order("started_at", { ascending: false })
-      .limit(200),
+      .limit(1000),
     db.from("challenge_sessions").select("session_id").eq("challenge_id", challengeId),
   ]);
   const countedIds = new Set((counted ?? []).map((r) => r.session_id));
-  const fmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: timezone });
-  return (sessions ?? []).map((s) => ({
-    id: s.id,
-    who: name(s.user_id),
-    label: `${s.activity?.emoji ?? "⏱️"} ${s.activity?.name ?? ""} · ${fmt.format(new Date(s.started_at))}`,
-    duration: formatDuration(s.focus_seconds),
-    manual: s.is_manual,
-    counted: countedIds.has(s.id),
-  }));
+  const fmt = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: timezone });
+  // Un groupe par participant (même sans session, pour pouvoir lui en ajouter une).
+  const groups = new Map<string, AdminParticipant>(userIds.map((u) => [u, { userId: u, name: name(u), items: [] }]));
+  for (const s of sessions ?? []) {
+    groups.get(s.user_id)?.items.push({
+      id: s.id,
+      label: `${s.activity?.emoji ?? "⏱️"} ${s.activity?.name ?? ""} · ${fmt.format(new Date(s.started_at))}`,
+      seconds: s.focus_seconds,
+      manual: s.is_manual,
+      counted: countedIds.has(s.id),
+    });
+  }
+  return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name, "fr"));
 }
 
 function Bar({ ratio, label, className = "", muted = false }: { ratio: number; label: string; className?: string; muted?: boolean }) {

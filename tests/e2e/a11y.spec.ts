@@ -24,6 +24,7 @@ const PAGES = [
   "/sessions",
   "/sessions/new",
   "/profile",
+  "/shop",
   "/settings",
   "/settings/activities",
 ];

@@ -484,6 +484,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          accent: string
           avatar_color: string
           avatar_url: string | null
           bio: string
@@ -507,6 +508,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          accent?: string
           avatar_color?: string
           avatar_url?: string | null
           bio?: string
@@ -529,6 +531,7 @@ export type Database = {
           visibility?: Database["public"]["Enums"]["profile_visibility"]
         }
         Update: {
+          accent?: string
           avatar_color?: string
           avatar_url?: string | null
           bio?: string
@@ -779,11 +782,74 @@ export type Database = {
           },
         ]
       }
+      user_items: {
+        Row: {
+          acquired_at: string
+          id: string
+          item_id: string
+          price: number
+          used_on: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          acquired_at?: string
+          id?: string
+          item_id: string
+          price: number
+          used_on?: string | null
+          user_id: string
+        }
+        Update: {
+          acquired_at?: string
+          id?: string
+          item_id?: string
+          price?: number
+          used_on?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_items_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      admin_daily_stats: {
+        Args: { p_days: number; p_timezone: string }
+        Returns: {
+          active_users: number
+          coins_earned: number
+          coins_spent: number
+          day: string
+          focus_seconds: number
+          new_users: number
+          notif_failed: number
+          notif_sent: number
+          sessions: number
+        }[]
+      }
+      admin_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active_30d: number
+          active_7d: number
+          coins_spent_shop: number
+          coins_total: number
+          focus_7d: number
+          jokers_stock: number
+          jokers_used: number
+          members: number
+        }[]
+      }
       admin_user_stats: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -853,6 +919,15 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      shop_buy: {
+        Args: {
+          p_item: string
+          p_max_owned: number
+          p_price: number
+          p_user: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       activity_category:
@@ -872,6 +947,7 @@ export type Database = {
         | "challenge_win"
         | "adjustment"
         | "challenge_refund"
+        | "shop"
       friendship_status: "pending" | "accepted"
       notification_kind:
         | "timer"
@@ -1036,6 +1112,7 @@ export const Constants = {
         "challenge_win",
         "adjustment",
         "challenge_refund",
+        "shop",
       ],
       friendship_status: ["pending", "accepted"],
       notification_kind: [

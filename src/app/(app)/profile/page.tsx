@@ -1,6 +1,6 @@
 // Mon profil (vue) : carte, niveau, série, pièces et badges.
 import Link from "next/link";
-import { Settings, Shield, Target, Globe, Users } from "lucide-react";
+import { Settings, Shield, ShoppingBag, Target, Globe, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { UserAvatar } from "@/components/profile/user-avatar";
@@ -64,9 +64,16 @@ export default async function ProfilePage() {
         <p className="text-xs text-muted-foreground">
           {t("profile.memberSince", { date: since })}
         </p>
-        <Button asChild variant="outline">
-          <Link href="/settings">{t("profile.editProfile")}</Link>
-        </Button>
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button asChild variant="outline">
+            <Link href="/settings">{t("profile.editProfile")}</Link>
+          </Button>
+          <Button asChild variant="accent">
+            <Link href="/shop">
+              <ShoppingBag /> Boutique
+            </Link>
+          </Button>
+        </div>
       </section>
 
       <ProgressCard progress={progress} />

@@ -230,6 +230,8 @@ test.describe("défis", () => {
     try {
       await a.reload();
       const panel = a.getByTestId("admin-challenge-sessions").filter({ visible: true });
+      // Sessions regroupées par participant : on ouvre le groupe.
+      await panel.getByTestId("admin-participant").first().locator("summary").click();
       const box = panel.getByRole("checkbox");
       await expect(panel).toContainText("manuelle");
       await expect(box).not.toBeChecked();
@@ -238,8 +240,31 @@ test.describe("défis", () => {
       await a.reload();
       await expect(a.getByTestId("challenge-participant").filter({ visible: true })).toContainText("30 min");
 
-      await a.getByTestId("admin-challenge-sessions").filter({ visible: true }).getByRole("checkbox").uncheck();
+      const panel2 = a.getByTestId("admin-challenge-sessions").filter({ visible: true });
+      await panel2.getByTestId("admin-participant").first().locator("summary").click();
+      await panel2.getByRole("checkbox").uncheck();
       await expect.poll(counted).toBe(0);
+
+      // Recherche : un nom inconnu ne montre rien, l'activité retrouve la session.
+      await panel2.getByRole("searchbox").fill("zzz-introuvable");
+      await expect(panel2.getByText("Aucun résultat.")).toBeVisible();
+      await panel2.getByRole("searchbox").fill("");
+
+      // Ajouter une session pour le participant (il y a 3 h, 20 min), comptée tout de suite.
+      const at = new Date(Date.now() - 3 * 3600_000);
+      const part = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", ...o }).format(at);
+      await panel2.getByRole("button", { name: /Ajouter une session pour/ }).click();
+      const dialog = a.getByRole("dialog");
+      await dialog.getByLabel("Date").fill(part({ year: "numeric", month: "2-digit", day: "2-digit" }));
+      await dialog.getByLabel("Début").fill(part({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }));
+      await dialog.getByLabel("Heures").fill("0");
+      await dialog.getByLabel("Minutes").fill("20");
+      await expect(dialog.getByRole("checkbox", { name: /Compter pour/ })).toBeChecked();
+      await dialog.getByRole("button", { name: "Ajouter la session" }).click();
+      await expect(dialog).toHaveCount(0);
+      await expect.poll(counted).toBe(1);
+      const { data: added } = await db().from("sessions").select("note, is_manual, focus_seconds").eq("user_id", alice.id).eq("focus_seconds", 1200);
+      expect(added).toEqual([{ note: "Ajoutée par l'admin", is_manual: true, focus_seconds: 1200 }]);
     } finally {
       await db().from("profiles").update({ role: "user" }).eq("id", alice.id);
       await db().from("sessions").delete().eq("id", s!.id);

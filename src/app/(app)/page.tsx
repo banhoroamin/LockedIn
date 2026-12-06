@@ -72,7 +72,7 @@ export default async function HomePage() {
           </li>
           <li>
             <Link
-              href="/profile"
+              href="/shop"
               className="flex items-center gap-1.5 hover:text-primary"
               aria-label={t("progress.homeCoins", { n: progress.balance })}
             >

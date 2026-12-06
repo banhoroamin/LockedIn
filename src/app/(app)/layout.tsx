@@ -5,6 +5,7 @@ import { countIncomingRequests } from "@/lib/friends/queries";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
 import { OfflineBanner } from "@/components/feedback/offline-banner";
+import { AccentStyle } from "@/components/layout/accent-style";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireProfile(); // redirige vers /login ou /onboarding si besoin
@@ -12,6 +13,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="pt-safe flex flex-1 flex-col">
+      <AccentStyle accent={profile.accent} />
       <OfflineBanner />
       {/* pb-28 : espace pour ne pas cacher le contenu sous la barre du bas */}
       <main className="mx-auto w-full max-w-lg flex-1 px-4 pt-4 pb-28">{children}</main>

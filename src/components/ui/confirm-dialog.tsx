@@ -20,6 +20,7 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   onConfirm,
+  confirmVariant = "destructive",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -27,6 +28,8 @@ export function ConfirmDialog({
   description?: string;
   confirmLabel: string;
   onConfirm: () => void;
+  /** « destructive » (supprimer…) ou « default » (acheter, valider…). */
+  confirmVariant?: "destructive" | "default" | "accent";
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -40,7 +43,7 @@ export function ConfirmDialog({
             {t("common.cancel")}
           </Button>
           <Button
-            variant="destructive"
+            variant={confirmVariant}
             onClick={() => {
               onOpenChange(false);
               onConfirm();

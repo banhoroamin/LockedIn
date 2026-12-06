@@ -15,20 +15,29 @@ export type Streak = {
   todayDone: boolean; // objectif du jour déjà atteint ?
 };
 
-export function computeStreak(daily: Map<string, number>, today: string, goalSeconds: number): Streak {
+export function computeStreak(
+  daily: Map<string, number>,
+  today: string,
+  goalSeconds: number,
+  // Jours protégés par un joker de série : ils ne cassent pas la série mais ne l'allongent pas.
+  frozen: ReadonlySet<string> = new Set(),
+): Streak {
   const ok = (day: string) => (daily.get(day) ?? 0) >= goalSeconds;
   const todayDone = ok(today);
 
   let current = 0;
-  for (let day = todayDone ? today : addDays(today, -1); ok(day); day = addDays(day, -1)) current++;
+  for (let day = todayDone ? today : addDays(today, -1); ok(day) || frozen.has(day); day = addDays(day, -1)) {
+    if (ok(day)) current++;
+  }
 
-  // Meilleure série : on parcourt les jours validés dans l'ordre.
-  const days = [...daily.keys()].filter((d) => d <= today && ok(d)).sort();
+  // Meilleure série : on parcourt les jours validés (et protégés) dans l'ordre.
+  const days = [...new Set([...[...daily.keys()].filter(ok), ...frozen])].filter((d) => d <= today).sort();
   let best = 0;
   let run = 0;
   let prev: string | null = null;
   for (const d of days) {
-    run = prev !== null && addDays(prev, 1) === d ? run + 1 : 1;
+    if (prev === null || addDays(prev, 1) !== d) run = 0;
+    if (ok(d)) run++;
     best = Math.max(best, run);
     prev = d;
   }

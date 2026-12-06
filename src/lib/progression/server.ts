@@ -15,6 +15,7 @@ import {
   type Streak,
 } from "@/lib/domain/progression";
 import { addDays, localDateKey } from "@/lib/domain/time";
+import { jokersToUse, STREAK_FREEZE, type Joker } from "@/lib/domain/shop";
 import type { Profile } from "@/types/database";
 
 type Client = ReturnType<typeof createAdminClient> | Awaited<ReturnType<typeof createClient>>;
@@ -37,9 +38,42 @@ export async function getStreak(
   now: Date,
   extra?: { day: string; seconds: number }, // session pas encore enregistrée comme terminée
 ): Promise<Streak> {
-  const daily = await dailyFocus(db, profile, now);
+  const [daily, jokers] = await Promise.all([dailyFocus(db, profile, now), streakJokers(profile)]);
   if (extra) daily.set(extra.day, (daily.get(extra.day) ?? 0) + extra.seconds);
-  return computeStreak(daily, localDateKey(now, profile.timezone), profile.daily_goal_minutes * 60);
+  const today = localDateKey(now, profile.timezone);
+  const goal = profile.daily_goal_minutes * 60;
+  const frozen = new Set(jokers.used);
+
+  // Un jour vient d'être raté et des jokers sont en réserve : on les utilise maintenant.
+  const toUse = jokersToUse((d) => (daily.get(d) ?? 0) >= goal, frozen, today, jokers.available);
+  if (toUse.length > 0) {
+    const admin = createAdminClient();
+    for (const j of toUse) {
+      // « used_on is null » + index unique (user_id, used_on) : sans risque si deux pages
+      // se chargent en même temps (le 2e essai échoue, le jour reste protégé une seule fois).
+      const { error } = await admin.from("user_items").update({ used_on: j.day }).eq("id", j.id).is("used_on", null);
+      if (!error || error.code === "23505") frozen.add(j.day);
+      else console.error(error);
+    }
+  }
+  return computeStreak(daily, today, goal, frozen);
+}
+
+/** Jokers de série : jours déjà protégés et jokers en réserve (avec leur jour d'achat). */
+async function streakJokers(profile: ProfileLite): Promise<{ used: string[]; available: Joker[] }> {
+  const { data, error } = await createAdminClient()
+    .from("user_items")
+    .select("id, acquired_at, used_on")
+    .eq("user_id", profile.id)
+    .eq("item_id", STREAK_FREEZE);
+  if (error) throw error;
+  const rows = data ?? [];
+  return {
+    used: rows.flatMap((r) => (r.used_on ? [r.used_on] : [])),
+    available: rows
+      .filter((r) => !r.used_on)
+      .map((r) => ({ id: r.id, since: localDateKey(new Date(r.acquired_at), profile.timezone) })),
+  };
 }
 
 async function badgeStats(db: Client, userId: string) {
