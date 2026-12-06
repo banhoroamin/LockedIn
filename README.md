@@ -4,7 +4,7 @@ Application de suivi du temps de concentration, sociale et gamifiée, pour un pe
 Progressive Web App (installable sur iPhone et Android), **sans paywall, sans pub, sans paiement**.
 
 **Stack** : Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · shadcn/ui · Supabase (Postgres, Auth, Realtime, Storage, pg_cron) · Recharts · Vitest · Playwright.
-**Hébergement** : Vercel (gratuit) + Supabase (gratuit).
+**Hébergement** : Vercel (gratuit) + Supabase (gratuit). En ligne : https://lockedin-focus.vercel.app
 
 ---
 

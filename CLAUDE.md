@@ -58,7 +58,10 @@ l'installation, les règles des pièces et la roadmap ; ce fichier garde ce qui 
   La copie cachée de `loading.tsx` provoque des « strict mode violation » : toujours `.filter({ visible: true })` sur les `getByText` / `getByTestId`.
 - Test sur iPhone en Wi-Fi : `allowedDevOrigins` dans `next.config.ts` (http, donc pas d'installation PWA ni de notifications).
 
-## À faire plus tard
-- Déploiement Vercel (guidé, l'utilisateur veut le faire plus tard) : remplir `INVITE_CODE`, `ADMIN_EMAILS` et `CRON_SECRET`, ajouter l'URL Vercel dans Supabase.
-- Au déploiement : `VAPID_SUBJECT=https://<app>.vercel.app`, recopier les clés VAPID et `CRON_SECRET` dans Vercel, puis programmer `/api/cron/tick` chaque minute avec pg_cron + pg_net (SQL dans le README, Étape C point 7).
+## Production (déployée le 6 déc. 2026)
+- URL : **https://lockedin-focus.vercel.app** — projet Vercel `amin-s/lockedin`, relié au dépôt GitHub : chaque push sur `main` redéploie.
+- Fonctions Vercel à Londres (`lhr1` dans `vercel.json`), comme Supabase (`eu-west-2`).
+- Variables : envoyées depuis `.env.local` avec `printf '%s' "$v" | npx vercel env add NOM production` (jamais affichées). Une variable `NEXT_PUBLIC_*` modifiée → redéployer (`npx vercel redeploy <url> --target production`).
+- Job chaque minute : pg_cron `lockedin-tick` → `/api/cron/tick` (secret dans le coffre-fort Supabase `cron_secret`). Vérifier : `cron.job_run_details`, `net._http_response`.
+- Écrire sur la base en ligne avec `supabase db query --remote` demande `--yes` : toujours demander l'accord de l'utilisateur avant.
 - Seul compte réel : `lychaos` (admin).
