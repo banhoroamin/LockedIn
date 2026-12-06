@@ -36,8 +36,9 @@ export function ProgressRing({
               strokeDashoffset={c * (1 - p)}
               style={{ transition: "stroke-dashoffset 1s linear" }}
             />
-            {/* Le point tourne avec l'arc : on fait pivoter un groupe autour du centre */}
+            {/* Le point tourne avec l'arc : on fait pivoter un groupe autour du centre (caché à 0) */}
             <g
+              opacity={p > 0 ? 1 : 0}
               style={{
                 transform: `rotate(${p * 360}deg)`,
                 transformOrigin: "50% 50%",

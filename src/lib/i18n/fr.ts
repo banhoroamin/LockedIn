@@ -280,7 +280,6 @@ export const fr = {
     goalDaysValue: "{n} / {total} j",
     previousTotal: "Période précédente : {time}",
     empty: "Aucune session sur cette période.",
-    emptyTitle: "Rien à compter… pour l'instant",
     chartTitle: "Temps de focus",
     chartAria: "Graphique du temps de focus : {total} au total",
     goalLine: "Pointillés : ton objectif de {n} min / jour",

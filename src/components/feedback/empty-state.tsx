@@ -9,6 +9,7 @@ export function EmptyState({
   text,
   action,
   compact = false,
+  bare = false,
   className,
 }: {
   icon?: LucideIcon;
@@ -16,12 +17,14 @@ export function EmptyState({
   text?: string;
   action?: React.ReactNode;
   compact?: boolean; // version plus petite, à l'intérieur d'une carte ou d'une section
+  bare?: boolean; // sans cadre en pointillés (ex. classement)
   className?: string;
 }) {
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-3 rounded-sm border border-dashed text-center",
+        "flex flex-col items-center gap-3 text-center",
+        !bare && "rounded-sm border border-dashed",
         "animate-in fade-in duration-300",
         compact ? "px-4 py-5" : "px-6 py-10",
         className,

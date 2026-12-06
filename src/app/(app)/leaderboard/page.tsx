@@ -96,6 +96,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/lead
 
       {scope === "friends" && rows.length <= 1 ? (
         <EmptyState
+          bare
           icon={Trophy}
           title={t("leaderboard.noFriendsTitle")}
           text={t("leaderboard.noFriends")}
@@ -108,7 +109,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/lead
           }
         />
       ) : !anyTime ? (
-        <EmptyState compact icon={Trophy} title={t("leaderboard.nobodyYet")} />
+        <EmptyState bare compact icon={Trophy} title={t("leaderboard.nobodyYet")} />
       ) : (
         <ol className="space-y-2" aria-label={t("leaderboard.title")}>
           {rows.map((r) => {
