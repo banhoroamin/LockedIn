@@ -206,6 +206,7 @@ tests/unit, tests/e2e    tests Vitest et Playwright
 
 Les pièces sont une monnaie fictive, **sans aucun lien avec de l'argent réel**.
 
+- 100 pièces offertes à l'inscription (une seule fois, à la fin de la création du profil).
 - 24 pièces pour 45 min de focus sans interruption (proportionnel à la durée).
 - Les pauses prévues d'un Pomodoro sont gratuites ; seules les pauses manuelles comptent.
 - Pause < 15 s ignorée. 1re pause gratuite, puis −5 % par pause, plancher à 75 % (18 pièces / 45 min).

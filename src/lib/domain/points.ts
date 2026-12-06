@@ -12,6 +12,10 @@
 //   • Arrondi à l'entier le plus proche.
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Pièces offertes une seule fois, à la fin de l'inscription (ligne « adjustment », note « bienvenue »). */
+export const WELCOME_COINS = 100;
+export const WELCOME_NOTE = "bienvenue";
+
 export const POINTS_RULES = {
   coinsPerReference: 24,
   referenceSeconds: 45 * 60,

@@ -24,6 +24,7 @@ l'installation, les règles des pièces et la roadmap ; ce fichier garde ce qui 
   - Utilitaires : `title-serif` (h1), `label-caps` (intitulés de section), `figure-serif` ; bouton `default` = encre, `accent` = orange, `outline` = contour encre ; onglets soulignés.
   - Écrans vides : toujours `EmptyState` (`src/components/feedback/empty-state.tsx`) ; apparition des pages dans `src/app/(app)/template.tsx` (animations coupées si « Réduire les animations »).
   - Récap : on affiche total, part « temps de focus », part « bonus de série » (`splitSessionCoins`), jamais la décote ni de pourcentage.
+- Pièces de bienvenue : 100, données par `completeOnboarding` (ligne `coin_ledger` reason `adjustment`, note `bienvenue`, une seule fois). Les comptes de test/démo, activés directement en base, n'en ont pas.
 - Pièces : voir « Règles du jeu » du README (24 pièces / 45 min, décote des pauses manuelles/strictes, pause < 15 s ignorée, bonus de série).
 - Pas de sons d'ambiance (roadmap v2).
 - Sessions : segments et pauses en JSONB sur la ligne `sessions` + colonne `version` (verrou optimiste) ; logique pure dans `src/lib/domain/timer.ts`.

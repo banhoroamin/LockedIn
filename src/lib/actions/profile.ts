@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentUser } from "@/lib/auth";
 import { profileSchema } from "@/lib/domain/profile";
+import { WELCOME_COINS, WELCOME_NOTE } from "@/lib/domain/points";
 import { SUPABASE_URL } from "@/lib/env";
 import { t } from "@/lib/i18n";
 import type { ActionState } from "./types";
@@ -84,6 +85,22 @@ export async function completeOnboarding(
       return { fieldErrors: { handle: t("profile.handleTaken") } };
     }
     return { error: error.message };
+  }
+
+  // 5. Cadeau de bienvenue : 100 pièces, une seule fois (on vérifie qu'il n'a pas déjà été donné).
+  const { data: gift } = await admin
+    .from("coin_ledger")
+    .select("id")
+    .eq("user_id", user.id)
+    .eq("reason", "adjustment")
+    .eq("note", WELCOME_NOTE)
+    .limit(1);
+  if ((gift ?? []).length === 0) {
+    const { error: giftError } = await admin
+      .from("coin_ledger")
+      .insert({ user_id: user.id, amount: WELCOME_COINS, reason: "adjustment", note: WELCOME_NOTE });
+    // Un cadeau raté ne doit pas bloquer l'inscription.
+    if (giftError) console.error("cadeau de bienvenue", giftError);
   }
 
   revalidatePath("/", "layout");
