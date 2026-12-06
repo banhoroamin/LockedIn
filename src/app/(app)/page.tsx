@@ -108,6 +108,7 @@ export default async function HomePage() {
             initialSnapshot={snapshot}
             activities={activities}
             pomodoroDefaults={pomodoroDefaultsOf(profile)}
+            isAdmin={profile.role === "admin"}
           />
         </CardContent>
       </Card>

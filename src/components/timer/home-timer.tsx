@@ -11,10 +11,12 @@ export function HomeTimer({
   initialSnapshot,
   activities,
   pomodoroDefaults,
+  isAdmin = false,
 }: {
   initialSnapshot: ActiveSessionSnapshot | null;
   activities: ActivityLite[];
   pomodoroDefaults: PomodoroConfig;
+  isAdmin?: boolean;
 }) {
   const [snapshot, setSnapshot] = useState(initialSnapshot);
 
@@ -23,6 +25,6 @@ export function HomeTimer({
     return <ActiveTimer key={snapshot.id} initial={snapshot} onEnded={() => setSnapshot(null)} />;
   }
   return (
-    <StartForm activities={activities} pomodoroDefaults={pomodoroDefaults} onStarted={setSnapshot} />
+    <StartForm activities={activities} pomodoroDefaults={pomodoroDefaults} isAdmin={isAdmin} onStarted={setSnapshot} />
   );
 }

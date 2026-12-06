@@ -23,10 +23,12 @@ const LAST_ACTIVITY_KEY = "lockedin:last-activity";
 export function StartForm({
   activities,
   pomodoroDefaults,
+  isAdmin = false,
   onStarted,
 }: {
   activities: ActivityLite[];
   pomodoroDefaults: PomodoroConfig;
+  isAdmin?: boolean;
   onStarted: (snapshot: ActiveSessionSnapshot) => void;
 }) {
   const [activityId, setActivityId] = useState(activities[0]?.id ?? "");
@@ -148,7 +150,10 @@ export function StartForm({
             className="flex w-full items-center justify-between text-sm"
           >
             <span>
-              {pomo.focus}/{pomo.short_break}/{pomo.long_break} min · {pomo.cycles} {t("timer.cycles").toLowerCase()}
+              {pomo.test_seconds
+                ? `🧪 ${pomo.test_seconds} s / ${pomo.test_seconds} s / ${pomo.test_seconds} s`
+                : `${pomo.focus}/${pomo.short_break}/${pomo.long_break} min`}{" "}
+              · {pomo.cycles} {t("timer.cycles").toLowerCase()}
             </span>
             <Settings2 className="size-4 text-muted-foreground" />
           </button>
@@ -186,6 +191,16 @@ export function StartForm({
                   onCheckedChange={(v) => setPomoField("auto_continue", v)}
                 />
               </label>
+              {isAdmin && (
+                // Admin : phases de 10 s pour tester les notifications sans attendre 10 min.
+                <label className="col-span-2 flex items-center justify-between text-sm">
+                  🧪 Mode test : phases de 10 s (admin)
+                  <Switch
+                    checked={Boolean(pomo.test_seconds)}
+                    onCheckedChange={(v) => setPomo((p) => ({ ...p, test_seconds: v ? 10 : undefined }))}
+                  />
+                </label>
+              )}
             </div>
           )}
         </div>

@@ -46,6 +46,7 @@ const pomodoroSchema = z.object({
   long_break: z.number().int().min(1).max(120),
   cycles: z.number().int().min(1).max(12),
   auto_continue: z.boolean(),
+  test_seconds: z.number().int().min(5).max(120).optional(), // mode test, réservé à l'admin
 });
 
 const startSchema = z.object({
@@ -86,6 +87,10 @@ export async function startSession(input: StartSessionInput): Promise<SessionAct
     getStrictModeSeconds(user.id),
   ]);
   if (!activity) return { ok: false, error: "invalid_activity" };
+  // Mode test (phases de quelques secondes) : admin seulement.
+  if (p.pomodoro?.test_seconds && (await getCurrentProfile())?.role !== "admin") {
+    return { ok: false, error: "invalid_input" };
+  }
 
   const state = startTimer({
     mode: p.mode,

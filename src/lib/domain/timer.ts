@@ -36,6 +36,8 @@ export type PomodoroConfig = {
   long_break: number;
   cycles: number; // nombre de blocs de focus avant une pause longue
   auto_continue: boolean;
+  /** Mode test (admin) : chaque phase dure ce nombre de SECONDES (pour tester les notifications). */
+  test_seconds?: number;
 };
 
 export const DEFAULT_POMODORO: PomodoroConfig = {
@@ -105,6 +107,7 @@ export function phaseKind(phase: PomodoroPhase | null): SegmentKind {
 }
 
 export function phaseDurationSeconds(cfg: PomodoroConfig, phase: PomodoroPhase): number {
+  if (cfg.test_seconds) return cfg.test_seconds;
   const minutes =
     phase === "focus" ? cfg.focus : phase === "short_break" ? cfg.short_break : cfg.long_break;
   return minutes * 60;

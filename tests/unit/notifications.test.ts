@@ -133,3 +133,12 @@ describe("ongoingNotice (notification « session en cours »)", () => {
     expect(ongoingNotice(pauseTimer(free, min(12)), min(13), "Europe/Paris")).toBeNull();
   });
 });
+
+describe("mode test (admin) : phases de quelques secondes", () => {
+  it("chaque phase dure test_seconds, et l'alerte tombe 10 s après le départ", () => {
+    const cfg = { ...DEFAULT_POMODORO, test_seconds: 10 };
+    const s = startTimer({ mode: "pomodoro", nowMs: T0, targetSeconds: null, pomodoro: cfg });
+    const alerts = upcomingTimerAlerts(s, T0, 3);
+    expect(alerts.map((a) => (a.at - T0) / 1000)).toEqual([10, 20, 30]);
+  });
+});
