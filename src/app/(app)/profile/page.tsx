@@ -1,4 +1,4 @@
-// Mon profil (vue) : carte, niveau, série, pièces et badges.
+// Mon profil (vue) : carte, niveau, série, pièces, personnalisation et badges.
 import Link from "next/link";
 import { Settings, Shield, ShoppingBag, Target, Globe, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,14 +7,20 @@ import { UserAvatar } from "@/components/profile/user-avatar";
 import { ProfileTitle } from "@/components/profile/profile-title";
 import { ProgressCard } from "@/components/progression/progress-card";
 import { BadgeGrid } from "@/components/progression/badge-grid";
+import { CustomizePanel } from "@/components/profile/customize-panel";
 import { requireProfile } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 import { getProgress } from "@/lib/progression/server";
 import { currentDate } from "@/lib/domain/time";
 import { t } from "@/lib/i18n";
 
 export default async function ProfilePage() {
   const profile = await requireProfile();
-  const progress = await getProgress(profile, profile.id, currentDate());
+  const db = await createClient();
+  const [progress, { data: items }] = await Promise.all([
+    getProgress(profile, profile.id, currentDate()),
+    db.from("user_items").select("item_id").eq("user_id", profile.id),
+  ]);
   const since = new Intl.DateTimeFormat("fr-FR", {
     month: "long",
     year: "numeric",
@@ -80,6 +86,17 @@ export default async function ProfilePage() {
       </section>
 
       <ProgressCard progress={progress} />
+      <CustomizePanel
+        owned={[...new Set((items ?? []).map((i) => i.item_id))]}
+        me={{ name: profile.display_name || profile.handle, avatarUrl: profile.avatar_url }}
+        equipped={{
+          accent: profile.accent,
+          title: profile.title,
+          frame: profile.avatar_frame,
+          effect: profile.recap_effect,
+          share: profile.share_theme,
+        }}
+      />
       <BadgeGrid owned={progress.badges.map((b) => b.badge_id)} />
     </div>
   );

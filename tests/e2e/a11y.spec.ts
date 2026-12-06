@@ -47,6 +47,7 @@ test.describe("accessibilité", () => {
   test.describe.configure({ mode: "serial", timeout: 120_000 });
 
   let user: { id: string; email: string };
+  let friend: { id: string; email: string } | undefined;
   const detailPages: string[] = []; // pages de détail créées pour ce compte
   test.beforeAll(async () => {
     user = await createTestUser();
@@ -92,9 +93,17 @@ test.describe("accessibilité", () => {
       joined_at: new Date().toISOString(),
     });
     detailPages.push(`/sessions/${session.id}`, `/sessions/${session.id}/recap`, `/challenges/${ch.id}`);
+    // un ami (sans session) : son profil, ses stats et le mode comparatif
+    friend = await createTestUser();
+    await db()
+      .from("friendships")
+      .insert({ requester_id: user.id, addressee_id: friend.id, status: "accepted", accepted_at: new Date().toISOString() });
+    const { data: fp } = await db().from("profiles").select("handle").eq("id", friend.id).single();
+    detailPages.push(`/u/${fp!.handle}`, `/u/${fp!.handle}/stats`, `/u/${fp!.handle}/stats?view=compare`);
   });
   test.afterAll(async () => {
     if (user) await deleteTestUser(user.id);
+    if (friend) await deleteTestUser(friend.id);
   });
 
   test("page de connexion", async ({ page }) => {

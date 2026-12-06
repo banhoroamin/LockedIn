@@ -3,7 +3,8 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { ChevronLeft, Lock, Target } from "lucide-react";
+import { ArrowLeftRight, ChartColumn, ChevronLeft, Lock, Target } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { UserAvatar } from "@/components/profile/user-avatar";
@@ -116,6 +117,21 @@ export default async function UserPage({ params }: PageProps<"/u/[handle]">) {
           </Badge>
         )}
         <FriendActions userId={card.id} name={name} relation={relation} friendshipId={link?.id} />
+        {full && (
+          // Stats détaillées et mode comparatif (seulement si je peux voir ce profil).
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button asChild variant="outline">
+              <Link href={`/u/${card.handle}/stats`}>
+                <ChartColumn /> {t("stats.seeStats")}
+              </Link>
+            </Button>
+            <Button asChild variant="accent">
+              <Link href={`/u/${card.handle}/stats?view=compare`}>
+                <ArrowLeftRight /> {t("stats.compare")}
+              </Link>
+            </Button>
+          </div>
+        )}
       </section>
       {details}
     </div>
