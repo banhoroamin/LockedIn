@@ -216,15 +216,79 @@
   55% { scale: 25; opacity: 0.85; }
   100% { scale: 30; opacity: 0; }
 }
-/* Un tampon qui s'écrase sur la page. */
-.lockedin-stamp {
+/* Tampon en 3D : il arrive de près de l'écran (gros, incliné), s'écrase sur la page,
+   rebondit un peu, puis repart vers nous et laisse son empreinte d'encre.
+   Les 4 éléments (scène, ombre, empreinte, tampon) partagent la même durée (3,2 s)
+   pour que les pourcentages des @keyframes correspondent au même instant :
+   ~36 % = le tampon touche la page, ~54 % = il se relève. */
+.lockedin-stamp-scene {
   translate: -50% -50%;
-  rotate: -12deg;
-  animation: lockedin-stamp 2.4s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+  perspective: 900px;
+  animation: lockedin-stamp-shake 3.2s linear both;
 }
-@keyframes lockedin-stamp {
-  0% { scale: 3; opacity: 0; }
-  18% { scale: 1; opacity: 1; }
-  80% { scale: 1; opacity: 1; }
-  100% { scale: 1; opacity: 0; }
+/* Petite secousse de la page au moment de l'impact. */
+@keyframes lockedin-stamp-shake {
+  0%, 35% { transform: none; }
+  37% { transform: translate(2px, 3px); }
+  39% { transform: translate(-2px, -1px); }
+  41% { transform: translate(1px, 1px); }
+  43%, 100% { transform: none; }
+}
+/* L'ombre du tampon sur la page : floue et pâle quand il est loin, nette quand il touche. */
+.lockedin-stamp-shadow {
+  animation: lockedin-stamp-shadow 3.2s ease-in-out both;
+}
+@keyframes lockedin-stamp-shadow {
+  0% { opacity: 0; scale: 2.4; filter: blur(24px); }
+  30% { opacity: 0.25; scale: 1.25; filter: blur(10px); }
+  36%, 54% { opacity: 0.4; scale: 1; filter: blur(4px); }
+  74%, 100% { opacity: 0; scale: 2.2; filter: blur(24px); }
+}
+/* L'empreinte : apparaît à l'impact (l'encre « bave » un peu puis se resserre),
+   reste affichée, puis s'efface. Le masque ajoute un grain pour faire « vrai tampon ». */
+.lockedin-stamp-print {
+  rotate: -8deg;
+  animation: lockedin-stamp-print 3.2s ease-out both;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@keyframes lockedin-stamp-print {
+  0%, 35.9% { opacity: 0; scale: 1.08; }
+  36% { opacity: 1; scale: 1.08; }
+  44% { opacity: 1; scale: 1; }
+  88% { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: 1; }
+}
+/* Le tampon lui-même. Il pivote autour du bas (sa face en caoutchouc) :
+   rotateX penche le haut vers nous, scale > 1 = plus près de l'écran. */
+.lockedin-stamp-tool {
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  animation: lockedin-stamp-tool 3.2s both;
+}
+@keyframes lockedin-stamp-tool {
+  0% {
+    opacity: 0;
+    transform: translateY(-38vh) rotateX(50deg) rotateZ(-24deg) scale(2.3);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1);
+  }
+  12% { opacity: 1; }
+  /* Temps d'élan : il ralentit juste au-dessus de la page… */
+  26% {
+    transform: translateY(-9vh) rotateX(28deg) rotateZ(-12deg) scale(1.3);
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6);
+  }
+  /* …puis s'écrase d'un coup. */
+  36% { transform: translateY(0) rotateX(6deg) rotateZ(-8deg) scale(1, 0.9); }
+  42% { transform: translateY(-4px) rotateX(10deg) rotateZ(-8deg) scale(1, 1.03); }
+  48%, 54% {
+    transform: translateY(0) rotateX(8deg) rotateZ(-8deg) scale(1);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.3);
+  }
+  /* Il se relève vers nous et disparaît. */
+  68% { opacity: 1; }
+  78%, 100% {
+    opacity: 0;
+    transform: translateY(-42vh) rotateX(45deg) rotateZ(-2deg) scale(2.2);
+  }
 }
