@@ -88,7 +88,7 @@ export default async function UserPage({ params }: PageProps<"/u/[handle]">) {
           </div>
         </div>
         <ProgressCard progress={progress} />
-        <BadgeGrid owned={progress.badges.map((b) => b.badge_id)} />
+        <BadgeGrid owned={progress.badges} stats={progress.badgeStats} />
         <section className="space-y-2">
           <h2 className="label-caps">{t("friends.recent")}</h2>
           <FeedList items={recent} me={me.id} now={now} />

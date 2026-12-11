@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  BADGE_FAMILIES,
   BADGES,
   computeStreak,
+  familyProgress,
   levelFromMinutes,
   minutesForLevel,
   newBadges,
@@ -83,5 +85,44 @@ describe("badges", () => {
   it("ne redonne pas un badge déjà obtenu", () => {
     const stats = { ...zero, timedSessions: 5, bestStreak: 7 };
     expect(newBadges(stats, ["first_session", "streak_3"]).map((b) => b.id)).toEqual(["streak_7"]);
+  });
+
+  it("les identifiants d'origine existent toujours (base + boutique)", () => {
+    const ids = new Set(BADGES.map((b) => b.id));
+    for (const id of ["first_session", "deep_focus", "marathon", "early_bird", "night_owl", "pomodoro_10",
+      "streak_3", "streak_7", "streak_30", "challenge_win", "hours_10", "hours_100"]) {
+      expect(ids.has(id), id).toBe(true);
+    }
+  });
+
+  it("paliers rangés du plus facile au plus dur, récompense croissante", () => {
+    for (const f of BADGE_FAMILIES) {
+      for (let i = 1; i < f.tiers.length; i++) {
+        expect(f.tiers[i].goal, f.id).toBeGreaterThan(f.tiers[i - 1].goal);
+        expect(f.tiers[i].reward, f.id).toBeGreaterThan(f.tiers[i - 1].reward);
+      }
+    }
+  });
+
+  it("plusieurs paliers d'un coup quand on les mérite tous", () => {
+    const stats = { ...zero, pomodoroSessions: 60 };
+    expect(newBadges(stats, []).map((b) => b.id)).toEqual(["pomodoro_10", "pomodoro_50"]);
+  });
+
+  it("progression vers le palier suivant", () => {
+    const hoursFamily = BADGE_FAMILIES.find((f) => f.id === "hours")!;
+    const p = familyProgress(hoursFamily, new Set(["hours_10"]), { ...zero, totalTimedSeconds: 50 * 3600 });
+    expect(p.best?.id).toBe("hours_10");
+    expect(p.next?.id).toBe("hours_100");
+    expect(p.ratio).toBeCloseTo(0.5);
+    expect(hoursFamily.format(p.value)).toBe("50 h");
+  });
+
+  it("famille terminée : plus de palier suivant, barre pleine", () => {
+    const streak = BADGE_FAMILIES.find((f) => f.id === "streak")!;
+    const p = familyProgress(streak, new Set(["streak_3", "streak_7", "streak_30"]), null);
+    expect(p.best?.tier).toBe("gold");
+    expect(p.next).toBeNull();
+    expect(p.ratio).toBe(1);
   });
 });

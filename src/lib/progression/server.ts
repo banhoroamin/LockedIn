@@ -5,7 +5,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import {
-  BADGE_REWARD,
+  badgeById,
   computeStreak,
   levelFromMinutes,
   newBadges,
@@ -91,8 +91,19 @@ async function badgeStats(db: Client, userId: string) {
   };
 }
 
+/** Nombre de défis gagnés (on lit les id et on compte : plus rapide qu'un comptage HEAD). */
+async function challengesWon(db: Client, userId: string): Promise<number> {
+  const { data } = await db
+    .from("challenge_participants")
+    .select("challenge_id")
+    .eq("user_id", userId)
+    .eq("is_winner", true)
+    .limit(100);
+  return data?.length ?? 0;
+}
+
 /**
- * Donne les badges nouvellement mérités (+10 pièces chacun) et les renvoie.
+ * Donne les badges nouvellement mérités (pièces selon le palier) et les renvoie.
  * Appelé après chaque fin de session et après un ajout manuel (badges de série).
  * Sans risque si appelé deux fois : les clés uniques empêchent les doublons.
  */
@@ -106,10 +117,10 @@ export async function awardBadges(
     badgeStats(admin, profile.id),
     getStreak(admin, profile, now),
     admin.from("user_badges").select("badge_id").eq("user_id", profile.id),
-    admin.from("challenge_participants").select("challenge_id").eq("user_id", profile.id).eq("is_winner", true).limit(10),
+    challengesWon(admin, profile.id),
   ]);
   if (owned.error) throw owned.error;
-  const all: BadgeStats = { ...stats, bestStreak: streak.best, challengesWon: wins.data?.length ?? 0 };
+  const all: BadgeStats = { ...stats, bestStreak: streak.best, challengesWon: wins };
   const fresh = newBadges(all, (owned.data ?? []).map((b) => b.badge_id));
   if (fresh.length === 0) return [];
 
@@ -126,7 +137,7 @@ export async function awardBadges(
     // Ces badges viennent d'être ajoutés : leurs pièces ne sont pas encore dans le registre
     // (et l'index unique du registre bloquerait de toute façon un doublon → code 23505).
     const { error: ledgerError } = await admin.from("coin_ledger").insert(
-      [...ids].map((id) => ({ user_id: profile.id, amount: BADGE_REWARD, reason: "badge" as const, badge_id: id })),
+      [...ids].map((id) => ({ user_id: profile.id, amount: badgeById(id)?.reward ?? 10, reason: "badge" as const, badge_id: id })),
     );
     if (ledgerError && ledgerError.code !== "23505") throw ledgerError;
   }
@@ -137,6 +148,8 @@ export type Progress = {
   streak: Streak;
   level: LevelInfo;
   badges: { badge_id: string; awarded_at: string }[];
+  /** Chiffres des badges (barres de progression). */
+  badgeStats: BadgeStats;
   balance: number | null; // null quand on regarde le profil de quelqu'un d'autre
 };
 
@@ -144,16 +157,18 @@ export type Progress = {
 export async function getProgress(profile: ProfileLite, viewerId: string, now: Date): Promise<Progress> {
   const db = await createClient();
   const isMe = profile.id === viewerId;
-  const [streak, stats, badges, balance] = await Promise.all([
+  const [streak, stats, badges, balance, wins] = await Promise.all([
     getStreak(db, profile, now),
     badgeStats(db, profile.id),
     db.from("user_badges").select("badge_id, awarded_at").eq("user_id", profile.id).order("awarded_at"),
     isMe ? db.rpc("coin_balance", { p_user: profile.id }) : Promise.resolve(null),
+    challengesWon(db, profile.id),
   ]);
   return {
     streak,
     level: levelFromMinutes(stats.totalTimedSeconds / 60),
     badges: badges.data ?? [],
+    badgeStats: { ...stats, bestStreak: streak.best, challengesWon: wins },
     balance: balance ? Number(balance.data ?? 0) : null,
   };
 }

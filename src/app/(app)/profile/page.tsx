@@ -97,7 +97,7 @@ export default async function ProfilePage() {
           share: profile.share_theme,
         }}
       />
-      <BadgeGrid owned={progress.badges.map((b) => b.badge_id)} />
+      <BadgeGrid owned={progress.badges} stats={progress.badgeStats} />
     </div>
   );
 }

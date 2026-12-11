@@ -5,7 +5,7 @@ import { canCreateTestUsers, createTestUser, deleteTestUser, signIn } from "./he
 // Étape 6 : série, bonus de pièces, badges, niveau.
 // On prépare 6 jours d'affilée (sessions ajoutées à la main, elles comptent pour la série)
 // + une session chronométrée de 65 min en cours, que l'on termine depuis l'interface :
-// → série de 7 jours → bonus +5 %, et 4 badges débloqués (+10 pièces chacun).
+// → série de 7 jours → bonus +5 %, et 4 badges débloqués (3 × 10 pièces + « Semaine parfaite », palier argent, 25).
 
 const db = () =>
   createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
@@ -81,7 +81,7 @@ test.describe("progression", () => {
     }
     await page.screenshot({ path: "test-results/progression-recap.png" });
 
-    // Pièces de la session (avec bonus) + 4 badges × 10.
+    // Pièces de la session (avec bonus) + badges : 10 + 10 + 10 + 25 (argent).
     const { data: session } = await db()
       .from("sessions")
       .select("coins_earned, streak_days")
@@ -90,7 +90,7 @@ test.describe("progression", () => {
       .single();
     expect(session!.streak_days).toBe(7);
     expect(session!.coins_earned).toBeGreaterThan(30);
-    const expected = String(session!.coins_earned + 40);
+    const expected = String(session!.coins_earned + 55);
 
     await page.goto("/");
     await expect(page.getByTestId("home-streak").filter({ visible: true })).toHaveText("7");
@@ -101,7 +101,13 @@ test.describe("progression", () => {
     await expect(card).toContainText("Niveau 2"); // 65 min chronométrées ≥ 60 min
     await expect(card.getByTestId("streak-value")).toHaveText("7 j");
     await expect(card.getByTestId("coin-balance")).toHaveText(expected);
-    await expect(page.getByRole("heading", { name: "Badges (4/12)" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Badges (4/25)" })).toBeVisible();
+    // Fiche de la famille « Série » : 2 paliers obtenus sur 3.
+    await page.getByTestId("badge").filter({ hasText: "Semaine parfaite" }).filter({ visible: true }).click();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet.getByTestId("badge-tier")).toHaveCount(3);
+    await expect(sheet.locator('[data-testid="badge-tier"][data-earned="true"]')).toHaveCount(2);
+    await expect(sheet).toContainText("Inarrêtable");
     await page.screenshot({ path: "test-results/progression-profile.png", fullPage: true });
   });
 });

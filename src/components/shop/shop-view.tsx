@@ -108,7 +108,7 @@ export function ShopView({
       const badge = badgeById(item.requiresBadge);
       return (
         <span className="flex items-center gap-1 text-right text-xs text-muted-foreground">
-          <Lock className="size-3.5 shrink-0" aria-hidden /> Badge {badge?.emoji} {badge?.name}
+          <Lock className="size-3.5 shrink-0" aria-hidden /> Badge « {badge?.name} »
         </span>
       );
     }

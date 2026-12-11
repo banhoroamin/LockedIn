@@ -9,7 +9,8 @@ import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { rowToState } from "@/lib/sessions/server";
 import { splitSessionCoins } from "@/lib/domain/points";
-import { BADGE_REWARD, badgeById } from "@/lib/domain/progression";
+import { TIER_LABEL, badgeById } from "@/lib/domain/progression";
+import { BadgeMedal } from "@/components/progression/badge-medal";
 import { getSessionBadges } from "@/lib/progression/server";
 import { getRecapChallenges } from "@/lib/challenges/queries";
 import { RecapChallenges } from "@/components/challenges/recap-challenges";
@@ -122,12 +123,19 @@ export default async function RecapPage({ params }: PageProps<"/sessions/[id]/re
                 className="animate-in fade-in slide-in-from-bottom-2 flex items-center gap-2 rounded-sm border bg-card p-3 duration-300 fill-mode-both"
                 style={{ animationDelay: `${150 + i * 120}ms` }}
               >
-                <span className="text-2xl" aria-hidden>
-                  {b.emoji}
-                </span>
+                {/* la médaille « tombe » en place, un peu après la carte */}
+                <BadgeMedal
+                  icon={b.icon}
+                  tier={b.tier}
+                  earned
+                  size={44}
+                  className="lockedin-medal"
+                  style={{ animationDelay: `${300 + i * 120}ms` }}
+                />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">{b.name}</p>
-                  <p className="text-xs text-coin">+{BADGE_REWARD}</p>
+                  {b.tier !== "unique" && <p className="text-xs text-muted-foreground">{TIER_LABEL[b.tier]}</p>}
+                  <p className="text-xs text-coin">+{b.reward}</p>
                 </div>
               </li>
             ))}
