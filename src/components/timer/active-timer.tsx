@@ -31,7 +31,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { ProgressRing } from "./progress-ring";
+import { ActivityToken } from "@/components/activities/activity-icon";
+import { DialArcPath, DialBody, DialKnob } from "./dial";
 import { useSessionTimer } from "@/hooks/use-session-timer";
 import { formatClock, formatDuration } from "@/lib/domain/time";
 import { notificationsSupported } from "@/lib/alarm";
@@ -45,6 +46,8 @@ const PHASE_LABEL: Record<PomodoroPhase, string> = {
   short_break: t("timer.phaseShortBreak"),
   long_break: t("timer.phaseLongBreak"),
 };
+
+const BIG = "h-14 flex-1 rounded-[1.35rem]";
 
 export function ActiveTimer({
   initial,
@@ -82,26 +85,39 @@ export function ActiveTimer({
     <div className={cn("flex flex-col items-center gap-5", isFocus && "gap-8")}>
       {/* Activité + note */}
       <div className="flex flex-col items-center gap-1 text-center">
-        <span className="font-serif text-3xl italic">
-          <span aria-hidden className="mr-2 not-italic">
-            {snapshot.activity.emoji}
-          </span>
+        <span className="flex items-center gap-3 font-serif text-2xl">
+          <ActivityToken emoji={snapshot.activity.emoji} color={snapshot.activity.color} selected className="size-11" />
           {snapshot.activity.name}
         </span>
         {snapshot.note && <p className="max-w-xs text-sm text-muted-foreground">{snapshot.note}</p>}
       </div>
 
-      <ProgressRing progress={progress} color={ringColor} size={isFocus ? 300 : 270}>
+      <DialBody
+        className={isFocus ? "size-[min(82vw,42dvh,20rem)]" : "size-[clamp(13rem,30dvh,18rem)]"}
+        ring={
+          <>
+            {progress !== null && (
+              <DialArcPath length={Math.min(1, Math.max(0, progress)) * 100} color={ringColor} animated />
+            )}
+            {/* Avec un objectif, le bouton suit l'arc ; sans limite, il fait un tour par minute */}
+            <DialKnob
+              degrees={progress !== null ? Math.min(1, Math.max(0, progress)) * 360 : Math.floor(view.focusSeconds) * 6}
+              color={ringColor}
+              animated
+            />
+          </>
+        }
+      >
         {isPomodoro && (
           // aria-live : les lecteurs d'écran annoncent le changement de phase (jamais chaque seconde)
-          <span aria-live="polite" className={cn("label-caps", view.isBreak ? "text-success" : "text-primary")}>
+          <span aria-live="polite" className={cn("mb-1 text-[13px] font-semibold", view.isBreak ? "text-success" : "text-primary")}>
             {PHASE_LABEL[phase]}
           </span>
         )}
         <span
           className={cn(
-            "font-serif font-light tracking-tight tabular-nums",
-            isFocus ? "text-7xl" : "text-6xl",
+            "font-serif leading-none font-light tracking-tight tabular-nums",
+            mainSeconds >= 3600 ? "text-[14cqw]" : "text-[19cqw]", // « 1:02:03 » prend plus de place
             state.status === "paused" && "text-muted-foreground",
           )}
           aria-live="off"
@@ -120,7 +136,7 @@ export function ActiveTimer({
                 ? t("timer.targetLabel", { time: formatDuration(state.target_seconds) })
                 : " "}
         </span>
-      </ProgressRing>
+      </DialBody>
 
       {isPomodoro && (
         <p className="text-sm text-muted-foreground">
@@ -134,16 +150,16 @@ export function ActiveTimer({
       {/* Boutons principaux */}
       <div className="flex w-full max-w-sm gap-3">
         {state.status === "running" ? (
-          <Button size="lg" className="flex-1" onClick={timer.pause} disabled={pending}>
+          <Button size="lg" className={BIG} onClick={timer.pause} disabled={pending}>
             <Pause /> {t("timer.pause")}
           </Button>
         ) : (
-          <Button size="lg" variant="accent" className="flex-1" onClick={timer.resume} disabled={pending}>
+          <Button size="lg" variant="accent" className={cn(BIG, "domed")} onClick={timer.resume} disabled={pending}>
             <Play />
             {waitingNext ? t("timer.startNext", { phase: PHASE_LABEL[phase] }) : t("timer.resume")}
           </Button>
         )}
-        <Button size="lg" variant="outline" className="flex-1" onClick={timer.finish} disabled={pending}>
+        <Button size="lg" variant="outline" className={cn(BIG, "raised border-transparent bg-raised")} onClick={timer.finish} disabled={pending}>
           <Check /> {t("timer.finish")}
         </Button>
       </div>

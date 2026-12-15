@@ -23,6 +23,7 @@ import {
 } from "@/lib/actions/activities";
 import { useFormAction } from "@/hooks/use-form-action";
 import { COLOR_PALETTE } from "@/lib/domain/profile";
+import { ACTIVITY_ICONS, ActivityToken } from "@/components/activities/activity-icon";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -38,7 +39,6 @@ const CATEGORIES: ActivityCategory[] = [
   "creative",
   "other",
 ];
-const EMOJI_SUGGESTIONS = ["📚", "💼", "📖", "🏋️", "💻", "🎨", "🎸", "🧘", "✍️", "🧪", "🗣️", "🎯"];
 
 export function ActivitiesManager({ activities }: { activities: Activity[] }) {
   const active = activities.filter((a) => !a.archived_at);
@@ -94,12 +94,7 @@ function ActivityRow({ activity }: { activity: Activity }) {
 
   return (
     <li className="flex items-center gap-3 rounded-sm border bg-card p-3">
-      <span
-        className="flex size-10 shrink-0 items-center justify-center rounded-lg text-xl"
-        style={{ backgroundColor: `${activity.color}26` }}
-      >
-        {activity.emoji}
-      </span>
+      <ActivityToken emoji={activity.emoji} color={activity.color} className="size-11" />
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{activity.name}</p>
         <p className="text-xs text-muted-foreground">
@@ -190,18 +185,18 @@ function ActivityDialog({
           </div>
           <FieldError message={state.fieldErrors?.name} />
 
-          <div className="flex flex-wrap gap-1.5">
-            {EMOJI_SUGGESTIONS.map((e) => (
+          {/* Chaque icône enregistre l'emoji correspondant (voir ActivityIcon) */}
+          <div className="grid grid-cols-6 justify-items-center gap-2">
+            {ACTIVITY_ICONS.map((a) => (
               <button
-                key={e}
+                key={a.emoji}
                 type="button"
-                onClick={() => setEmoji(e)}
-                className={cn(
-                  "rounded-md p-1.5 text-xl hover:bg-muted",
-                  emoji === e && "bg-muted",
-                )}
+                aria-label={a.label}
+                aria-pressed={emoji === a.emoji}
+                onClick={() => setEmoji(a.emoji)}
+                className="rounded-full"
               >
-                {e}
+                <ActivityToken emoji={a.emoji} color={color} selected={emoji === a.emoji} className="size-11" />
               </button>
             ))}
           </div>

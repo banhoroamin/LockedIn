@@ -15,9 +15,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="pt-safe flex flex-1 flex-col">
       <AccentStyle accent={profile.accent} />
       <OfflineBanner />
-      {/* pb-28 : espace pour ne pas cacher le contenu sous la barre du bas */}
-      <main className="mx-auto w-full max-w-lg flex-1 px-4 pt-4 pb-28">{children}</main>
-      <div className="fixed inset-x-0 bottom-20 z-30 mx-auto max-w-lg">
+      {/* pb-32 : espace pour ne pas cacher le contenu sous la barre du bas */}
+      <main className="mx-auto w-full max-w-lg flex-1 px-4 pt-4 pb-32">{children}</main>
+      <div className="fixed inset-x-0 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom)-0.5rem)+4.25rem)] z-30 mx-auto max-w-lg">
         <InstallPrompt />
       </div>
       <BottomNav friendRequests={friendRequests} />

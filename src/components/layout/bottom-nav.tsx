@@ -1,6 +1,6 @@
 "use client";
 
-// Barre de navigation fixée en bas de l'écran (style application mobile).
+// Barre de navigation flottante, fixée en bas de l'écran (style application mobile).
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BarChart3, Home, Swords, User, Users } from "lucide-react";
@@ -20,9 +20,9 @@ export function BottomNav({ friendRequests = 0 }: { friendRequests?: number }) {
   return (
     <nav
       aria-label="Navigation principale"
-      className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 backdrop-blur"
+      className="raised fixed inset-x-3 bottom-[max(0.75rem,calc(env(safe-area-inset-bottom)-0.5rem))] z-40 mx-auto max-w-lg rounded-[1.6rem] bg-raised"
     >
-      <ul className="mx-auto flex max-w-lg">
+      <ul className="flex px-1">
         {ITEMS.map(({ href, label, icon: Icon }) => {
           const active =
             href === "/" ? pathname === "/" : pathname.startsWith(href) ||

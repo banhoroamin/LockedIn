@@ -20,8 +20,14 @@ test.describe("chrono et historique", () => {
     await signIn(page, user.email);
     await expect(page.getByRole("button", { name: "Démarrer" })).toBeVisible();
 
+    // Cadran : réglable au clavier (5 min par cran) ; la durée devient l'objectif de la session.
+    const dial = page.getByRole("slider");
+    await dial.press("ArrowRight");
+    await dial.press("ArrowRight");
+    await expect(dial).toHaveAttribute("aria-valuetext", "10 min");
     await page.getByRole("button", { name: "Démarrer" }).click();
     await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+    await expect(page.getByText("Objectif : 10 min").filter({ visible: true })).toBeVisible();
 
     await page.getByRole("button", { name: "Pause" }).click();
     await expect(page.getByText("En pause")).toBeVisible();

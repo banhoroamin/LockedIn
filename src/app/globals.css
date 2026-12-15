@@ -16,6 +16,9 @@
   --color-soft-foreground: var(--soft-foreground);
   --color-success: var(--success);
   --color-coin: var(--coin);
+  --color-raised: var(--raised);
+  --color-sunk: var(--sunk);
+  --color-sky-ink: var(--sky-ink);
   --color-bronze: var(--bronze);
   --color-silver: var(--silver);
   --color-gold: var(--gold);
@@ -86,6 +89,19 @@
   --bronze: #8c5a2b;
   --silver: #6f757c;
   --gold: #a07818;
+  /* relief : surfaces en bosse (raised) et en creux (sunk) */
+  --raised: #fbf8f2;
+  --sunk: #e7decd;
+  --shadow-raised: inset 0 1px 0 #fffefb, inset 0 -1px 0 rgb(94 72 40 / 8%), 0 1px 2px rgb(94 72 40 / 16%), 0 10px 22px -8px rgb(94 72 40 / 30%);
+  --shadow-sunk: inset 0 2px 5px rgb(94 72 40 / 22%), inset 0 -1px 0 #fffdf8;
+  /* ciel de l'accueil (lever / coucher de soleil) */
+  --sky-top: #eb9c69;
+  --sky-low: #fbe0bd;
+  --sky-ink: #2a140a;
+  --sun: #fff4d8;
+  --hill-1: #d58a5e;
+  --hill-2: #a35a3b;
+  --hill-3: #6c3a28;
   --chart-1: #b13a0a;
   --chart-2: #1b1a17;
   --chart-3: #6b6558;
@@ -129,6 +145,17 @@
   --bronze: #d08a55;
   --silver: #c3c8ce;
   --gold: #e6bd52;
+  --raised: #25211a;
+  --sunk: #0f0d0a;
+  --shadow-raised: inset 0 1px 0 rgb(255 240 215 / 10%), 0 1px 2px rgb(0 0 0 / 60%), 0 12px 24px -8px rgb(0 0 0 / 80%);
+  --shadow-sunk: inset 0 2px 6px rgb(0 0 0 / 75%), inset 0 -1px 0 rgb(255 240 215 / 7%);
+  --sky-top: #1b2342;
+  --sky-low: #8b4a42;
+  --sky-ink: #fbf1e0;
+  --sun: #ffd9a0;
+  --hill-1: #5b323b;
+  --hill-2: #38212b;
+  --hill-3: #21161a;
   --chart-1: #f0773c;
   --chart-2: #f1ebdf;
   --chart-3: #a69e8e;
@@ -181,6 +208,21 @@
   font-weight: 400;
   letter-spacing: -0.01em;
   font-variant-numeric: lining-nums;
+}
+
+/* Relief : bouton ou carte en bosse, réglage en creux, gros bouton d'action bombé. */
+@utility raised {
+  box-shadow: var(--shadow-raised);
+}
+@utility sunk {
+  box-shadow: var(--shadow-sunk);
+}
+@utility domed {
+  background-image: linear-gradient(rgb(255 255 255 / 12%), transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 30%),
+    inset 0 -2px 0 rgb(0 0 0 / 16%),
+    0 14px 24px -10px color-mix(in srgb, var(--primary) 75%, transparent);
 }
 
 /* Zones de sécurité iPhone (encoche, barre d'accueil) quand l'app est installée. */

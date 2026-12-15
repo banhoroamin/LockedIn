@@ -25,6 +25,14 @@ export function HomeTimer({
     return <ActiveTimer key={snapshot.id} initial={snapshot} onEnded={() => setSnapshot(null)} />;
   }
   return (
-    <StartForm activities={activities} pomodoroDefaults={pomodoroDefaults} isAdmin={isAdmin} onStarted={setSnapshot} />
+    <StartForm
+      activities={activities}
+      pomodoroDefaults={pomodoroDefaults}
+      isAdmin={isAdmin}
+      onStarted={(s) => {
+        setSnapshot(s);
+        window.scrollTo({ top: 0 }); // le chrono apparaît en haut : on y remonte
+      }}
+    />
   );
 }
