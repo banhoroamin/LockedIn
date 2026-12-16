@@ -389,6 +389,7 @@ export const fr = {
     },
   },
   leaderboard: {
+    period: "Période",
     title: "Classement",
     open: "Classement",
     friends: "Amis",

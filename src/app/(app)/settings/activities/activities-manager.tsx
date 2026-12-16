@@ -93,7 +93,7 @@ function ActivityRow({ activity }: { activity: Activity }) {
   }
 
   return (
-    <li className="flex items-center gap-3 rounded-sm border bg-card p-3">
+    <li className="flex items-center gap-3 surface p-3">
       <ActivityToken emoji={activity.emoji} color={activity.color} className="size-11" />
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{activity.name}</p>
@@ -101,7 +101,6 @@ function ActivityRow({ activity }: { activity: Activity }) {
           {t(`activities.categories.${activity.category}`)}
         </p>
       </div>
-      <span className="size-3 rounded-full" style={{ backgroundColor: activity.color }} />
       {!isArchived && (
         <ActivityDialog
           activity={activity}

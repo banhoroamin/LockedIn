@@ -9,10 +9,10 @@ const buttonVariants = cva(
     variants: {
       variant: {
         // Design Papier : bouton principal à l'encre (noir sur papier, crème en mode sombre)
-        default: "bg-foreground text-background hover:bg-foreground/85",
-        accent: "bg-primary text-primary-foreground hover:bg-primary/85",
+        default: "bg-foreground text-background shadow-(--shadow-button) hover:bg-foreground/85",
+        accent: "bg-primary text-primary-foreground shadow-(--shadow-button) hover:bg-primary/85",
         outline:
-          "border-foreground/80 bg-transparent hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
+          "bg-raised shadow-(--shadow-surface) hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
@@ -26,7 +26,7 @@ const buttonVariants = cva(
           "h-10 gap-1.5 px-4 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         xs: "h-6 gap-1 rounded-full px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
         sm: "h-8 gap-1 rounded-full px-3 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-12 gap-2 px-5 text-base font-semibold has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        lg: "h-13 rounded-[1.35rem] gap-2 px-5 text-base font-semibold has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         icon: "size-10",
         "icon-xs":
           "size-6 rounded-full in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",

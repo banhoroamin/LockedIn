@@ -74,7 +74,7 @@ function Stamp() {
   return (
     <div className="lockedin-stamp-scene absolute top-[40%] left-1/2">
       <span className="lockedin-stamp-shadow absolute inset-x-2 -bottom-3 block h-6 rounded-[50%] bg-foreground" />
-      <span className="lockedin-stamp-print block rounded-sm border-[5px] border-primary px-5 py-1.5 font-serif text-4xl whitespace-nowrap text-primary italic">
+      <span className="lockedin-stamp-print block rounded-[0.15rem] border-[5px] border-primary px-5 py-1.5 font-serif text-4xl whitespace-nowrap text-primary italic">
         Locked in.
       </span>
       <StampTool className="lockedin-stamp-tool absolute bottom-0 left-1/2 w-[118%]" />

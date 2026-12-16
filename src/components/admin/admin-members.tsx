@@ -50,7 +50,7 @@ export function AdminMembers({ members, meId, today }: { members: AdminMember[];
       {shown.length === 0 ? (
         <p className="text-sm text-muted-foreground">Aucun membre trouvé.</p>
       ) : (
-        <ul className="divide-y rounded-sm border bg-card" data-testid="admin-users">
+        <ul className="divide-y surface" data-testid="admin-users">
           {shown.map((m) => (
             <li key={m.id} className="flex items-center gap-3 p-3 text-sm">
               <div className="min-w-0 flex-1">

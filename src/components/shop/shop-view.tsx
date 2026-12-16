@@ -118,7 +118,7 @@ export function ShopView({
   return (
     <div className="space-y-8">
       <Card className="bg-soft/40">
-        <CardContent className="flex items-center justify-between py-4">
+        <CardContent className="flex items-center justify-between">
           <p className="label-caps">Ton solde</p>
           <p className="flex items-center gap-2 font-serif text-3xl tabular-nums" data-testid="shop-balance">
             {balance}
@@ -131,7 +131,7 @@ export function ShopView({
       <section className="space-y-2">
         <h2 className="label-caps">Protéger ta série</h2>
         <Card>
-          <CardContent className="space-y-3 py-4">
+          <CardContent className="space-y-3">
             <div className="flex items-start gap-3">
               <span className="text-3xl" aria-hidden>
                 {joker.emoji}
@@ -198,8 +198,7 @@ export function ShopView({
         {TITLES.map((t) => (
           <Row
             key={t.id}
-            preview={<span className="w-24 shrink-0 truncate font-serif text-sm text-primary italic">{t.name}</span>}
-            name={t.name}
+            name={<span className="font-serif text-lg font-normal text-primary italic">{t.name}</span>}
           >
             {actions("title", t.id, `Titre « ${t.name} »`)}
           </Row>
@@ -245,7 +244,7 @@ export function ShopView({
             <Row
               key={th.id}
               preview={
-                <span className="flex size-9 shrink-0 items-end gap-0.5 rounded-sm border p-1.5" style={{ background: th.background }} aria-hidden>
+                <span className="flex size-9 shrink-0 items-end gap-0.5 rounded-[0.6rem] border p-1.5" style={{ background: th.background }} aria-hidden>
                   <span className="h-2 flex-1 rounded-[1px]" style={{ background: th.bar }} />
                   <span className="h-4 flex-1 rounded-[1px]" style={{ background: th.accent }} />
                   <span className="h-3 flex-1 rounded-[1px]" style={{ background: th.barOff }} />
@@ -310,9 +309,9 @@ function Section({ title, hint, testId, children }: { title: string; hint?: stri
   );
 }
 
-function Row({ preview, name, sub, children }: { preview: React.ReactNode; name: string; sub?: React.ReactNode; children: React.ReactNode }) {
+function Row({ preview, name, sub, children }: { preview?: React.ReactNode; name: React.ReactNode; sub?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <li className="flex items-center gap-3 rounded-sm border bg-card p-3">
+    <li className="flex items-center gap-3 surface p-3">
       {preview}
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{name}</span>

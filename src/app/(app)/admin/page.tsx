@@ -85,7 +85,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                 key={p}
                 href={`/admin?days=${p}`}
                 aria-current={p === days ? "page" : undefined}
-                className={`rounded-sm px-2 py-0.5 ${p === days ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
+                className={`rounded-full px-2.5 py-1 ${p === days ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
               >
                 {p} j
               </Link>
@@ -95,7 +95,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         <p className="text-xs text-muted-foreground">Comptes de démo exclus.</p>
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {kpis.map((k) => (
-            <div key={k.label} className="rounded-sm border bg-card p-2">
+            <div key={k.label} className="surface px-3 py-2">
               <dt className="text-xs text-muted-foreground">{k.label}</dt>
               <dd className="figure-serif text-xl tabular-nums">{k.value}</dd>
             </div>
@@ -175,7 +175,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         {(messages ?? []).length === 0 ? (
           <p className="text-sm text-muted-foreground">Aucun message.</p>
         ) : (
-          <ul className="divide-y rounded-sm border bg-card" data-testid="admin-messages">
+          <ul className="divide-y surface" data-testid="admin-messages">
             {(messages ?? []).map((m) => (
               <li key={m.id} className="flex items-start gap-3 p-3 text-sm">
                 <div className="min-w-0 flex-1">

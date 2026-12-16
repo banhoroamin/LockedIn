@@ -13,7 +13,7 @@ export function NativeSelect({
     <div className="relative">
       <select
         className={cn(
-          "h-9 w-full appearance-none rounded-md border border-input bg-transparent px-3 pr-9 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50 md:text-sm dark:bg-input/30",
+          "h-11 w-full appearance-none rounded-[0.85rem] border border-transparent bg-sunk sunk px-3 pr-9 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50 md:text-sm",
           className,
         )}
         {...props}

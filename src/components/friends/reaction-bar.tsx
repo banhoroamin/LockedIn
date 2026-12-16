@@ -50,14 +50,13 @@ export function ReactionBar({
         const r = byEmoji.get(emoji);
         const content = (
           <>
-            <span>{emoji}</span>
+            <span className="text-base leading-none">{emoji}</span>
             {r && <span className="tabular-nums">{r.count}</span>}
           </>
         );
         const cls = cn(
-          "inline-flex h-7 items-center gap-1 rounded-full border px-2 text-xs transition-colors",
+          "inline-flex h-8 items-center gap-1 surface rounded-full px-3 text-xs transition-colors",
           r?.mine ? "border-primary bg-primary/15 text-foreground" : "text-muted-foreground",
-          !r && canReact && "opacity-60 hover:opacity-100",
         );
         return canReact ? (
           <button

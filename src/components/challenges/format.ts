@@ -3,13 +3,6 @@ import type { ChallengeType } from "@/lib/domain/challenges";
 import { formatDuration } from "@/lib/domain/time";
 import { t } from "@/lib/i18n";
 
-export const TYPE_EMOJI: Record<ChallengeType, string> = {
-  solo_goal: "🎯",
-  race: "🏁",
-  team_goal: "🤝",
-  streak: "🔥",
-};
-
 /** « 10 h au total », « 30 min par jour »… */
 export function targetLabel(type: ChallengeType, seconds: number): string {
   const time = formatDuration(seconds);

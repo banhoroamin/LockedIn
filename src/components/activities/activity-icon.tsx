@@ -74,3 +74,16 @@ export function ActivityToken({
     </span>
   );
 }
+
+/** Petite icône au fil du texte, à la couleur de l'activité (taille = celle du texte). */
+export function ActivityMark({ emoji, color, className }: { emoji: string; color?: string; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("inline-flex shrink-0 align-[-0.2em] text-[1em] [&>span]:text-[1em]", className)}
+      style={color ? { color: `color-mix(in srgb, ${color} 62%, var(--foreground))` } : undefined}
+    >
+      <ActivityIcon emoji={emoji} className="size-[1.2em]" />
+    </span>
+  );
+}

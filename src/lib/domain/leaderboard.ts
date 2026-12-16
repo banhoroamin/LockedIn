@@ -69,11 +69,6 @@ export function gapToNext(rows: RankedRow[], me: string): { seconds: number; who
   return { seconds: ahead.focus_seconds - mine.focus_seconds + 1, who: ahead };
 }
 
-/** Médaille des trois premiers. */
-export function medal(rank: number): string | null {
-  return rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : null;
-}
-
 /** Suffixe ordinal français : 1 → « er » (1er), sinon « e » (2e, 3e…). */
 export function ordinalSuffix(rank: number): string {
   return rank === 1 ? "er" : "e";

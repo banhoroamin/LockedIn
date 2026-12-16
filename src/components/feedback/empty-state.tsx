@@ -24,7 +24,7 @@ export function EmptyState({
     <div
       className={cn(
         "flex flex-col items-center gap-3 text-center",
-        !bare && "rounded-sm border border-dashed",
+        !bare && "rounded-[1.25rem] border border-dashed",
         "animate-in fade-in duration-300",
         compact ? "px-4 py-5" : "px-6 py-10",
         className,

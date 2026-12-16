@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Download, Loader2, Share2 } from "lucide-react";
+import { segmentClass, segmentTrack } from "@/components/layout/segmented";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { t } from "@/lib/i18n";
@@ -52,14 +53,14 @@ export function ShareButton() {
           <DialogHeader>
             <DialogTitle>{t("share.title")}</DialogTitle>
           </DialogHeader>
-          <div className="flex gap-6 border-b">
+          <div className={segmentTrack}>
             {(["story", "square"] as const).map((f) => (
               <button
                 key={f}
                 type="button"
                 onClick={() => setFormat(f)}
                 aria-pressed={format === f}
-                className={`-mb-px border-b-2 border-transparent pb-2 text-sm text-muted-foreground transition-colors hover:text-foreground ${format === f ? "border-primary font-semibold text-foreground" : ""}`}
+                className={segmentClass(format === f)}
               >
                 {t(`share.${f}`)}
               </button>
@@ -70,7 +71,7 @@ export function ShareButton() {
             src={src}
             alt={t("share.preview")}
             // taille fixe au bon format : la boîte ne « saute » pas pendant le chargement
-            className={`mx-auto rounded-sm border bg-muted ${format === "story" ? "aspect-[9/16] h-96" : "aspect-square h-72"}`}
+            className={`mx-auto rounded-[1.1rem] bg-muted raised ${format === "story" ? "aspect-[9/16] h-96" : "aspect-square h-72"}`}
           />
           <Button onClick={share} disabled={busy}>
             {busy ? <Loader2 className="animate-spin" /> : typeof navigator !== "undefined" && "share" in navigator ? <Share2 /> : <Download />}

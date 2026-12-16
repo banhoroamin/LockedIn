@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { setSessionChallenge } from "@/lib/actions/challenges";
 import type { ChallengeType } from "@/lib/domain/challenges";
 import { t } from "@/lib/i18n";
-import { TYPE_EMOJI } from "./format";
+import { TypeIcon } from "./type-icon";
 import { safeAction } from "@/lib/safe-action";
 
 type Item = { id: string; name: string; type: ChallengeType; active: boolean; counted: boolean };
@@ -32,7 +32,7 @@ export function RecapChallenges({ sessionId, items }: { sessionId: string; items
       <ul className="space-y-1">
         {shown.map((item) => (
           <li key={item.id}>
-            <label className="flex items-center gap-3 rounded-sm border bg-card p-3">
+            <label className="flex items-center gap-3 surface p-3">
               <input
                 type="checkbox"
                 className="size-5 accent-primary"
@@ -40,7 +40,7 @@ export function RecapChallenges({ sessionId, items }: { sessionId: string; items
                 disabled={!item.active}
                 onChange={(e) => toggle(item, e.target.checked)}
               />
-              <span aria-hidden>{TYPE_EMOJI[item.type]}</span>
+              <TypeIcon type={item.type} />
               <span className="flex-1 text-sm font-medium">{item.name}</span>
               {!item.active && <span className="text-xs text-muted-foreground">{t("challenges.finished")}</span>}
             </label>

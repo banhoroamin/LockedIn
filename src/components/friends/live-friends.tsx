@@ -3,6 +3,7 @@
 // « En ce moment » : les amis en session, avec un chrono qui avance chaque seconde.
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ActivityMark } from "@/components/activities/activity-icon";
 import { UserAvatar } from "@/components/profile/user-avatar";
 import { EncourageButton } from "./encourage-button";
 import { liveFocusSeconds, liveStatus } from "@/lib/domain/friends";
@@ -43,17 +44,17 @@ export function LiveFriends({
       {sessions.map((s) => {
         const status = liveStatus(s.state);
         return (
-          <li key={s.id} className="flex items-center gap-2 rounded-sm border bg-card pr-2">
+          <li key={s.id} className="flex items-center gap-2 surface pr-2">
             <Link
               href={`/u/${s.user.handle}`}
-              className="flex min-w-0 flex-1 items-center gap-3 rounded-sm p-3 transition-colors hover:bg-muted"
+              className="flex min-w-0 flex-1 items-center gap-3 rounded-[1.25rem] p-3 transition-colors hover:bg-muted"
             >
               <span className="relative">
                 <UserAvatar name={s.user.display_name || s.user.handle} url={s.user.avatar_url} color={s.user.avatar_color} frame={s.user.avatar_frame} />
                 <span
                   aria-hidden
                   className={cn(
-                    "absolute -right-0.5 -bottom-0.5 size-3.5 rounded-full border-2 border-card",
+                    "absolute -right-0.5 -bottom-0.5 size-3.5 rounded-full border-2 border-raised",
                     status === "focus" ? "animate-pulse bg-success" : "bg-soft",
                   )}
                 />
@@ -61,11 +62,11 @@ export function LiveFriends({
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{s.user.display_name || `@${s.user.handle}`}</p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {t(STATUS_LABEL[status])} · {s.activity?.emoji} {s.activity?.name}
+                  {t(STATUS_LABEL[status])} · {s.activity && <ActivityMark emoji={s.activity.emoji} color={s.activity.color} />} {s.activity?.name}
                   {s.note && ` · ${s.note}`}
                 </p>
               </div>
-              <span className="font-mono text-sm font-medium tabular-nums" data-testid="live-clock">
+              <span className="font-serif text-lg tabular-nums" data-testid="live-clock">
                 {formatClock(liveFocusSeconds(s.state, now))}
               </span>
             </Link>

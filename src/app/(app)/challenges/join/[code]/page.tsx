@@ -4,7 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader } from "@/components/layout/page-header";
 import { JoinByCodeButton } from "@/components/challenges/join-by-code";
-import { TYPE_EMOJI, dateRange, targetLabel } from "@/components/challenges/format";
+import { TypeToken } from "@/components/challenges/type-icon";
+import { dateRange, targetLabel } from "@/components/challenges/format";
 import { requireProfile } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getChallengeByCode } from "@/lib/challenges/queries";
@@ -33,8 +34,8 @@ export default async function JoinChallengePage({ params }: PageProps<"/challeng
     <div className="space-y-6">
       <PageHeader title={t("challenges.joinTitle")} backHref="/challenges" />
       <Card>
-        <CardContent className="space-y-3 py-5 text-center">
-          <p className="text-4xl">{TYPE_EMOJI[type]}</p>
+        <CardContent className="space-y-3 text-center">
+          <TypeToken type={type} className="mx-auto size-14" />
           <h2 className="text-xl font-bold">{c.name}</h2>
           <p className="text-sm text-muted-foreground">
             {t(`challenges.types.${type}`)} · {targetLabel(type, c.target_seconds)}

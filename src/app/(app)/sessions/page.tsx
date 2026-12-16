@@ -1,7 +1,8 @@
 // Historique des sessions, regroupées par jour (dans le fuseau de l'utilisateur).
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Plus, Timer } from "lucide-react";
+import { PenLine, Plus, Repeat, Timer } from "lucide-react";
+import { ActivityToken } from "@/components/activities/activity-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/layout/page-header";
@@ -83,14 +84,9 @@ export default async function SessionsPage({ searchParams }: PageProps<"/session
                       <li key={s.id}>
                         <Link
                           href={live ? "/" : `/sessions/${s.id}`}
-                          className="flex items-center gap-3 rounded-sm border bg-card p-3 transition-colors hover:bg-muted"
+                          className="flex items-center gap-3 surface p-3 transition-colors hover:bg-muted"
                         >
-                          <span
-                            className="flex size-10 shrink-0 items-center justify-center rounded-lg text-xl"
-                            style={{ backgroundColor: `${s.activity?.color ?? "#7c3aed"}26` }}
-                          >
-                            {s.activity?.emoji ?? "⏱️"}
-                          </span>
+                          <ActivityToken emoji={s.activity?.emoji ?? "⏱️"} color={s.activity?.color ?? "#7c3aed"} className="size-11" />
                           <div className="min-w-0 flex-1">
                             <p className="truncate font-medium">{s.activity?.name}</p>
                             <p className="text-xs text-muted-foreground">
@@ -100,11 +96,11 @@ export default async function SessionsPage({ searchParams }: PageProps<"/session
                             </p>
                             <div className="mt-1 flex flex-wrap gap-1">
                               {live && <Badge>{t("sessions.inProgress")}</Badge>}
-                              {s.is_manual && <Badge variant="outline">✍️ {t("sessions.manualBadge")}</Badge>}
-                              {s.mode === "pomodoro" && <Badge variant="secondary">🍅 {t("sessions.pomodoroBadge")}</Badge>}
+                              {s.is_manual && <Badge variant="outline"><PenLine /> {t("sessions.manualBadge")}</Badge>}
+                              {s.mode === "pomodoro" && <Badge variant="secondary"><Repeat /> {t("sessions.pomodoroBadge")}</Badge>}
                             </div>
                           </div>
-                          <span className="font-mono text-sm font-medium tabular-nums">
+                          <span className="font-serif text-lg tabular-nums">
                             {live ? "…" : formatDuration(s.focus_seconds)}
                           </span>
                         </Link>

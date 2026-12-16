@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ChevronLeft, Lock } from "lucide-react";
+import { SegmentedNav } from "@/components/layout/segmented";
 import { Card, CardContent } from "@/components/ui/card";
 import { UserAvatar } from "@/components/profile/user-avatar";
 import { PeriodNav, StatsReportView } from "@/components/stats/stats-report";
@@ -18,7 +19,6 @@ import { normalizeHandle } from "@/lib/domain/profile";
 import { currentDate, localDateKey } from "@/lib/domain/time";
 import type { StatsPeriod } from "@/lib/domain/stats";
 import { t } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 
 export async function generateMetadata({ params }: PageProps<"/u/[handle]/stats">): Promise<Metadata> {
   const { handle } = await params;
@@ -62,7 +62,7 @@ export default async function FriendStatsPage({ params, searchParams }: PageProp
       <div className="space-y-5">
         {header}
         <Card>
-          <CardContent className="flex items-center gap-3 py-6 text-sm text-muted-foreground">
+          <CardContent className="flex items-center gap-3 text-sm text-muted-foreground">
             <Lock className="size-5 shrink-0" /> {t("friends.profilePrivate")}
           </CardContent>
         </Card>
@@ -77,24 +77,13 @@ export default async function FriendStatsPage({ params, searchParams }: PageProp
   const query = (p: StatsPeriod, date: string, v = compare) => `${base}?period=${p}&date=${date}${v ? "&view=compare" : ""}`;
 
   const tabs = (
-    <nav aria-label={t("stats.viewTabs")} className="flex gap-6 border-b">
-      {[
-        { label: t("stats.tabStats"), active: !compare, href: query(view.period, view.anchor, false) },
-        { label: t("stats.tabCompare"), active: compare, href: query(view.period, view.anchor, true) },
-      ].map((tab) => (
-        <Link
-          key={tab.label}
-          href={tab.href}
-          aria-current={tab.active ? "page" : undefined}
-          className={cn(
-            "-mb-px border-b-2 border-transparent pb-2 text-sm text-muted-foreground transition-colors hover:text-foreground",
-            tab.active && "border-primary font-semibold text-foreground",
-          )}
-        >
-          {tab.label}
-        </Link>
-      ))}
-    </nav>
+    <SegmentedNav
+      label={t("stats.viewTabs")}
+      items={[
+        { key: "stats", label: t("stats.tabStats"), active: !compare, href: query(view.period, view.anchor, false) },
+        { key: "compare", label: t("stats.tabCompare"), active: compare, href: query(view.period, view.anchor, true) },
+      ]}
+    />
   );
 
   if (!compare) {

@@ -11,19 +11,19 @@ export function ProgressCard({ progress }: { progress: Progress }) {
   const pct = Math.round(level.progress * 100);
   return (
     <Card data-testid="progress-card">
-      <CardContent className="space-y-4 py-5">
+      <CardContent className="space-y-4">
         <div className="space-y-2">
           <div className="flex items-baseline justify-between">
-            <p className="text-lg font-bold">
+            <p className="font-serif text-2xl">
               {t("progress.level", { n: level.level })}{" "}
-              <span className="text-sm font-normal text-muted-foreground">· {level.title}</span>
+              <span className="font-sans text-sm text-muted-foreground">· {level.title}</span>
             </p>
             <p className="text-xs tabular-nums text-muted-foreground">
               {level.minutes - minutesForLevel(level.level)} / {minutesForLevel(level.level + 1) - minutesForLevel(level.level)} min
             </p>
           </div>
           <div
-            className="h-2 overflow-hidden rounded-full bg-muted"
+            className="h-2.5 overflow-hidden rounded-full bg-sunk sunk"
             role="progressbar"
             aria-label={t("progress.level", { n: level.level })}
             aria-valuenow={pct}
@@ -38,21 +38,21 @@ export function ProgressCard({ progress }: { progress: Progress }) {
         </div>
 
         <div className={balance === null ? "grid grid-cols-1" : "grid grid-cols-2 gap-3"}>
-          <div className="rounded-sm bg-soft/40 p-3">
+          <div className="sunk rounded-[1.1rem] bg-sunk p-3">
             <p className="flex items-center gap-1 text-xs text-muted-foreground">
               <Flame className="size-4 text-primary" /> {t("progress.streak")}
             </p>
-            <p className="text-xl font-semibold tabular-nums" data-testid="streak-value">
+            <p className="font-serif text-2xl tabular-nums" data-testid="streak-value">
               {t("progress.streakDays", { n: streak.current })}
             </p>
             <p className="text-xs text-muted-foreground">{t("progress.streakBest", { n: streak.best })}</p>
           </div>
           {balance !== null && (
-            <div className="rounded-sm bg-soft/40 p-3">
+            <div className="sunk rounded-[1.1rem] bg-sunk p-3">
               <p className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Coins className="size-4 text-coin" /> {t("progress.coins")}
               </p>
-              <p className="text-xl font-semibold tabular-nums" data-testid="coin-balance">
+              <p className="font-serif text-2xl tabular-nums" data-testid="coin-balance">
                 {balance}
               </p>
             </div>

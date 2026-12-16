@@ -22,7 +22,7 @@ export function AdminChart({
 }) {
   const interval = data.length > 12 ? Math.ceil(data.length / 7) - 1 : 0;
   return (
-    <figure className="space-y-2 rounded-sm border bg-card p-3">
+    <figure className="space-y-2 surface p-3">
       <figcaption className="flex items-baseline justify-between gap-2">
         <span className="text-sm font-medium">{title}</span>
         <span className="figure-serif text-lg tabular-nums">{total}</span>

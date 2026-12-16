@@ -92,6 +92,8 @@
   /* relief : surfaces en bosse (raised) et en creux (sunk) */
   --raised: #fbf8f2;
   --sunk: #e7decd;
+  --shadow-button: inset 0 1px 0 rgb(255 255 255 / 28%), inset 0 -2px 0 rgb(0 0 0 / 18%), 0 6px 12px -6px rgb(94 72 40 / 55%);
+  --shadow-surface: inset 0 1px 0 #fffefb, inset 0 -1px 0 rgb(94 72 40 / 8%), 0 1px 2px rgb(94 72 40 / 14%), 0 6px 14px -6px rgb(94 72 40 / 22%);
   --shadow-raised: inset 0 1px 0 #fffefb, inset 0 -1px 0 rgb(94 72 40 / 8%), 0 1px 2px rgb(94 72 40 / 16%), 0 10px 22px -8px rgb(94 72 40 / 30%);
   --shadow-sunk: inset 0 2px 5px rgb(94 72 40 / 22%), inset 0 -1px 0 #fffdf8;
   /* ciel de l'accueil (lever / coucher de soleil) */
@@ -107,7 +109,7 @@
   --chart-3: #6b6558;
   --chart-4: #ebc3ae;
   --chart-5: #dcd2c0;
-  --radius: 0.25rem;
+  --radius: 0.75rem;
   --sidebar: #fbf8f2;
   --sidebar-foreground: #1b1a17;
   --sidebar-primary: #b13a0a;
@@ -147,6 +149,8 @@
   --gold: #e6bd52;
   --raised: #25211a;
   --sunk: #0f0d0a;
+  --shadow-button: inset 0 1px 0 rgb(255 255 255 / 35%), inset 0 -2px 0 rgb(0 0 0 / 22%), 0 6px 12px -6px rgb(0 0 0 / 80%);
+  --shadow-surface: inset 0 1px 0 rgb(255 240 215 / 9%), 0 1px 2px rgb(0 0 0 / 55%), 0 6px 14px -6px rgb(0 0 0 / 60%);
   --shadow-raised: inset 0 1px 0 rgb(255 240 215 / 10%), 0 1px 2px rgb(0 0 0 / 60%), 0 12px 24px -8px rgb(0 0 0 / 80%);
   --shadow-sunk: inset 0 2px 6px rgb(0 0 0 / 75%), inset 0 -1px 0 rgb(255 240 215 / 7%);
   --sky-top: #1b2342;
@@ -213,6 +217,14 @@
 /* Relief : bouton ou carte en bosse, réglage en creux, gros bouton d'action bombé. */
 @utility raised {
   box-shadow: var(--shadow-raised);
+}
+/* Carte, ligne de liste, petit bouton : fond clair, coins ronds, ombre courte (les listes restent légères).
+   La bordure transparente permet d'entourer une ligne avec border-primary sans la décaler. */
+@utility surface {
+  border: 1px solid transparent;
+  border-radius: 1.25rem;
+  background-color: var(--raised);
+  box-shadow: var(--shadow-surface);
 }
 @utility sunk {
   box-shadow: var(--shadow-sunk);

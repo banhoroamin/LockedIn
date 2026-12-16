@@ -121,7 +121,7 @@ export function CustomizePanel({
         />
       ) : (
         <Card>
-          <CardContent className="space-y-4 py-4">
+          <CardContent className="space-y-4">
             {visible.map((row) => (
               <div key={row.key} className="space-y-2">
                 <p id={`custom-${row.key}`} className="text-sm font-medium">
@@ -138,7 +138,7 @@ export function CustomizePanel({
                         disabled={pending && !active}
                         onClick={() => choose(row.key, o)}
                         className={cn(
-                          "flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors",
+                          "flex min-h-9 items-center gap-1.5 surface rounded-full px-3 text-sm transition-colors",
                           active ? "border-primary bg-soft font-semibold text-foreground" : "hover:border-foreground",
                         )}
                       >

@@ -1,6 +1,7 @@
 // Mode comparatif : mes chiffres face à ceux d'un ami, sur la même période.
 // Chaque ligne met en avant celui qui mène ; une barre partagée montre l'écart.
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ActivityMark } from "@/components/activities/activity-icon";
 import { UserAvatar } from "@/components/profile/user-avatar";
 import { CompareBarChart } from "@/components/stats/compare-bar-chart";
 import { dayWins, leaderOf, shareOf, type Leader } from "@/lib/domain/compare";
@@ -64,13 +65,22 @@ export function CompareView({ me, friend }: { me: ComparePerson; friend: Compare
   ];
 
   const hour = (h: number | null) => (h === null ? t("stats.scoreNone") : `${h} h – ${(h + 1) % 24} h`);
-  const topActivity = (r: StatsReport) => (r.activities[0] ? `${r.activities[0].emoji} ${r.activities[0].name}` : t("stats.scoreNone"));
+  const topActivity = (r: StatsReport) => {
+    const top = r.activities[0];
+    if (!top) return t("stats.scoreNone");
+    return (
+      <>
+        <ActivityMark emoji={top.emoji} color={top.color} className="mr-1" />
+        {top.name}
+      </>
+    );
+  };
 
   return (
     <div className="space-y-5" data-testid="compare-view">
       {/* Face-à-face */}
       <Card className="bg-soft/40">
-        <CardContent className="space-y-3 py-4">
+        <CardContent className="space-y-3">
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
             <Side person={me} label={meLabel} total={a.total} leading={lead === "me"} />
             <span className="font-serif text-lg text-muted-foreground italic">vs</span>
@@ -129,7 +139,7 @@ export function CompareView({ me, friend }: { me: ComparePerson; friend: Compare
 
       {/* Habitudes (pas de gagnant) */}
       <Card>
-        <CardContent className="py-4">
+        <CardContent>
           <div className="space-y-3 text-sm">
             <Habit label={t("stats.compareBestHour")} me={hour(a.bestHour)} friend={hour(b.bestHour)} />
             <Habit label={t("stats.compareActivities")} me={topActivity(a)} friend={topActivity(b)} />
@@ -174,7 +184,7 @@ function CompareLine({ line, leader, share }: { line: Line; leader: Leader | nul
   );
 }
 
-function Habit({ label, me, friend }: { label: string; me: string; friend: string }) {
+function Habit({ label, me, friend }: { label: string; me: React.ReactNode; friend: React.ReactNode }) {
   return (
     <div className="grid grid-cols-[1fr_auto_1fr] items-baseline gap-2">
       <span className="truncate">{me}</span>

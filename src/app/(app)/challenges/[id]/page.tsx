@@ -13,13 +13,15 @@ import { JoinButtons, MemberActions } from "@/components/challenges/challenge-ac
 import { ChallengeChat } from "@/components/challenges/challenge-chat";
 import { AdminChallengeSessions, type AdminParticipant } from "@/components/admin/admin-challenge-sessions";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { TYPE_EMOJI, dateRange, inTime, targetLabel } from "@/components/challenges/format";
+import { RankMark } from "@/components/friends/rank-mark";
+import { TypeToken } from "@/components/challenges/type-icon";
+import { ActivityMark } from "@/components/activities/activity-icon";
+import { dateRange, inTime, targetLabel } from "@/components/challenges/format";
 import { requireProfile } from "@/lib/auth";
 import { getChallengeDetail } from "@/lib/challenges/queries";
 import { settleIfDue } from "@/lib/challenges/server";
 import { getFriendIds, getUserCards } from "@/lib/friends/queries";
 import { challengeDays, type ChallengeType } from "@/lib/domain/challenges";
-import { medal } from "@/lib/domain/leaderboard";
 import { currentDate, formatDuration, localDateKey, localTime } from "@/lib/domain/time";
 import { t } from "@/lib/i18n";
 
@@ -61,7 +63,7 @@ export default async function ChallengePage({ params }: PageProps<"/challenges/[
         tables={["challenge_participants", "challenge_sessions", "challenge_messages"]}
         filter={`challenge_id=eq.${id}`}
       />
-      <PageHeader title={`${TYPE_EMOJI[type]} ${c.name}`} backHref="/challenges" />
+      <PageHeader title={c.name} icon={<TypeToken type={type} />} backHref="/challenges" />
 
       <section className="-mt-4 space-y-2 text-sm text-muted-foreground">
         <p>
@@ -82,8 +84,8 @@ export default async function ChallengePage({ params }: PageProps<"/challenges/[
 
       {/* Résultat */}
       {c.status === "finished" && (
-        <Card className="border-border bg-soft/40" data-testid="challenge-result">
-          <CardContent className="flex items-center gap-3 py-4">
+        <Card className="bg-soft/40" data-testid="challenge-result">
+          <CardContent className="flex items-center gap-3">
             <Trophy className="size-8 shrink-0 text-coin" />
             <div className="text-sm">
               {winners.length > 0 ? (
@@ -130,9 +132,9 @@ export default async function ChallengePage({ params }: PageProps<"/challenges/[
             const card = d.cards.get(r.userId);
             const isMe = r.userId === profile.id;
             return (
-              <li key={r.userId} className={`rounded-sm border p-3 ${isMe ? "border-primary/50 bg-primary/5" : "bg-card"}`} data-testid="challenge-participant">
+              <li key={r.userId} className={`surface p-3 ${isMe ? "border-primary" : ""}`} data-testid="challenge-participant">
                 <div className="flex items-center gap-3">
-                  <span className="w-6 text-center text-sm font-semibold tabular-nums">{medal(r.rank) ?? r.rank}</span>
+                  <RankMark rank={r.rank} plain={r.ratio === 0} className="size-7 text-sm" />
                   <UserAvatar name={card?.display_name || card?.handle || "?"} url={card?.avatar_url ?? null} color={card?.avatar_color ?? "#7c3aed"} frame={card?.avatar_frame} className="size-8 text-xs" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">
@@ -155,7 +157,7 @@ export default async function ChallengePage({ params }: PageProps<"/challenges/[
             );
           })}
           {d.invited.map((p) => (
-            <li key={p.user_id} className="flex items-center gap-3 rounded-sm border border-dashed p-3 text-sm text-muted-foreground">
+            <li key={p.user_id} className="flex items-center gap-3 rounded-[1.25rem] border border-dashed p-3 text-sm text-muted-foreground">
               <span className="w-6" />
               {name(p.user_id)} · {t("challenges.invited")}
             </li>
@@ -184,10 +186,10 @@ export default async function ChallengePage({ params }: PageProps<"/challenges/[
         {d.sessions.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("challenges.noSessions")}</p>
         ) : (
-          <ul className="divide-y rounded-sm border bg-card">
+          <ul className="divide-y surface">
             {d.sessions.map((s) => (
               <li key={s.id} className="flex items-center gap-3 p-3 text-sm">
-                <span aria-hidden>{s.activity?.emoji ?? "⏱️"}</span>
+                <ActivityMark emoji={s.activity?.emoji ?? "⏱️"} color={s.activity?.color} className="text-base" />
                 <span className="flex-1 truncate">
                   {name(s.userId)}
                   {s.note && <span className="text-muted-foreground"> · {s.note}</span>}
@@ -255,7 +257,7 @@ async function adminSessionItems(
 function Bar({ ratio, label, className = "", muted = false }: { ratio: number; label: string; className?: string; muted?: boolean }) {
   const pct = Math.round(ratio * 100);
   return (
-    <div className={`h-2 overflow-hidden rounded-full bg-muted ${className}`} role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+    <div className={`h-2 overflow-hidden rounded-full bg-sunk sunk ${className}`} role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
       <div className={`h-full rounded-full ${muted ? "bg-muted-foreground/40" : "bg-primary"}`} style={{ width: `${pct}%` }} />
     </div>
   );

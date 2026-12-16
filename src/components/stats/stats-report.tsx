@@ -4,6 +4,8 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SegmentedNav } from "@/components/layout/segmented";
+import { ActivityMark } from "@/components/activities/activity-icon";
 import { ProgressRing } from "@/components/timer/progress-ring";
 import { FocusBarChart } from "@/components/stats/focus-bar-chart";
 import { Heatmap } from "@/components/stats/heatmap";
@@ -11,28 +13,16 @@ import { formatDuration } from "@/lib/domain/time";
 import { periodLabel, STATS_PERIODS, type StatsPeriod } from "@/lib/domain/stats";
 import { HEATMAP_WEEKS, type PeriodView, type StatsReport } from "@/lib/stats/report";
 import { t } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 
 /** Onglets Semaine / Mois / Année + flèches période précédente / suivante. */
 export function PeriodNav({ view, href }: { view: PeriodView; href: (p: StatsPeriod, date: string) => string }) {
   const { period, anchor, range, hasNext } = view;
   return (
     <>
-      <nav aria-label={t("stats.title")} className="flex gap-6 border-b">
-        {STATS_PERIODS.map((p) => (
-          <Link
-            key={p}
-            href={href(p, anchor)}
-            aria-current={p === period ? "page" : undefined}
-            className={cn(
-              "-mb-px border-b-2 border-transparent pb-2 text-sm text-muted-foreground transition-colors hover:text-foreground",
-              p === period && "border-primary font-semibold text-foreground",
-            )}
-          >
-            {t(`stats.${p}`)}
-          </Link>
-        ))}
-      </nav>
+      <SegmentedNav
+        label={t("stats.title")}
+        items={STATS_PERIODS.map((p) => ({ key: p, label: t(`stats.${p}`), href: href(p, anchor), active: p === period }))}
+      />
 
       <div className="flex items-center justify-between">
         <Button asChild variant="ghost" size="icon" aria-label={t("stats.previous")}>
@@ -94,7 +84,7 @@ export function StatsReportView({ report, view, today, mine }: { report: StatsRe
             <p className="text-xs text-muted-foreground">{t("stats.scoreHelp")}</p>
           </CardHeader>
           <CardContent className="flex items-center gap-5">
-            <ProgressRing progress={score.score / 100} size={104} stroke={3}>
+            <ProgressRing progress={score.score / 100} size={108} stroke={9}>
               <span className="font-serif text-4xl font-light tabular-nums" data-testid="productivity-score">
                 {score.score}
               </span>
@@ -124,13 +114,14 @@ export function StatsReportView({ report, view, today, mine }: { report: StatsRe
                   <li key={a.id} className="space-y-1">
                     <div className="flex items-center justify-between gap-2 text-sm">
                       <span className="truncate">
-                        {a.emoji} {a.name}
+                        <ActivityMark emoji={a.emoji} color={a.color} className="mr-1.5" />
+                        {a.name}
                       </span>
                       <span className="shrink-0 tabular-nums text-muted-foreground">
                         {formatDuration(a.seconds)} · {pct} %
                       </span>
                     </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-muted">
+                    <div className="h-2 overflow-hidden rounded-full bg-sunk sunk">
                       <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: a.color }} />
                     </div>
                   </li>
@@ -178,7 +169,7 @@ export function StatsReportView({ report, view, today, mine }: { report: StatsRe
 
 function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="border-t border-foreground/80 pt-2">
+    <div className="surface px-4 py-3">
       <p className="font-serif text-3xl tabular-nums">{value}</p>
       <p className="text-xs text-muted-foreground">{label}</p>
       {hint && <p className="mt-0.5 text-[11px] text-muted-foreground">{hint}</p>}
@@ -193,7 +184,7 @@ function ScorePart({ label, value }: { label: string; value: number | null }) {
     <div className="flex flex-wrap justify-between">
       <dt className="text-muted-foreground">{label}</dt>
       <dd className="tabular-nums">{pct === null ? t("stats.scoreNone") : `${pct} %`}</dd>
-      <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
+      <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-sunk sunk" aria-hidden>
         <div className="h-full rounded-full bg-primary" style={{ width: `${pct ?? 0}%` }} />
       </div>
     </div>

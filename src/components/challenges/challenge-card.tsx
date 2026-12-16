@@ -5,17 +5,16 @@ import { Badge } from "@/components/ui/badge";
 import { challengePhase, type ChallengeType } from "@/lib/domain/challenges";
 import type { ChallengeSummary } from "@/lib/challenges/queries";
 import { t } from "@/lib/i18n";
-import { TYPE_EMOJI, dateRange, inTime, targetLabel } from "./format";
+import { TypeToken } from "./type-icon";
+import { dateRange, inTime, targetLabel } from "./format";
 
 export function ChallengeCard({ c, nowMs, children }: { c: ChallengeSummary; nowMs: number; children?: React.ReactNode }) {
   const type = c.type as ChallengeType;
   const phase = c.status === "active" ? challengePhase(c, nowMs) : null;
   return (
-    <li className="rounded-sm border bg-card" data-testid="challenge-card">
+    <li className="surface" data-testid="challenge-card">
       <Link href={`/challenges/${c.id}`} className="flex items-center gap-3 p-3">
-        <span className="text-2xl" aria-hidden>
-          {TYPE_EMOJI[type]}
-        </span>
+        <TypeToken type={type} />
         <div className="min-w-0 flex-1 space-y-0.5">
           <p className="truncate font-medium">{c.name}</p>
           <p className="text-xs text-muted-foreground">

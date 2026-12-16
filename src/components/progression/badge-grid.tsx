@@ -56,8 +56,8 @@ function FamilyTile({ progress, hasStats, onOpen }: { progress: FamilyProgress; 
       data-testid="badge"
       data-earned={best !== null}
       className={cn(
-        "flex h-full w-full flex-col items-center gap-1.5 rounded-sm border p-2 pt-3 text-center transition-colors hover:bg-muted",
-        best ? "bg-card" : "border-dashed bg-muted/30",
+        "flex h-full w-full flex-col items-center gap-1.5 rounded-[1.25rem] border p-2 pt-3 text-center transition-colors hover:bg-muted",
+        best ? "surface" : "border-dashed bg-muted/30",
       )}
     >
       <BadgeMedal icon={family.icon} tier={shown.tier} earned={best !== null} />
@@ -73,7 +73,7 @@ function FamilyTile({ progress, hasStats, onOpen }: { progress: FamilyProgress; 
       </span>
       {next && hasStats && (
         <span
-          className="mt-auto h-1 w-full overflow-hidden rounded-full bg-muted"
+          className="mt-auto h-1 w-full overflow-hidden rounded-full bg-sunk sunk"
           role="progressbar"
           aria-label={`${family.name} : ${next.name}`}
           aria-valuenow={pct}

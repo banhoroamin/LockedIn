@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gapToNext, leaderboardRange, medal, ordinalSuffix, rankRows, type LeaderboardRow } from "@/lib/domain/leaderboard";
+import { gapToNext, leaderboardRange, ordinalSuffix, rankRows, type LeaderboardRow } from "@/lib/domain/leaderboard";
 
 const row = (handle: string, minutes: number): LeaderboardRow => ({
   user_id: handle,
@@ -65,8 +65,7 @@ describe("rangs", () => {
     expect(gapToNext(ranked, "me")!.who.handle).toBe("ana");
   });
 
-  it("médailles et ordinaux", () => {
-    expect([1, 2, 3, 4].map(medal)).toEqual(["🥇", "🥈", "🥉", null]);
+  it("ordinaux", () => {
     expect([1, 2, 11].map((n) => `${n}${ordinalSuffix(n)}`)).toEqual(["1er", "2e", "11e"]);
   });
 });

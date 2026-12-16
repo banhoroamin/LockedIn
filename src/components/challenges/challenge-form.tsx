@@ -15,7 +15,7 @@ import { addDays } from "@/lib/domain/time";
 import { useFormAction } from "@/hooks/use-form-action";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
-import { TYPE_EMOJI } from "./format";
+import { TypeIcon } from "./type-icon";
 
 const CATEGORIES = ["study", "work", "reading", "sport", "code", "creative", "other"] as const;
 
@@ -60,13 +60,13 @@ export function ChallengeForm({
             <label
               key={v}
               className={cn(
-                "flex cursor-pointer flex-col gap-1 rounded-sm border p-3 text-sm",
-                type === v ? "border-primary bg-primary/10" : "bg-card",
+                "flex cursor-pointer flex-col gap-1 surface p-3 text-sm has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+                type === v ? "border-primary bg-primary/10" : "",
               )}
             >
               <input type="radio" name="type" value={v} checked={type === v} onChange={() => setType(v)} className="sr-only" />
-              <span className="font-medium">
-                {TYPE_EMOJI[v]} {t(`challenges.types.${v}`)}
+              <span className="flex items-center gap-2 font-medium">
+                <TypeIcon type={v} /> {t(`challenges.types.${v}`)}
               </span>
               <span className="text-xs text-muted-foreground">{t(`challenges.typeHelp.${v}`)}</span>
             </label>
@@ -125,7 +125,7 @@ export function ChallengeForm({
         <legend className="text-sm font-medium">{t("challenges.categories")}</legend>
         <div className="flex flex-wrap gap-2">
           {CATEGORIES.map((c) => (
-            <label key={c} className="flex items-center gap-1.5 rounded-full border bg-card px-3 py-1 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary/10">
+            <label key={c} className="flex items-center gap-1.5 surface rounded-full px-3 py-1.5 text-sm has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-[:checked]:border-primary has-[:checked]:bg-primary/10">
               <input type="checkbox" name="categories" value={c} className="sr-only" />
               {t(`activities.categories.${c}`)}
             </label>
@@ -156,7 +156,7 @@ export function ChallengeForm({
           <ul className="space-y-1">
             {friends.map((f) => (
               <li key={f.id}>
-                <label className="flex items-center gap-3 rounded-sm border bg-card p-2 text-sm">
+                <label className="flex items-center gap-3 surface p-2 text-sm">
                   <input type="checkbox" name="invite" value={f.id} className="size-4 accent-primary" />
                   {f.name}
                 </label>

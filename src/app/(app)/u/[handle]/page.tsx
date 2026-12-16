@@ -50,7 +50,7 @@ export default async function UserPage({ params }: PageProps<"/u/[handle]">) {
 
   let details: React.ReactNode = (
     <Card>
-      <CardContent className="flex items-center gap-3 py-6 text-sm text-muted-foreground">
+      <CardContent className="flex items-center gap-3 text-sm text-muted-foreground">
         <Lock className="size-5 shrink-0" /> {t("friends.profilePrivate")}
       </CardContent>
     </Card>
@@ -78,13 +78,13 @@ export default async function UserPage({ params }: PageProps<"/u/[handle]">) {
           </section>
         )}
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-sm border bg-card p-3">
+          <div className="surface px-4 py-3">
             <p className="text-xs text-muted-foreground">{t("friends.todayTotal")}</p>
-            <p className="text-xl font-semibold tabular-nums">{formatDuration(daily.get(today) ?? 0)}</p>
+            <p className="font-serif text-2xl tabular-nums">{formatDuration(daily.get(today) ?? 0)}</p>
           </div>
-          <div className="rounded-sm border bg-card p-3">
+          <div className="surface px-4 py-3">
             <p className="text-xs text-muted-foreground">{t("friends.weekTotal")}</p>
-            <p className="text-xl font-semibold tabular-nums">{formatDuration(weekTotal)}</p>
+            <p className="font-serif text-2xl tabular-nums">{formatDuration(weekTotal)}</p>
           </div>
         </div>
         <ProgressCard progress={progress} />

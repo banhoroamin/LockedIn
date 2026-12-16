@@ -2,7 +2,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Timer } from "lucide-react";
+import { Flame, Timer } from "lucide-react";
+import { ActivityMark } from "@/components/activities/activity-icon";
 import { Button } from "@/components/ui/button";
 import { CoinIcon } from "@/components/progression/coin-icon";
 import { requireProfile } from "@/lib/auth";
@@ -62,7 +63,12 @@ export default async function RecapPage({ params }: PageProps<"/sessions/[id]/re
       <RecapEffect effect={profile.recap_effect} />
       <header className="space-y-2">
         <p className="label-caps">
-          {activity ? `${activity.emoji} ${activity.name} · ` : ""}
+          {activity && (
+            <>
+              <ActivityMark emoji={activity.emoji} color={activity.color} className="mr-1.5" />
+              {activity.name} ·{" "}
+            </>
+          )}
           {when}
         </p>
         <h1 className="title-serif">
@@ -77,7 +83,7 @@ export default async function RecapPage({ params }: PageProps<"/sessions/[id]/re
         <span className="text-muted-foreground">{t("recap.ofFocus")}</span>
       </p>
 
-      <dl className="grid grid-cols-3 gap-3 border-y border-foreground/80 py-3">
+      <dl className="grid grid-cols-3 surface gap-3 p-4">
         {figures.map(({ label, value }) => (
           <div key={label} className="flex flex-col-reverse">
             <dt className="text-xs text-muted-foreground">{label}</dt>
@@ -87,7 +93,7 @@ export default async function RecapPage({ params }: PageProps<"/sessions/[id]/re
       </dl>
 
       {/* Pièces : le total, puis la part du focus et la part du bonus de série (en pièces) */}
-      <section className="animate-in zoom-in-95 fade-in rounded-sm border bg-card p-5 duration-300" data-testid="recap-coins">
+      <section className="animate-in zoom-in-95 fade-in surface p-5 duration-300" data-testid="recap-coins">
         <h2 className="flex items-center gap-2 font-serif text-3xl text-primary">
           <CoinIcon className="size-6" />+{session.coins_earned} {t("recap.coinsUnit")}
         </h2>
@@ -104,7 +110,7 @@ export default async function RecapPage({ params }: PageProps<"/sessions/[id]/re
             {coins.bonus > 0 && (
               <div className="flex items-center justify-between py-2.5">
                 <dt className="flex items-center gap-2">
-                  <span aria-hidden>🔥</span> {t("recap.streakBonus", { n: session.streak_days })}
+                  <Flame className="size-4 text-primary" aria-hidden /> {t("recap.streakBonus", { n: session.streak_days })}
                 </dt>
                 <dd className="font-serif text-base text-coin tabular-nums">+{coins.bonus}</dd>
               </div>
@@ -120,7 +126,7 @@ export default async function RecapPage({ params }: PageProps<"/sessions/[id]/re
             {unlocked.map((b, i) => (
               <li
                 key={b.id}
-                className="animate-in fade-in slide-in-from-bottom-2 flex items-center gap-2 rounded-sm border bg-card p-3 duration-300 fill-mode-both"
+                className="animate-in fade-in slide-in-from-bottom-2 flex items-center gap-2 surface p-3 duration-300 fill-mode-both"
                 style={{ animationDelay: `${150 + i * 120}ms` }}
               >
                 {/* la médaille « tombe » en place, un peu après la carte */}

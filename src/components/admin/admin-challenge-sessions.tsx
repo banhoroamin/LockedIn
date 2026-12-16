@@ -73,7 +73,7 @@ export function AdminChallengeSessions({
   }
 
   return (
-    <section className="space-y-3 rounded-sm border border-dashed p-3" data-testid="admin-challenge-sessions">
+    <section className="space-y-3 rounded-[1.25rem] border border-dashed p-3" data-testid="admin-challenge-sessions">
       <h2 className="label-caps">Admin · sessions comptées</h2>
       <p className="text-xs text-muted-foreground">
         {challenge.editable
@@ -104,7 +104,7 @@ export function AdminChallengeSessions({
               <li key={p.userId} data-testid="admin-participant">
                 {/* Ouvert automatiquement pendant une recherche */}
                 <details
-                  className="group rounded-sm border bg-card"
+                  className="group surface"
                   open={searching || opened.has(p.userId)}
                   onToggle={(e) => {
                     const isOpen = e.currentTarget.open;

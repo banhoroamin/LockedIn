@@ -52,8 +52,8 @@ export function ChallengeChat({
           {shown.map((m) => (
             <li key={m.id} className={m.mine ? "flex justify-end" : "flex"} data-testid="chat-message">
               <div
-                className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-sm ${
-                  m.mine ? "rounded-br-sm bg-foreground text-background" : "rounded-bl-sm border bg-card"
+                className={`max-w-[80%] rounded-[1.25rem] px-3.5 py-2 text-sm ${
+                  m.mine ? "rounded-br-[0.3rem] bg-foreground text-background" : "surface rounded-bl-[0.3rem]"
                 }`}
               >
                 {!m.mine && <p className="text-xs font-medium text-muted-foreground">{m.name}</p>}
@@ -70,7 +70,7 @@ export function ChallengeChat({
       {canWrite ? (
         <form onSubmit={onSubmit} className="flex gap-2">
           <Input ref={inputRef} maxLength={500} placeholder={t("challenges.chatPlaceholder")} aria-label={t("challenges.chatPlaceholder")} />
-          <Button type="submit" size="icon" disabled={pending} aria-label={t("challenges.send")}>
+          <Button type="submit" size="icon" className="size-11" disabled={pending} aria-label={t("challenges.send")}>
             <Send />
           </Button>
         </form>

@@ -90,7 +90,7 @@ export async function getChallengeDetail(id: string, viewerId: string, nowMs: nu
       .limit(200),
     admin
       .from("challenge_sessions")
-      .select("user_id, session:sessions(id, started_at, focus_seconds, note, activity:activities(name, emoji))")
+      .select("user_id, session:sessions(id, started_at, focus_seconds, note, activity:activities(name, emoji, color))")
       .eq("challenge_id", id)
       .order("created_at", { ascending: false })
       .limit(30),

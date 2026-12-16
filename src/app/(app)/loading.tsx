@@ -11,8 +11,8 @@ export default function Loading() {
         <Skeleton className="h-3 w-32" />
         <Skeleton className="h-10 w-56" />
       </div>
-      <Skeleton className="h-44 rounded-sm" />
-      <div className="divide-y border-y">
+      <Skeleton className="h-44 rounded-[1.5rem]" />
+      <div className="surface divide-y px-4">
         {[0, 1, 2].map((i) => (
           <div key={i} className="flex items-center gap-3 py-3.5">
             <Skeleton className="size-9 rounded-full" />
