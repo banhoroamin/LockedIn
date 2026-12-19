@@ -97,9 +97,10 @@ Dans Supabase → **Authentication** :
    ```html
    <h2>Ton code LockedIn</h2>
    <p style="font-size:28px;letter-spacing:6px"><strong>{{ .Token }}</strong></p>
-   <p>Ou clique ici : <a href="{{ .ConfirmationURL }}">se connecter</a></p>
    ```
    > Pourquoi un code ? Sur iPhone, un lien d'e-mail s'ouvre dans Safari et pas dans l'app installée : la connexion se ferait au mauvais endroit. Le code se tape directement dans l'app.
+   >
+   > ⚠️ **Ne mets aucun lien `{{ .ConfirmationURL }}` dans ces modèles** : les messageries d'école ou d'entreprise (Microsoft 365…) ouvrent les liens pour les vérifier, ce qui annule le code avant que la personne le tape.
 3. **⚠️ Limite d'e-mails** : le serveur d'e-mails intégré à Supabase n'envoie que **quelques e-mails par heure**. Pour un groupe d'amis, branche un SMTP gratuit :
    - crée un compte [Resend](https://resend.com) (3 000 e-mails/mois gratuits), récupère une clé API ;
    - Supabase → **Authentication → Emails → SMTP Settings** : hôte `smtp.resend.com`, port `465`, utilisateur `resend`, mot de passe = la clé API, expéditeur = une adresse de ton domaine (ou `onboarding@resend.dev` pour tester).
@@ -120,6 +121,7 @@ Ouvre http://localhost:3000 → page de connexion → saisis ton e-mail → tape
 2. **Credentials → Create credentials → OAuth client ID** → *Web application*.
    - *Authorized redirect URI* : `https://<ref>.supabase.co/auth/v1/callback`
 3. Copie le *Client ID* et le *Client secret* dans Supabase → **Authentication → Sign In / Providers → Google** → active.
+4. Affiche le bouton : `NEXT_PUBLIC_GOOGLE_LOGIN=true` dans `.env.local` (et dans Vercel, puis redéploie).
 
 Les comptes créés via Google passent aussi par l'écran du code d'invitation.
 

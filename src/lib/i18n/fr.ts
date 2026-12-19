@@ -62,7 +62,6 @@ export const fr = {
     google: "Continuer avec Google",
     invalidEmail: "Adresse e-mail invalide.",
     invalidCode: "Code incorrect ou expiré.",
-    linkHint: "Sur ordinateur, tu peux aussi cliquer sur le lien de l'e-mail.",
     callbackError: "Le lien de connexion est invalide ou a expiré. Réessaie.",
     signOut: "Se déconnecter",
   },

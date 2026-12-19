@@ -3,12 +3,12 @@ import { expect, test } from "@playwright/test";
 // Parcours clé de l'étape 1 : un visiteur non connecté est envoyé vers la connexion
 // (ou vers la page d'aide si Supabase n'est pas encore configuré).
 
-test("la page de connexion propose le code e-mail et Google", async ({ page }) => {
+test("la page de connexion propose le code e-mail, sans bouton Google tant qu'il n'est pas activé", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Connexion" })).toBeVisible();
   await expect(page.getByLabel("Adresse e-mail").filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Recevoir mon code" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Continuer avec Google" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continuer avec Google" })).toHaveCount(0);
 });
 
 test("un e-mail invalide affiche une erreur sans appeler le serveur", async ({ page }) => {

@@ -1,11 +1,12 @@
 "use client";
 
 // Formulaire de connexion en 2 temps :
-//   1. l'utilisateur saisit son e-mail → Supabase envoie un e-mail avec un CODE à 6 chiffres
-//      (et un lien) ;
+//   1. l'utilisateur saisit son e-mail → Supabase envoie un e-mail avec un CODE ;
 //   2. il tape le code ici.
 // Pourquoi un code plutôt qu'un simple lien ? Sur iPhone, un lien ouvre Safari, pas l'app
 // installée : la session serait créée dans Safari et pas dans la PWA. Le code, lui, fonctionne partout.
+// L'e-mail ne contient AUCUN lien : les messageries d'école ou d'entreprise (Microsoft 365…) ouvrent
+// les liens pour les vérifier, ce qui « consomme » le code avant que la personne ait pu le taper.
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
@@ -15,6 +16,10 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { createClient } from "@/lib/supabase/client";
 import { t } from "@/lib/i18n";
+
+// Bouton Google : affiché seulement si la connexion Google est activée dans Supabase
+// (README, étape B). Sinon, cliquer dessus mène à une erreur.
+const GOOGLE_ENABLED = process.env.NEXT_PUBLIC_GOOGLE_LOGIN === "true";
 
 // N'accepte que des chemins internes (évite les redirections vers un autre site).
 function safeNext(next: string) {
@@ -147,7 +152,6 @@ export function LoginForm({
             {loading && <Loader2 className="animate-spin" />}
             {loading ? t("auth.verifying") : t("auth.verify")}
           </Button>
-          <p className="text-xs text-muted-foreground">{t("auth.linkHint")}</p>
           <Button
             type="button"
             variant="ghost"
@@ -162,15 +166,19 @@ export function LoginForm({
         </form>
       )}
 
-      <div className="flex items-center gap-3 text-xs text-muted-foreground">
-        <span className="h-px flex-1 bg-border" />
-        {t("auth.or")}
-        <span className="h-px flex-1 bg-border" />
-      </div>
+      {GOOGLE_ENABLED && (
+        <>
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="h-px flex-1 bg-border" />
+            {t("auth.or")}
+            <span className="h-px flex-1 bg-border" />
+          </div>
 
-      <Button variant="outline" size="lg" className="w-full" onClick={signInWithGoogle}>
-        <GoogleIcon /> {t("auth.google")}
-      </Button>
+          <Button variant="outline" size="lg" className="w-full" onClick={signInWithGoogle}>
+            <GoogleIcon /> {t("auth.google")}
+          </Button>
+        </>
+      )}
     </div>
   );
 }

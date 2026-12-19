@@ -37,7 +37,8 @@ l'installation, les règles des pièces et la roadmap ; ce fichier garde ce qui 
 - Pas de sons d'ambiance (roadmap v2).
 - Sessions : segments et pauses en JSONB sur la ligne `sessions` + colonne `version` (verrou optimiste) ; logique pure dans `src/lib/domain/timer.ts`.
 - Écritures sensibles via server actions + client admin ; lectures côté client sous RLS (`can_view_user` inclut les amis acceptés depuis l'étape 4).
-- Connexion iPhone : code OTP (8 chiffres sur ce projet) plutôt que lien magique.
+- Connexion iPhone : code OTP (8 chiffres sur ce projet) plutôt que lien magique. Aucun lien `{{ .ConfirmationURL }}` dans les e-mails : les filtres Microsoft 365 l'ouvrent et consomment le code (constaté le 19 déc. 2026, adresse d'école → `otp_expired`). Les modèles en ligne se modifient à la main dans Supabase.
+- Bouton Google masqué tant que `NEXT_PUBLIC_GOOGLE_LOGIN` ≠ `true` (fournisseur non activé dans Supabase).
 
 ## Pièges techniques connus
 - Performance (mesurée avec `npm run perf`) :
