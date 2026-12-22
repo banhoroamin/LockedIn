@@ -7,7 +7,8 @@
 //
 // Pourquoi « reconcile » ? Si l'app est fermée pendant un Pomodoro, personne ne
 // déclenche la fin du bloc. À la réouverture, reconcile() rejoue ce qui aurait dû se
-// passer (fin de bloc à l'heure exacte, pause, enchaînement…) et applique la limite de 12 h.
+// passer (fin de bloc à l'heure exacte, pause, enchaînement…), termine un chrono arrivé à la
+// durée choisie et applique la limite de 12 h.
 // ─────────────────────────────────────────────────────────────────────────────
 import { computeSessionCoins } from "./points";
 
@@ -176,8 +177,31 @@ export function finishAt(s0: TimerState, atMs: number): TimerState {
 }
 
 /**
+ * Instant exact où le temps de focus atteint la durée choisie (chrono avec durée),
+ * ou null si ce n'est pas encore le cas. On additionne les segments un par un :
+ * les pauses repoussent donc la fin d'autant.
+ */
+function targetEndMs(s: TimerState, nowMs: number): number | null {
+  if (s.mode !== "stopwatch" || !s.target_seconds) return null;
+  let left = s.target_seconds * 1000;
+  for (const seg of s.segments) {
+    const start = toMs(seg.start);
+    const length = Math.max(0, (seg.end ? toMs(seg.end) : nowMs) - start);
+    if (length >= left) return start + left;
+    left -= length;
+  }
+  return null;
+}
+
+/** Session terminée parce que la durée choisie est atteinte (et non à la main avant). */
+export function endedAtTarget(s: TimerState): boolean {
+  return s.status === "finished" && s.ended_at !== null && targetEndMs(s, toMs(s.ended_at)) !== null;
+}
+
+/**
  * Rejoue tout ce qui aurait dû se passer jusqu'à `nowMs` :
  *  - fins de blocs Pomodoro (éventuellement plusieurs si l'app est restée fermée) ;
+ *  - chrono avec durée choisie : la session se termine pile quand elle est atteinte ;
  *  - limite de 12 h : la session est terminée au moment exact où elle est atteinte.
  */
 export function reconcile(s0: TimerState, nowMs: number): TimerState {
@@ -190,6 +214,11 @@ export function reconcile(s0: TimerState, nowMs: number): TimerState {
     if (elapsed < duration) break;
     const phaseEndMs = nowMs - (elapsed - duration) * 1000;
     s = completePhase(s, phaseEndMs, s.pomodoro_config.auto_continue);
+  }
+
+  if (s.status === "running") {
+    const endMs = targetEndMs(s, nowMs);
+    if (endMs !== null) return finishAt(s, endMs);
   }
 
   if (s.status !== "finished") {

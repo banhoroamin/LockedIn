@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
 import { canCreateTestUsers, createTestUser, deleteTestUser, signIn } from "./helpers/test-user";
 
 // Parcours clés de l'étape 2 : chrono (démarrer → pause → reprendre → terminer → récap)
@@ -20,14 +21,14 @@ test.describe("chrono et historique", () => {
     await signIn(page, user.email);
     await expect(page.getByRole("button", { name: "Démarrer" })).toBeVisible();
 
-    // Cadran : réglable au clavier (5 min par cran) ; la durée devient l'objectif de la session.
+    // Cadran : réglable au clavier (5 min par cran) ; le chrono s'arrêtera à cette durée.
     const dial = page.getByRole("slider");
     await dial.press("ArrowRight");
     await dial.press("ArrowRight");
     await expect(dial).toHaveAttribute("aria-valuetext", "10 min");
     await page.getByRole("button", { name: "Démarrer" }).click();
     await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
-    await expect(page.getByText("Objectif : 10 min").filter({ visible: true })).toBeVisible();
+    await expect(page.getByText("Arrêt à 10 min").filter({ visible: true })).toBeVisible();
 
     await page.getByRole("button", { name: "Pause" }).click();
     await expect(page.getByText("En pause")).toBeVisible();
@@ -59,6 +60,81 @@ test.describe("chrono et historique", () => {
     await expect(page).toHaveURL(/\/sessions\/.+\/recap$/);
     await expect(page.getByRole("heading", { name: /Session terminée/ })).toBeVisible();
     await expect(page.getByText("Pauses manuelles")).toBeVisible();
+  });
+
+  const db = () =>
+    createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } });
+
+  /** Crée un chrono de 10 min déjà commencé depuis `elapsedSeconds`. */
+  async function runningSession(elapsedSeconds: number) {
+    const { data: activity } = await db().from("activities").select("id").eq("user_id", user.id).limit(1).single();
+    const start = new Date(Date.now() - elapsedSeconds * 1000).toISOString();
+    const { data, error } = await db()
+      .from("sessions")
+      .insert({
+        user_id: user.id,
+        activity_id: activity!.id,
+        mode: "stopwatch",
+        status: "running",
+        started_at: start,
+        target_seconds: 600,
+        segments: [{ kind: "focus", start, end: null, phase: 0 }],
+        pauses: [],
+      })
+      .select("id")
+      .single();
+    if (error) throw error;
+    return { id: data.id as string, end: Date.parse(start) + 600_000 };
+  }
+  const saved = async (id: string) =>
+    (await db().from("sessions").select("status, focus_seconds, coins_earned, ended_at").eq("id", id).single()).data!;
+
+  test("à la durée choisie : ça sonne, le chrono s'arrête et le récap s'ouvre", async ({ page }) => {
+    // On compte les bips demandés au navigateur (le son lui-même ne s'entend pas en test).
+    await page.addInitScript(() => {
+      const w = window as unknown as { bips: number };
+      w.bips = 0;
+      const original = AudioContext.prototype.createOscillator;
+      AudioContext.prototype.createOscillator = function () {
+        w.bips++;
+        return original.call(this);
+      };
+    });
+    await signIn(page, user.email);
+    await expect(page.getByRole("button", { name: "Démarrer" })).toBeVisible();
+    const s = await runningSession(585);
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/sessions/${s.id}/recap$`), { timeout: 30_000 });
+    expect(await page.evaluate(() => (window as unknown as { bips: number }).bips)).toBe(15);
+    const row = await saved(s.id);
+    expect(row).toMatchObject({ status: "finished", focus_seconds: 600 });
+    expect(row.coins_earned).toBeGreaterThan(0);
+    expect(Date.parse(row.ended_at)).toBe(s.end);
+  });
+
+  test("réseau coupé à la fin : le chrono s'arrête quand même, le récap s'ouvre au retour du réseau", async ({ page, context }) => {
+    await signIn(page, user.email);
+    await expect(page.getByRole("button", { name: "Démarrer" })).toBeVisible();
+    const s = await runningSession(590);
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+    await context.setOffline(true);
+    const recap = page.getByRole("button", { name: "Voir le récap" });
+    await expect(recap).toBeEnabled({ timeout: 20_000 });
+    await expect(page.getByText("10:00", { exact: true }).filter({ visible: true })).toBeVisible();
+    await context.setOffline(false);
+    await recap.click();
+    await expect(page).toHaveURL(new RegExp(`/sessions/${s.id}/recap$`));
+  });
+
+  test("app fermée : le job de la minute termine la session à la bonne heure", async ({ request }) => {
+    const s = await runningSession(900); // devait s'arrêter il y a 5 min
+    const res = await request.get("/api/cron/tick", { headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } });
+    expect(res.ok()).toBe(true);
+    const row = await saved(s.id);
+    expect(row).toMatchObject({ status: "finished", focus_seconds: 600 });
+    expect(Date.parse(row.ended_at)).toBe(s.end);
   });
 
   test("ajout manuel, modification et suppression", async ({ page }) => {

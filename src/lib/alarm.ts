@@ -20,18 +20,18 @@ export function unlockAudio() {
   if (c && c.state === "suspended") void c.resume();
 }
 
-/** Trois bips courts. */
-export function playAlarm() {
+/** Sonnerie : `rings` séries de trois bips (1 = fin de bloc, 5 ≈ 8 s = fin de session). */
+export function playAlarm(rings = 1) {
   const c = getContext();
   if (!c) return;
   if (c.state === "suspended") void c.resume();
   const start = c.currentTime + 0.05;
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < rings * 3; i++) {
     const osc = c.createOscillator();
     const gain = c.createGain();
     osc.type = "sine";
     osc.frequency.value = 880;
-    const t0 = start + i * 0.35;
+    const t0 = start + i * 0.35 + Math.floor(i / 3) * 0.6; // un silence entre deux séries
     // petite enveloppe pour éviter les « clics »
     gain.gain.setValueAtTime(0.0001, t0);
     gain.gain.exponentialRampToValueAtTime(0.4, t0 + 0.02);
@@ -105,9 +105,9 @@ export async function clearOngoing() {
   }
 }
 
-export function alarm(title: string, body: string) {
-  playAlarm();
+export function alarm(title: string, body: string, opts: { rings?: number; url?: string } = {}) {
+  playAlarm(opts.rings);
   vibrate();
   // Notification seulement si l'app n'est pas au premier plan (sinon le son suffit).
-  if (document.visibilityState !== "visible") void notify(title, body);
+  if (document.visibilityState !== "visible") void notify(title, body, opts.url);
 }

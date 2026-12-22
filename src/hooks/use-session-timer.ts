@@ -4,7 +4,8 @@
 //  • recalcule l'affichage plusieurs fois par seconde à partir de l'état reçu du serveur
 //    (heure de début, segments, pauses) — rien n'est « compté » localement, donc fermer
 //    l'app ne perd rien ;
-//  • détecte les fins de bloc Pomodoro / durée cible → alarme + synchronisation serveur ;
+//  • détecte les fins de bloc Pomodoro → alarme + synchronisation serveur ; à la durée choisie,
+//    la session est terminée : sonnerie, puis récap ;
 //  • suit les sorties de l'app (onglet caché). Une app web ne peut pas distinguer
 //    « écran verrouillé » de « partie sur une autre app » : au retour, on POSE LA QUESTION
 //    (awayPrompt). Rien n'est compté avant la réponse ; « écran verrouillé » ne compte
@@ -63,6 +64,7 @@ export function useSessionTimer(
   const [tick, setTick] = useState(() => Date.now());
   const [pending, setPending] = useState(false);
   const syncedPhase = useRef(initial.state.phase_seq);
+  const left = useRef(false); // récap déjà ouvert (deux synchronisations peuvent se croiser)
   const [awayPrompt, setAwayPrompt] = useState<AwayPrompt | null>(null);
 
   const nowMs = tick + offset;
@@ -91,6 +93,8 @@ export function useSessionTimer(
         return;
       }
       // Plus de session en cours : terminée (→ récap) ou abandonnée.
+      if (left.current) return;
+      left.current = true;
       if (res.finishedId) router.push(`/sessions/${res.finishedId}/recap`);
       else {
         onEnded?.();
@@ -150,18 +154,18 @@ export function useSessionTimer(
       void act(() => syncSession(id));
     }
     if (state.status === "finished" && snapshot.state.status !== "finished") {
-      // limite des 12 h atteinte → synchronisation avec le serveur (système externe)
+      // durée choisie (ou limite des 12 h) atteinte → synchronisation avec le serveur (système externe)
       // eslint-disable-next-line react-hooks/set-state-in-effect
       void act(() => syncSession(id));
     }
   }, [state.phase_seq, state.status, snapshot.state.status, view.isBreak, act, id]);
 
-  // ─── Durée cible atteinte (chrono libre) → une seule alarme ───
+  // ─── Durée choisie atteinte → sonnerie (une seule fois), la session est terminée ───
   useEffect(() => {
     if (!view.targetReached) return;
     if (safeStorage(() => localStorage.getItem(targetKey(id)))) return;
     safeStorage(() => localStorage.setItem(targetKey(id), "1"));
-    alarm(t("timer.phaseEndTitle"), t("timer.targetBody"));
+    alarm(t("timer.targetReached"), t("timer.targetBody"), { rings: 5, url: `/sessions/${id}/recap` });
     toast.success(t("timer.targetReached"));
   }, [view.targetReached, id]);
 
@@ -197,7 +201,9 @@ export function useSessionTimer(
       safeStorage(() => localStorage.removeItem(leftKey(id)));
       const leftAt = raw ? Number(raw) : null;
       const returnedAt = Date.now() + offset;
-      if (leftAt && returnedAt - leftAt >= 2000) {
+      // Session arrivée à son terme pendant l'absence : on va au récap, sans poser la question.
+      const over = reconcile(latestState.current, returnedAt).status === "finished";
+      if (!over && leftAt && returnedAt - leftAt >= 2000) {
         askWhereAway({ leftAt, returnedAt });
         void act(() => syncSession(id));
       } else {
@@ -267,6 +273,8 @@ export function useSessionTimer(
       return act(() => skipSessionPhase(id), optimistic(skipPhase));
     },
     finish: () => act(() => finishSession(id)),
+    /** Session arrivée à son terme mais pas encore confirmée par le serveur (réseau coupé). */
+    openRecap: () => act(() => syncSession(id)),
     discard: () => act(() => discardSession(id)),
     confirmStillThere: () => act(() => confirmStillThere(id)),
     awayPrompt,

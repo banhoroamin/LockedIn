@@ -76,7 +76,7 @@ export function allowed(kind: NotificationKind, settings: NotificationSettings |
 
 // ─── Alertes du chrono ───────────────────────────────────────────────────────
 
-export type TimerAlert = { at: number; title: string; body: string; key: string };
+export type TimerAlert = { at: number; title: string; body: string; key: string; opensRecap?: boolean };
 
 const PHASE_END_TEXT: Record<PomodoroPhase, { title: string; body: string }> = {
   focus: { title: "Bloc de focus terminé 🎉", body: "Prends ta pause, tu l'as méritée." },
@@ -88,7 +88,7 @@ const PHASE_END_TEXT: Record<PomodoroPhase, { title: string; body: string }> = {
  * Prochaines alertes d'une session qui TOURNE, en supposant qu'on n'y touche plus :
  *   • Pomodoro : fin de chaque phase (si l'enchaînement est automatique, on prévoit
  *     les `max` suivantes ; sinon seulement la prochaine) ;
- *   • chrono libre avec durée cible : moment où la cible est atteinte.
+ *   • chrono libre avec durée cible : moment où elle est atteinte (la session se termine alors).
  * En pause ou terminée : aucune alerte. On ne dépasse jamais la limite de 12 h.
  */
 export function upcomingTimerAlerts(s: TimerState, nowMs: number, max = 8): TimerAlert[] {
@@ -120,9 +120,10 @@ export function upcomingTimerAlerts(s: TimerState, nowMs: number, max = 8): Time
     if (at <= limitMs) {
       alerts.push({
         at: Math.round(at),
-        title: "Objectif de la session atteint 🎯",
-        body: `${formatDuration(s.target_seconds)} de focus. Tu continues ou tu t'arrêtes ?`,
+        title: "Temps de focus terminé 🎯",
+        body: `${formatDuration(s.target_seconds)} de focus, bravo ! Touche pour voir ton récap.`,
         key: "target",
+        opensRecap: true,
       });
     }
   }
@@ -152,7 +153,7 @@ export function ongoingNotice(s: TimerState, nowMs: number, timeZone?: string): 
 
   const t = totals(s, nowMs);
   if (s.target_seconds !== null && t.focus < s.target_seconds) {
-    return { title: "⏱️ Session en cours", body: `Objectif atteint à ${clock(nowMs + (s.target_seconds - t.focus) * 1000)}` };
+    return { title: "⏱️ Session en cours", body: `Fin à ${clock(nowMs + (s.target_seconds - t.focus) * 1000)}` };
   }
   return { title: "⏱️ Session en cours", body: `${formatDuration(t.focus)} de focus depuis ${clock(Date.parse(s.started_at))}` };
 }

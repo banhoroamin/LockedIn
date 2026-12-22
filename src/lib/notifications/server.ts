@@ -121,7 +121,7 @@ export async function scheduleTimerAlerts(userId: string, sessionId: string, sta
         kind: "timer" as const,
         title: a.title,
         body: a.body,
-        url: "/",
+        url: a.opensRecap ? `/sessions/${sessionId}/recap` : "/",
         sessionId,
         sendAt: new Date(a.at),
         // la clé contient l'heure prévue : reprendre après une pause recrée bien une alerte

@@ -127,7 +127,7 @@ describe("ongoingNotice (notification « session en cours »)", () => {
 
   it("chrono avec objectif, chrono libre, pause", () => {
     const target = startTimer({ mode: "stopwatch", nowMs: T0, targetSeconds: 3600, pomodoro: null });
-    expect(ongoingNotice(target, min(10), "Europe/Paris")?.body).toBe("Objectif atteint à 15:00");
+    expect(ongoingNotice(target, min(10), "Europe/Paris")?.body).toBe("Fin à 15:00");
     const free = startTimer({ mode: "stopwatch", nowMs: T0, targetSeconds: null, pomodoro: null });
     expect(ongoingNotice(free, min(12), "Europe/Paris")?.body).toBe("12 min de focus depuis 14:00");
     expect(ongoingNotice(pauseTimer(free, min(12)), min(13), "Europe/Paris")).toBeNull();

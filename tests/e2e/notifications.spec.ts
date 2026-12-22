@@ -168,6 +168,30 @@ test.describe("notifications, partage, admin", () => {
     await db().from("sessions").delete().eq("user_id", alice.id);
   });
 
+  test("chrono terminé app fermée : l'ami dépassé cette semaine est prévenu", async ({ request }) => {
+    const activityOf = async (id: string) =>
+      (await db().from("activities").select("id").eq("user_id", id).limit(1).single()).data!.id;
+    const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
+    await db().from("sessions").delete().in("user_id", [alice.id, bob.id]);
+    // Alice : 5 min cette semaine. Bob : chrono de 10 min qui devait s'arrêter il y a 2 min.
+    const a = await db().from("sessions").insert({
+      user_id: alice.id, activity_id: await activityOf(alice.id), mode: "stopwatch", status: "finished",
+      started_at: ago(8), ended_at: ago(3), focus_seconds: 300,
+      segments: [{ kind: "focus", start: ago(8), end: ago(3), phase: 0 }], pauses: [],
+    });
+    const b = await db().from("sessions").insert({
+      user_id: bob.id, activity_id: await activityOf(bob.id), mode: "stopwatch", status: "running",
+      started_at: ago(12), target_seconds: 600,
+      segments: [{ kind: "focus", start: ago(12), end: null, phase: 0 }], pauses: [],
+    });
+    expect(a.error ?? b.error).toBeNull();
+    const res = await request.get("/api/cron/tick", { headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } });
+    expect(res.ok()).toBe(true);
+    const sent = await outbox(alice.id, "overtaken");
+    expect(sent).toHaveLength(1);
+    expect(sent[0].title).toBe("Bob Notif t'a dépassé 😱");
+  });
+
   test("image de partage (story et carré)", async ({ browser }) => {
     const a = await pageFor(browser, alice.email);
     for (const [format, w, h] of [["story", 1080, 1920], ["square", 1080, 1080]] as const) {

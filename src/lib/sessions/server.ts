@@ -3,7 +3,9 @@
 // le navigateur n'a qu'un droit de lecture sur la table `sessions`.
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { afterSessionFinished, streakAtFinish } from "./complete";
 import {
+  endedAtTarget,
   finalTotals,
   reconcile,
   type Pause,
@@ -112,7 +114,6 @@ export async function mutateActiveSession(
   change?: (state: TimerState, nowMs: number, row: RowWithActivity) => {
     state: TimerState;
     extra?: SessionUpdate;
-    streakDays?: number; // seulement quand la session se termine
   } | null,
   opts: { expectedId?: string } = {},
 ): Promise<RowWithActivity | null> {
@@ -133,9 +134,14 @@ export async function mutateActiveSession(
       Object.keys(extra).length === 0;
     if (unchanged) return row;
 
+    // Bonus de série : session terminée à la main ou arrivée à la durée choisie
+    // (mais pas une session oubliée, coupée par la limite de 12 h).
+    const earnsBonus = nextState.status === "finished" && (Boolean(result) || endedAtTarget(nextState));
+    const streakDays = earnsBonus ? await streakAtFinish(userId, nextState) : 0;
+
     const { data, error } = await admin
       .from("sessions")
-      .update({ ...stateToPatch(nextState, false, result?.streakDays ?? 0), ...extra, version: row.version + 1 })
+      .update({ ...stateToPatch(nextState, false, streakDays), ...extra, version: row.version + 1 })
       .eq("id", row.id)
       .eq("version", row.version)
       .select(SELECT)
@@ -150,6 +156,37 @@ export async function mutateActiveSession(
 /** Pour les pages : session en cours à jour (blocs Pomodoro rattrapés), prête à afficher. */
 export async function getActiveSnapshot(userId: string): Promise<ActiveSessionSnapshot | null> {
   const [row, strict] = await Promise.all([mutateActiveSession(userId), getStrictModeSeconds(userId)]);
-  if (!row || row.status === "finished") return null;
+  if (!row) return null;
+  if (row.status === "finished") {
+    // Elle vient d'arriver à son terme pendant que l'app était fermée.
+    await afterSessionFinished(userId, row.id);
+    return null;
+  }
   return toSnapshot(row, strict);
+}
+
+/**
+ * Job de la minute : termine les chronos arrivés à la durée choisie alors que l'app est fermée
+ * ou le téléphone verrouillé (sinon la session resterait « en cours » pour les amis et les défis).
+ */
+export async function finishDueSessions(nowMs = Date.now()): Promise<number> {
+  const { data, error } = await createAdminClient()
+    .from("sessions")
+    .select("*")
+    .eq("status", "running")
+    .eq("mode", "stopwatch")
+    .not("target_seconds", "is", null);
+  if (error) console.error(error);
+  let finished = 0;
+  for (const due of (data ?? []).filter((r) => reconcile(rowToState(r), nowMs).status === "finished")) {
+    try {
+      const row = await mutateActiveSession(due.user_id, undefined, { expectedId: due.id });
+      if (row?.status !== "finished") continue;
+      await afterSessionFinished(row.user_id, row.id);
+      finished++;
+    } catch (e) {
+      console.error(e); // une session en erreur ne bloque pas les autres
+    }
+  }
+  return finished;
 }

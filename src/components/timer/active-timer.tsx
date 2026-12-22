@@ -80,6 +80,7 @@ export function ActiveTimer({
       : null;
   const ringColor = view.isBreak ? "var(--success)" : "var(--primary)";
   const isFocus = variant === "focus";
+  const over = state.status === "finished"; // durée choisie atteinte, récap en cours d'ouverture
 
   return (
     <div className={cn("flex flex-col items-center gap-5", isFocus && "gap-8")}>
@@ -148,7 +149,12 @@ export function ActiveTimer({
 
 
       {/* Boutons principaux */}
-      <div className="flex w-full max-w-sm gap-3">
+      {over && (
+        <Button size="lg" variant="accent" className={cn(BIG, "domed w-full max-w-sm flex-none")} onClick={timer.openRecap} disabled={pending}>
+          <Check /> {t("timer.seeRecap")}
+        </Button>
+      )}
+      <div className={cn("flex w-full max-w-sm gap-3", over && "hidden")}>
         {state.status === "running" ? (
           <Button size="lg" className={BIG} onClick={timer.pause} disabled={pending}>
             <Pause /> {t("timer.pause")}
@@ -220,7 +226,7 @@ export function ActiveTimer({
       {isFocus && <Quote />}
 
       {/* Retour après une absence : verrouillage d'écran (rien n'est compté) ou vraie sortie ? */}
-      <Dialog open={!!timer.awayPrompt && !timer.stillThere}>
+      <Dialog open={!!timer.awayPrompt && !timer.stillThere && !over}>
         <DialogContent showCloseButton={false}>
           <DialogHeader>
             <DialogTitle>{t("timer.awayTitle")}</DialogTitle>

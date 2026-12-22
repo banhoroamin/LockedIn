@@ -8,6 +8,7 @@ import {
   resumeTimer,
   skipPhase,
   startTimer,
+  endedAtTarget,
   timerView,
   type PomodoroConfig,
 } from "@/lib/domain/timer";
@@ -43,6 +44,32 @@ describe("chrono libre", () => {
     const s = startTimer({ mode: "stopwatch", nowMs: min(0), targetSeconds: 1800 });
     expect(timerView(s, min(29)).targetReached).toBe(false);
     expect(timerView(s, min(30)).targetReached).toBe(true);
+  });
+
+  it("s'arrête pile à la durée choisie, même si l'app est rouverte bien plus tard", () => {
+    const s0 = startTimer({ mode: "stopwatch", nowMs: min(0), targetSeconds: 1800 });
+    expect(reconcile(s0, min(29)).status).toBe("running");
+    const s = reconcile(s0, min(95));
+    expect(s.status).toBe("finished");
+    expect(s.ended_at).toBe(new Date(min(30)).toISOString());
+    expect(finalTotals(s, { isManual: false, streakDays: 0 }).focusSeconds).toBe(1800);
+    expect(endedAtTarget(s)).toBe(true);
+  });
+
+  it("les pauses repoussent la fin : seul le temps de focus compte", () => {
+    let s = startTimer({ mode: "stopwatch", nowMs: min(0), targetSeconds: 1800 });
+    s = pauseTimer(s, min(20));
+    expect(reconcile(s, min(300)).status).toBe("paused"); // en pause : rien ne se termine
+    s = resumeTimer(s, min(50));
+    expect(reconcile(s, min(59)).status).toBe("running");
+    expect(reconcile(s, min(200)).ended_at).toBe(new Date(min(60)).toISOString());
+  });
+
+  it("sans durée choisie, le chrono continue ; terminé avant l'heure = pas « durée atteinte »", () => {
+    const free = startTimer({ mode: "stopwatch", nowMs: min(0) });
+    expect(reconcile(free, min(300)).status).toBe("running");
+    const early = finishAt(startTimer({ mode: "stopwatch", nowMs: min(0), targetSeconds: 1800 }), min(10));
+    expect(endedAtTarget(early)).toBe(false);
   });
 
   it("une pause du mode strict peut être datée dans le passé, jamais avant le segment", () => {

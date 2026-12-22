@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { CoinIcon } from "@/components/progression/coin-icon";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { rowToState } from "@/lib/sessions/server";
+import { getActiveSnapshot, rowToState } from "@/lib/sessions/server";
 import { splitSessionCoins } from "@/lib/domain/points";
 import { TIER_LABEL, badgeById } from "@/lib/domain/progression";
 import { BadgeMedal } from "@/components/progression/badge-medal";
@@ -26,12 +26,19 @@ export default async function RecapPage({ params }: PageProps<"/sessions/[id]/re
   const { id } = await params;
   const profile = await requireProfile();
   const supabase = await createClient();
-  const { data: session } = await supabase
-    .from("sessions")
-    .select("*, activity:activities(name, emoji, color)")
-    .eq("id", id)
-    .eq("user_id", profile.id)
-    .maybeSingle();
+  const load = () =>
+    supabase
+      .from("sessions")
+      .select("*, activity:activities(name, emoji, color)")
+      .eq("id", id)
+      .eq("user_id", profile.id)
+      .maybeSingle();
+  let { data: session } = await load();
+  // Notification « temps terminé » touchée avant que la session soit enregistrée : on la termine ici.
+  if (session && session.status !== "finished") {
+    await getActiveSnapshot(profile.id);
+    ({ data: session } = await load());
+  }
   if (!session || session.status !== "finished") notFound();
 
   const state = rowToState(session);

@@ -11,7 +11,7 @@ import { getCurrentProfile, getCurrentUser } from "@/lib/auth";
 import {
   DEFAULT_POMODORO,
   TimerError,
-  finalTotals,
+  endedAtTarget,
   finishAt,
   pauseTimer,
   phaseKind,
@@ -29,15 +29,9 @@ import {
   toSnapshot,
 } from "@/lib/sessions/server";
 import type { SessionActionResult } from "@/lib/sessions/types";
-import { awardBadges, dailyFocus } from "@/lib/progression/server";
-import { attachFinishedSession } from "@/lib/challenges/server";
-import { notify, scheduleTimerAlerts } from "@/lib/notifications/server";
-import { getLeaderboard } from "@/lib/friends/leaderboard";
-import { leaderboardRange } from "@/lib/domain/leaderboard";
-import { overtakenFriends } from "@/lib/domain/notifications";
+import { afterSessionFinished } from "@/lib/sessions/complete";
+import { scheduleTimerAlerts } from "@/lib/notifications/server";
 import { after } from "next/server";
-import { computeStreak } from "@/lib/domain/progression";
-import { localDateKey } from "@/lib/domain/time";
 import type { SessionRow, SessionUpdate } from "@/types/database";
 
 const pomodoroSchema = z.object({
@@ -131,7 +125,6 @@ async function run(
   change: (s: TimerState, now: number, row: SessionRow) => {
     state: TimerState;
     extra?: SessionUpdate;
-    streakDays?: number;
   } | null,
 ): Promise<SessionActionResult> {
   const user = await getCurrentUser();
@@ -142,14 +135,30 @@ async function run(
       mutateActiveSession(user.id, change, { expectedId: sessionId }),
       getStrictModeSeconds(user.id),
     ]);
-    if (!row) return { ok: true, snapshot: null };
+    if (!row) {
+      // Plus de session en cours : soit elle vient d'être terminée ailleurs (job de la minute,
+      // autre appareil) → récap ; soit elle a été abandonnée.
+      const { data: done } = await createAdminClient()
+        .from("sessions")
+        .select("id")
+        .eq("id", sessionId)
+        .eq("user_id", user.id)
+        .eq("status", "finished")
+        .maybeSingle();
+      return { ok: true, snapshot: null, finishedId: done?.id };
+    }
     // Après chaque changement, on reprogramme les alertes (aucune si en pause ou terminée).
-    after(() =>
-      scheduleTimerAlerts(user.id, row.id, row.status === "finished" ? null : rowToState(row)).catch((e) => console.error(e)),
-    );
+    // Durée choisie atteinte : on passe l'état, pour que l'alerte déjà échue parte tout de suite.
+    const state = rowToState(row);
+    const noMoreAlerts = row.status === "finished" && !endedAtTarget(state);
+    after(() => scheduleTimerAlerts(user.id, row.id, noMoreAlerts ? null : state).catch((e) => console.error(e)));
     if (row.status === "finished") {
-      // Terminée automatiquement (limite de 12 h) pendant l'action.
+      // Terminée par l'utilisateur, par la durée choisie ou par la limite de 12 h.
+      await afterSessionFinished(user.id, row.id);
       revalidatePath("/");
+      revalidatePath("/sessions");
+      revalidatePath("/profile");
+      revalidatePath("/challenges", "layout");
       return { ok: true, snapshot: null, finishedId: row.id };
     }
     return { ok: true, snapshot: toSnapshot(row, strict) };
@@ -217,78 +226,9 @@ export async function reportAway(
   });
 }
 
-/**
- * Termine la session et renvoie son identifiant (pour l'écran récapitulatif).
- * 1. on lit le temps de focus des jours précédents (pour la série) ;
- * 2. on termine la session en y ajoutant son propre temps → série → bonus de pièces ;
- * 3. on donne les badges débloqués (affichés dans le récapitulatif).
- */
+/** Termine la session et renvoie son identifiant (pour l'écran récapitulatif). */
 export async function finishSession(sessionId: string): Promise<SessionActionResult> {
-  const profile = await getCurrentProfile();
-  if (!profile) return { ok: false, error: "unauthenticated" };
-  let daily: Map<string, number>;
-  try {
-    daily = await dailyFocus(createAdminClient(), profile, new Date());
-  } catch (e) {
-    return fail(e);
-  }
-
-  const result = await run(sessionId, (s, now) => {
-    const state = finishAt(s, now);
-    const focus = finalTotals(state, { isManual: false, streakDays: 0 }).focusSeconds;
-    const day = localDateKey(new Date(state.started_at), profile.timezone);
-    const withThis = new Map(daily).set(day, (daily.get(day) ?? 0) + focus);
-    const streak = computeStreak(withThis, localDateKey(new Date(now), profile.timezone), profile.daily_goal_minutes * 60);
-    return { state, extra: touched(), streakDays: streak.current };
-  });
-  if (result.ok && !result.snapshot) {
-    const finishedId = result.finishedId ?? sessionId;
-    // Badges + défis en parallèle. Un souci ici ne doit pas empêcher de terminer la session.
-    await Promise.all([
-      awardBadges(profile, finishedId, new Date()).catch((e) => console.error(e)),
-      attachFinishedSession(finishedId).catch((e) => console.error(e)),
-      notifyOvertaken(profile, finishedId).catch((e) => console.error(e)),
-    ]);
-    revalidatePath("/");
-    revalidatePath("/sessions");
-    revalidatePath("/profile");
-    revalidatePath("/challenges", "layout");
-    return { ok: true, snapshot: null, finishedId };
-  }
-  return result;
-}
-
-/** Prévient les amis que je viens de dépasser au classement de la semaine. */
-async function notifyOvertaken(
-  profile: { id: string; timezone: string; display_name: string; handle: string },
-  sessionId: string,
-) {
-  const now = new Date();
-  const [rows, { data: session }] = await Promise.all([
-    getLeaderboard("friends", "week", profile, now),
-    createAdminClient().from("sessions").select("focus_seconds, is_manual").eq("id", sessionId).single(),
-  ]);
-  const mine = rows.find((r) => r.user_id === profile.id);
-  if (!mine || !session || session.is_manual) return;
-  const passed = overtakenFriends(
-    mine.focus_seconds - session.focus_seconds,
-    mine.focus_seconds,
-    rows.filter((r) => r.user_id !== profile.id).map((r) => ({ userId: r.user_id, seconds: r.focus_seconds })),
-  );
-  if (passed.length === 0) return;
-  const week = leaderboardRange("week", localDateKey(now, profile.timezone), profile.timezone).from.toISOString().slice(0, 10);
-  const name = profile.display_name || `@${profile.handle}`;
-  await notify(
-    passed.map((userId) => ({
-      userId,
-      kind: "overtaken" as const,
-      title: `${name} t'a dépassé 😱`,
-      body: "Au classement de la semaine entre amis. Une session pour reprendre ta place ?",
-      url: "/leaderboard",
-      // une fois par semaine et par personne au maximum
-      dedupKey: `overtaken:${profile.id}:${userId}:${week}`,
-    })),
-  );
+  return run(sessionId, (s, now) => ({ state: finishAt(s, now), extra: touched() }));
 }
 
 /** Abandonne la session en cours sans l'enregistrer. */
